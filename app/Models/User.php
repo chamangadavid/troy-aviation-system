@@ -34,15 +34,6 @@ class User extends Authenticatable
         ];
     }
 
-    public function orders(): HasMany
-    {
-        return $this->hasMany(Order::class);
-    }
-
-    public function contactMessages(): HasMany
-    {
-        return $this->hasMany(ContactMessage::class);
-    }
 
 
 

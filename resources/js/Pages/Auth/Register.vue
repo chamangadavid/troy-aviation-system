@@ -1,270 +1,257 @@
+
 <template>
     <GuestLayout>
+        <Head title="Create Account" />
 
-        <Head title="Register" />
+        <div class="register-page min-h-screen flex items-center justify-center p-4 md:p-8">
+            <div class="register-card w-full max-w-5xl flex flex-col md:flex-row overflow-hidden">
 
-        <div
-            class="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#FFF7EB] via-[#FFF1D1] to-[#FCE59A]/30 p-4 md:p-8">
-            <div
-                class="w-full max-w-5xl bg-[#FFF7EB]/95 backdrop-blur-sm shadow-2xl rounded-2xl overflow-hidden flex flex-col md:flex-row border border-[#D4AF37]/30">
+                <!-- LEFT: AVIATION IMAGE -->
+                <div class="register-visual hidden md:flex md:w-1/2 relative flex-col justify-between">
+                    <div class="visual-overlay"></div>
 
-                <!-- LEFT: IMAGE -->
-                <div class="hidden md:block md:w-1/2 relative overflow-hidden">
-
-                    <!-- Luxury Gold Overlay -->
-                    <div
-                        class="absolute inset-0 bg-gradient-to-br from-black/60 via-[#D4AF37]/20 to-black/70 mix-blend-multiply z-10">
+                    <div class="relative z-10 p-10">
+                        <img
+                            src="/assets/aaib.png"
+                            alt="Troy Aviation"
+                            class="h-20 w-auto object-contain"
+                        />
                     </div>
 
-                    <img src="/assets/login-details.jpg" alt="Register Visual"
-                        class="h-full w-full object-cover transform hover:scale-105 transition-transform duration-700" />
+                    <div class="relative z-10 p-10">
+                        <div class="gold-line mb-5"></div>
 
-                    <!-- Dark Bottom Overlay -->
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 z-20"></div>
+                        <p class="text-sm font-semibold tracking-[0.3em] text-gold uppercase">
+                            TROY AVIATION
+                        </p>
 
-                    <!-- Decorative Fashion Card -->
-                    <div class="absolute bottom-8 left-8 right-8 z-30">
-                        <div class="bg-black/60 backdrop-blur-lg rounded-xl p-5 border border-[#FCE59A]/40 shadow-xl">
-                            <p class="text-[#FCE59A] text-sm font-bold tracking-[0.25em]">
-                                IN STYLE ASARA
-                            </p>
+                        <h2 class="text-3xl lg:text-4xl font-bold text-white mt-3 leading-tight">
+                            Join Our Aviation Community
+                        </h2>
 
-                            <p class="text-[#FFF1D1] text-xs mt-2 tracking-wide">
-                                Discover Your Signature Style
-                            </p>
+                        <p class="text-white/75 mt-4 text-sm leading-relaxed max-w-sm">
+                            Create your account and access our aviation services
+                            and digital platform.
+                        </p>
+                    </div>
 
-                            <div class="mt-3 h-[2px] w-16 bg-gradient-to-r from-[#D4AF37] to-[#FCE59A]"></div>
-                        </div>
+                    <div class="relative z-10 px-10 pb-8">
+                        <p class="text-xs text-white/50 tracking-wider">
+                            AVIATION SAFETY. EXCELLENCE. TRUST.
+                        </p>
                     </div>
                 </div>
 
-                <!-- RIGHT: FORM -->
-                <div class="w-full md:w-1/2 p-8 md:p-12 lg:p-16 overflow-y-auto max-h-[90vh] bg-[#FFF7EB]">
+                <!-- RIGHT: REGISTRATION FORM -->
+                <div class="register-form-panel w-full md:w-1/2 p-7 sm:p-10 lg:p-12">
 
-                    <!-- Logo and Title -->
-                    <div class="text-center mb-8">
+                    <!-- Mobile logo -->
+                    <div class="flex justify-center mb-6 md:hidden">
+                        <img
+                            src="/assets/aaib.png"
+                            alt="Troy Aviation"
+                            class="h-16 w-auto object-contain"
+                        />
+                    </div>
 
-                        <!-- Logo -->
-                        <div class="flex justify-center mb-5">
-                            <div class="relative group">
-
-                                <div
-                                    class="absolute -inset-4 bg-gradient-to-r from-[#D4AF37]/30 via-[#FCE59A]/20 to-[#D4AF37]/30 rounded-full blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                                </div>
-
-                                <img src="/assets/aaib.png" alt="Fashion Style" class="relative h-16 w-auto z-10" />
-                            </div>
-                        </div>
-
-                        <!-- Title -->
-                        <h2 class="text-3xl font-bold mb-2">
-                            <span
-                                class="bg-gradient-to-r from-[#B8860B] via-[#D4AF37] to-[#FCE59A] bg-clip-text text-transparent">
-                                Create Account
+                    <!-- Heading -->
+                    <div class="mb-7">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="heading-line"></span>
+                            <span class="text-xs font-semibold tracking-[0.2em] text-gold uppercase">
+                                Get Started
                             </span>
-                        </h2>
-
-                        <p class="text-gray-600 text-sm">
-                            Join the In Style Asara community and start your
-                            journey with us today!
-                        </p>
-
-                        <!-- Gold Divider -->
-                        <div class="flex justify-center mt-4">
-                            <div class="h-[2px] w-20 bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent">
-                            </div>
                         </div>
+
+                        <h1 class="text-3xl font-bold text-navy">
+                            Create Account
+                        </h1>
+
+                        <p class="text-sm text-gray-500 mt-2">
+                            Register to access the Troy Aviation platform.
+                        </p>
                     </div>
 
                     <!-- FORM -->
-                    <form @submit.prevent="submit" class="space-y-5">
+                    <form @submit.prevent="submit" class="space-y-4">
 
-                        <!-- Name -->
+                        <!-- Full Name -->
                         <div>
-                            <InputLabel for="name" value="Full Name"
-                                class="text-sm font-semibold text-gray-800 mb-1 block" />
+                            <InputLabel
+                                for="name"
+                                value="Full Name"
+                                class="form-label"
+                            />
 
-                            <div class="relative">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <svg class="h-5 w-5 text-[#B8860B]" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z">
-                                        </path>
-                                    </svg>
-                                </div>
+                            <TextInput
+                                id="name"
+                                type="text"
+                                v-model="form.name"
+                                class="aviation-input"
+                                placeholder="Enter your full name"
+                                required
+                                autofocus
+                                autocomplete="name"
+                            />
 
-                                <TextInput id="name" type="text"
-                                    class="mt-1 block w-full pl-10 rounded-lg border border-[#D4AF37]/40 bg-white p-3 focus:border-[#D4AF37] focus:ring focus:ring-[#FCE59A]/40 focus:ring-opacity-50 transition-all duration-200"
-                                    placeholder="Enter your full name" v-model="form.name" required autofocus
-                                    autocomplete="name" />
-                            </div>
-
-                            <InputError class="mt-1 text-red-500 text-sm" :message="form.errors.name" />
+                            <InputError
+                                class="mt-1"
+                                :message="form.errors.name"
+                            />
                         </div>
 
                         <!-- Email -->
                         <div>
-                            <InputLabel for="email" value="Email Address"
-                                class="text-sm font-semibold text-gray-800 mb-1 block" />
+                            <InputLabel
+                                for="email"
+                                value="Email Address"
+                                class="form-label"
+                            />
 
-                            <div class="relative">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <svg class="h-5 w-5 text-[#B8860B]" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207">
-                                        </path>
-                                    </svg>
-                                </div>
+                            <TextInput
+                                id="email"
+                                type="email"
+                                v-model="form.email"
+                                class="aviation-input"
+                                placeholder="Enter your email address"
+                                required
+                                autocomplete="username"
+                            />
 
-                                <TextInput id="email" type="email"
-                                    class="mt-1 block w-full pl-10 rounded-lg border border-[#D4AF37]/40 bg-white p-3 focus:border-[#D4AF37] focus:ring focus:ring-[#FCE59A]/40 focus:ring-opacity-50 transition-all duration-200"
-                                    placeholder="example@email.com" v-model="form.email" required
-                                    autocomplete="username" />
-                            </div>
-
-                            <InputError class="mt-1 text-red-500 text-sm" :message="form.errors.email" />
+                            <InputError
+                                class="mt-1"
+                                :message="form.errors.email"
+                            />
                         </div>
 
                         <!-- Password -->
                         <div>
-                            <InputLabel for="password" value="Password"
-                                class="text-sm font-semibold text-gray-800 mb-1 block" />
+                            <InputLabel
+                                for="password"
+                                value="Password"
+                                class="form-label"
+                            />
 
-                            <div class="relative">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <svg class="h-5 w-5 text-[#B8860B]" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M12 15v2m-6-4h12a2 2 0 012 2v6a2 2 0 01-2 2H6a2 2 0 01-2-2v-6a2 2 0 012-2zm10-4V8a4 4 0 00-8 0v3h8z">
-                                        </path>
-                                    </svg>
-                                </div>
+                            <TextInput
+                                id="password"
+                                type="password"
+                                v-model="form.password"
+                                class="aviation-input"
+                                placeholder="Create a password"
+                                required
+                                autocomplete="new-password"
+                            />
 
-                                <TextInput id="password" type="password"
-                                    class="mt-1 block w-full pl-10 rounded-lg border border-[#D4AF37]/40 bg-white p-3 focus:border-[#D4AF37] focus:ring focus:ring-[#FCE59A]/40 focus:ring-opacity-50 transition-all duration-200"
-                                    placeholder="Create a strong password" v-model="form.password" required
-                                    autocomplete="new-password" />
-                            </div>
-
-                            <InputError class="mt-1 text-red-500 text-sm" :message="form.errors.password" />
+                            <InputError
+                                class="mt-1"
+                                :message="form.errors.password"
+                            />
                         </div>
 
                         <!-- Confirm Password -->
                         <div>
-                            <InputLabel for="password_confirmation" value="Confirm Password"
-                                class="text-sm font-semibold text-gray-800 mb-1 block" />
+                            <InputLabel
+                                for="password_confirmation"
+                                value="Confirm Password"
+                                class="form-label"
+                            />
 
-                            <div class="relative">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <svg class="h-5 w-5 text-[#B8860B]" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z">
-                                        </path>
-                                    </svg>
-                                </div>
+                            <TextInput
+                                id="password_confirmation"
+                                type="password"
+                                v-model="form.password_confirmation"
+                                class="aviation-input"
+                                placeholder="Confirm your password"
+                                required
+                                autocomplete="new-password"
+                            />
 
-                                <TextInput id="password_confirmation" type="password"
-                                    class="mt-1 block w-full pl-10 rounded-lg border border-[#D4AF37]/40 bg-white p-3 focus:border-[#D4AF37] focus:ring focus:ring-[#FCE59A]/40 focus:ring-opacity-50 transition-all duration-200"
-                                    placeholder="Confirm your password" v-model="form.password_confirmation" required
-                                    autocomplete="new-password" />
-                            </div>
-
-                            <InputError class="mt-1 text-red-500 text-sm"
-                                :message="form.errors.password_confirmation" />
+                            <InputError
+                                class="mt-1"
+                                :message="form.errors.password_confirmation"
+                            />
                         </div>
 
-                        <!-- Password Requirements -->
-                        <div class="bg-[#FFF1D1]/60 rounded-lg p-3 space-y-1 border border-[#D4AF37]/20">
-                            <p class="text-xs font-semibold text-gray-800 mb-1">
-                                Password Requirements:
+                        <!-- Password guidance -->
+                        <div class="password-guidance">
+                            <p class="text-xs font-semibold text-navy mb-2">
+                                Password guidance
                             </p>
 
-                            <div class="flex flex-wrap gap-2 text-xs">
-
-                                <span class="flex items-center gap-1 text-gray-600">
-                                    <svg class="w-3 h-3 text-[#D4AF37]" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M5 13l4 4L19 7"></path>
-                                    </svg>
-
-                                    At least 8 characters
-                                </span>
-
-                                <span class="flex items-center gap-1 text-gray-600">
-                                    <svg class="w-3 h-3 text-[#D4AF37]" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M5 13l4 4L19 7"></path>
-                                    </svg>
-
-                                    Uppercase & lowercase
-                                </span>
-
-                                <span class="flex items-center gap-1 text-gray-600">
-                                    <svg class="w-3 h-3 text-[#D4AF37]" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M5 13l4 4L19 7"></path>
-                                    </svg>
-
-                                    Contains numbers
-                                </span>
-
+                            <div class="flex flex-wrap gap-x-4 gap-y-2 text-xs text-gray-500">
+                                <span>✓ At least 8 characters</span>
+                                <span>✓ Use uppercase and lowercase letters</span>
+                                <span>✓ Include numbers</span>
                             </div>
                         </div>
 
                         <!-- Register Button -->
-                        <button type="submit"
-                            class="w-full bg-gradient-to-r from-[#000000] via-[#1c1608] to-[#D4AF37] hover:from-[#17130a] hover:via-[#D4AF37] hover:to-[#FCE59A] text-[#FFF7EB] hover:text-black py-3 rounded-lg font-semibold flex justify-center items-center gap-2 transition-all duration-300 shadow-lg hover:shadow-[#D4AF37]/40 transform hover:-translate-y-0.5"
-                            :class="{
-                                'opacity-50 cursor-not-allowed':
-                                    form.processing
-                            }" :disabled="form.processing">
-
-                            <!-- Loading -->
-                            <svg v-if="form.processing" class="animate-spin h-5 w-5 text-[#FCE59A]"
-                                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
-                                    stroke-width="4"></circle>
-
-                                <path class="opacity-75" fill="currentColor"
-                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
-                                </path>
+                        <button
+                            type="submit"
+                            :disabled="form.processing"
+                            class="register-button w-full flex items-center justify-center gap-3"
+                        >
+                            <svg
+                                v-if="form.processing"
+                                class="animate-spin h-5 w-5"
+                                xmlns="http://www.w3.org/2000/svg"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                            >
+                                <circle
+                                    class="opacity-25"
+                                    cx="12"
+                                    cy="12"
+                                    r="10"
+                                    stroke="currentColor"
+                                    stroke-width="4"
+                                />
+                                <path
+                                    class="opacity-75"
+                                    fill="currentColor"
+                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                                />
                             </svg>
 
-                            <span v-else>
-                                Create Account
+                            <span>
+                                {{ form.processing ? 'Creating Account...' : 'Create Account' }}
                             </span>
 
-                            <svg v-if="!form.processing" class="w-5 h-5" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                            <svg
+                                v-if="!form.processing"
+                                class="w-5 h-5"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M13 7l5 5m0 0l-5 5m5-5H6"
+                                />
                             </svg>
-
                         </button>
                     </form>
 
-                    <!-- Sign In Link -->
-                    <div class="mt-8 pt-6 border-t border-[#D4AF37]/20">
-                        <p class="text-sm text-center text-gray-600">
+                    <!-- Login Link -->
+                    <div class="mt-7 pt-6 border-t border-gray-200">
+                        <p class="text-sm text-center text-gray-500">
                             Already have an account?
 
-                            <Link href="/login"
-                                class="text-[#B8860B] hover:text-[#D4AF37] font-semibold ml-1 transition-colors duration-200">
-                                Sign in here
+                            <Link
+                                href="/login"
+                                class="font-semibold text-gold hover:text-navy transition-colors ml-1"
+                            >
+                                Sign in
                             </Link>
                         </p>
                     </div>
 
-                    <!-- Brand -->
+                    <!-- Footer -->
                     <div class="text-center mt-6">
-                        <p class="text-[10px] tracking-[0.3em] text-[#B8860B]/70 uppercase">
-                            Fashion • Wine • Life Style
+                        <p class="text-[10px] tracking-[0.2em] text-gray-400 uppercase">
+                            Troy Aviation
                         </p>
                     </div>
 
@@ -290,103 +277,137 @@ const form = useForm({
 
 const submit = () => {
     form.post(route('register'), {
-        onFinish: () =>
-            form.reset('password', 'password_confirmation'),
+        onFinish: () => {
+            form.reset('password', 'password_confirmation');
+        },
     });
 };
 </script>
 
 <style scoped>
-/* Smooth animations */
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+.register-page {
+    background: var(--royal-navy);
+    font-family: var(--font-primary);
 }
 
-form {
-    animation: fadeIn 0.6s ease-out;
+.register-card {
+    min-height: 480px;
+    background: var(--pure-white);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 18px;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25);
 }
 
-/* Gold Focus */
-
-input:focus {
-    outline: none;
-
-    border-color: #D4AF37 !important;
-
-    box-shadow:
-        0 0 0 3px rgba(212, 175, 55, 0.15),
-        0 0 15px rgba(212, 175, 55, 0.08);
-}
-
-/* Loading Animation */
-
-@keyframes spin {
-    to {
-        transform: rotate(360deg);
-    }
-}
-
-.animate-spin {
-    animation: spin 1s linear infinite;
-}
-
-/* Gold Button Shimmer */
-
-button:not(:disabled) {
+.register-visual {
     position: relative;
-    overflow: hidden;
+    background-image: url('/assets/bg-00.png');
+    background-size: cover;
+    background-position: center;
+    min-height: 680px;
 }
 
-button:not(:disabled)::before {
-    content: '';
-
+.visual-overlay {
     position: absolute;
-    top: 0;
-    left: -100%;
-
-    width: 50%;
-    height: 100%;
-
-    background: linear-gradient(90deg,
-            transparent,
-            rgba(255, 255, 255, 0.18),
-            transparent);
-
-    transform: skewX(-20deg);
-
-    transition: left 0.7s ease;
+    inset: 0;
+    background:
+        linear-gradient(
+            180deg,
+            rgba(8, 25, 55, 0.65),
+            rgba(8, 25, 55, 0.88)
+        );
 }
 
-button:not(:disabled):hover::before {
-    left: 150%;
+.register-form-panel {
+    background: var(--pure-white);
+    overflow-y: auto;
 }
 
-/* Custom scrollbar */
-
-.overflow-y-auto::-webkit-scrollbar {
-    width: 6px;
+.text-navy {
+    color: var(--royal-navy);
 }
 
-.overflow-y-auto::-webkit-scrollbar-track {
-    background: rgba(212, 175, 55, 0.08);
-    border-radius: 3px;
+.text-gold {
+    color: var(--metallic-gold);
 }
 
-.overflow-y-auto::-webkit-scrollbar-thumb {
-    background: rgba(212, 175, 55, 0.4);
-    border-radius: 3px;
+.gold-line {
+    width: 55px;
+    height: 3px;
+    background: var(--metallic-gold);
 }
 
-.overflow-y-auto::-webkit-scrollbar-thumb:hover {
-    background: rgba(212, 175, 55, 0.7);
+.heading-line {
+    width: 28px;
+    height: 2px;
+    background: var(--metallic-gold);
+}
+
+.form-label {
+    display: block;
+    color: var(--royal-navy);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+/* Input styling */
+.aviation-input {
+    display: block;
+    width: 100%;
+    border: 1px solid #d7dce5 !important;
+    border-radius: 8px !important;
+    padding: 11px 13px !important;
+    background: #fff !important;
+    color: var(--royal-navy) !important;
+    transition: all 0.2s ease;
+}
+
+.aviation-input:focus {
+    border-color: var(--metallic-gold) !important;
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14) !important;
+    outline: none;
+}
+
+.password-guidance {
+    background: rgba(212, 175, 55, 0.07);
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    border-radius: 8px;
+    padding: 12px;
+}
+
+/* Register button */
+.register-button {
+    min-height: 48px;
+    padding: 12px 18px;
+    border-radius: 8px;
+    background: var(--royal-navy);
+    color: var(--pure-white);
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.25s ease;
+    box-shadow: 0 5px 15px rgba(8, 25, 55, 0.18);
+}
+
+.register-button:hover:not(:disabled) {
+    background: var(--deep-navy);
+    color: var(--metallic-gold);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(8, 25, 55, 0.25);
+}
+
+.register-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 767px) {
+    .register-card {
+        min-height: auto;
+        border-radius: 14px;
+    }
+
+    .register-form-panel {
+        padding: 28px 22px;
+    }
 }
 </style>

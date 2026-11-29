@@ -1,1106 +1,1431 @@
-<!-- resources\js\Components\Header.vue -->
+
 <script setup>
-
+import { ref, computed, onMounted, onBeforeUnmount } from "vue";
 import { Link, usePage } from "@inertiajs/vue3";
-import { computed } from "vue";
-
-import { Tooltip } from "ant-design-vue";
 
 import {
-    UserOutlined,
-    UserAddOutlined,
-    SearchOutlined,
-    HeartOutlined,
-    ShoppingOutlined,
-    ShoppingCartOutlined,
     MenuOutlined,
+    CloseOutlined,
+    MailOutlined,
+    PhoneOutlined,
+    LockOutlined,
+    UserAddOutlined,
     DownOutlined,
-    RightOutlined,
 } from "@ant-design/icons-vue";
 
+/* =====================================================
+   AUTHENTICATION
+===================================================== */
 
 const page = usePage();
-
-
-/*
-|--------------------------------------------------------------------------
-| USER
-|--------------------------------------------------------------------------
-*/
-
 const user = computed(() => page.props.auth?.user);
 
+/* =====================================================
+   MOBILE SIDEBAR STATE
+===================================================== */
 
-/*
-|--------------------------------------------------------------------------
-| CART
-|--------------------------------------------------------------------------
-*/
+const mobileMenuOpen = ref(false);
+const activeDropdown = ref(null);
 
-const cartCount = computed(() => {
-    return Number(page.props.cartCount ?? 0);
+/* =====================================================
+   MOBILE MENU FUNCTIONS
+===================================================== */
+
+const openMobileMenu = () => {
+    mobileMenuOpen.value = true;
+    activeDropdown.value = null;
+};
+
+const closeMobileMenu = () => {
+    mobileMenuOpen.value = false;
+    activeDropdown.value = null;
+};
+
+const toggleMobileMenu = () => {
+    mobileMenuOpen.value ? closeMobileMenu() : openMobileMenu();
+};
+
+/* =====================================================
+   DROPDOWN FUNCTIONS
+===================================================== */
+
+const toggleDropdown = (name) => {
+    activeDropdown.value =
+        activeDropdown.value === name ? null : name;
+};
+
+const closeDropdown = () => {
+    activeDropdown.value = null;
+};
+
+/* =====================================================
+   KEYBOARD ACCESSIBILITY
+===================================================== */
+
+const handleEscape = (event) => {
+    if (event.key === "Escape") {
+        closeMobileMenu();
+        closeDropdown();
+    }
+};
+
+/* =====================================================
+   EVENT LISTENERS
+===================================================== */
+
+onMounted(() => {
+    document.addEventListener("keydown", handleEscape);
 });
 
-
-/*
-|--------------------------------------------------------------------------
-| PRODUCT CATEGORIES
-|--------------------------------------------------------------------------
-*/
-
-const productCategories = computed(() => {
-    return page.props.productCategories ?? [];
+onBeforeUnmount(() => {
+    document.removeEventListener("keydown", handleEscape);
 });
-
-
-/*
-|--------------------------------------------------------------------------
-| CLOTHING CATEGORIES
-|--------------------------------------------------------------------------
-*/
-
-const clothingCategories = computed(() => {
-
-    return productCategories.value.filter(
-        category => category.group === 'clothing'
-    );
-
-});
-
-
-/*
-|--------------------------------------------------------------------------
-| ACCESSORIES CATEGORIES
-|--------------------------------------------------------------------------
-*/
-
-const accessoryCategories = computed(() => {
-
-    return productCategories.value.filter(
-        category => category.group === 'accessories'
-    );
-
-});
-
-
-defineProps({
-    canLogin: Boolean,
-    canRegister: Boolean,
-});
-
 </script>
 
 <template>
+    <header class="ta-site-header">
 
-    <header class="site-header">
+        <!-- TOP CONTACT BAR -->
 
-        <!-- ============================= -->
-        <!-- TOP BLACK ANNOUNCEMENT BAR -->
-        <!-- ============================= -->
+        <div class="ta-topbar">
+            <div class="ta-header-container">
 
-        <div class="top-bar">
-
-            <div class="social-links">
-                <span>●</span>
-                <span>◎</span>
-                <span>◉</span>
-            </div>
-
-            <div class="top-message">
-                FASHION | WINE | LIFESTYLE
-            </div>
-        </div>
-
-
-        <!-- ============================= -->
-        <!-- LOGO + ICONS -->
-        <!-- ============================= -->
-
-        <div class="main-header">
-
-            <div class="header-spacer"></div>
-
-
-            <!-- ============================= -->
-            <!-- LOGO -->
-            <!-- ============================= -->
-
-            <Link href="/" class="brand-logo">
-                IN STYLE ASARA
-            </Link>
-
-
-            <!-- ============================= -->
-            <!-- HEADER ICONS -->
-            <!-- ============================= -->
-
-            <div class="header-icons">
-
-                <!-- ========================= -->
-                <!-- SEARCH -->
-                <!-- ========================= -->
-                <a-tooltip title="Search" placement="bottom">
-                    <Link href="/search" class="header-icon" aria-label="Search">
-                        <SearchOutlined />
+                <div class="ta-topbar-contact">
+                    <Link
+                        :href="route('contactDetails')"
+                        class="ta-contact-item"
+                    >
+                        <MailOutlined />
+                        <span>Contact Troy Aviation</span>
                     </Link>
-                </a-tooltip>
+                </div>
 
-
-                <a-tooltip v-if="user" :title="user.name" placement="bottom">
-    <Link href="/dashboard" class="header-user">
-        <span>{{ user.name }}</span>
-    </Link>
-</a-tooltip>
-
-<a-tooltip v-else title="Login" placement="bottom">
-    <Link
-        href="/login"
-        class="header-icon"
-        aria-label="Login"
-    >
-        <UserOutlined />
-    </Link>
-</a-tooltip>
-
-<a-tooltip v-if="!user" title="Create Account" placement="bottom">
-    <Link
-        href="/register"
-        class="header-icon"
-        aria-label="Create Account"
-    >
-        <UserAddOutlined />
-    </Link>
-</a-tooltip>
-
-
-                <!-- ========================= -->
-                <!-- LOGIN / ACCOUNT -->
-                <!-- ========================= -->
-
-                <!-- <a-tooltip v-if="user" :title="user.name" placement="bottom">
-                    <Link href="/dashboard" class="header-user">
-                        <span>{{ user.name }}</span>
-                    </Link>
-                </a-tooltip> -->
-
-                <!-- <a-tooltip v-else-if="canLogin" title="Login" placement="bottom">
-                    <Link href="/login" class="header-icon" aria-label="Login">
-                        <UserOutlined />
-                    </Link>
-                </a-tooltip> -->
-
-                <!-- <a-tooltip v-if="canLogin" title="Login" placement="bottom">
-                    <Link href="/login" class="header-icon" aria-label="Login">
-                        <UserOutlined />
-                    </Link>
-                </a-tooltip> -->
-
-
-                <!-- ========================= -->
-                <!-- REGISTER / WISHLIST -->
-                <!-- ========================= -->
-                <!-- <a-tooltip v-if="canRegister" title="Create Account" placement="bottom">
-                    <Link href="/register" class="header-icon" aria-label="Create Account">
-                        <UserAddOutlined />
-                    </Link>
-                </a-tooltip> -->
-
-
-                <!-- ========================= -->
-                <!-- CART -->
-                <!-- ========================= -->
-                <a-tooltip title="Shopping Cart" placement="bottom">
-                    <Link href="/cart" class="header-icon cart-icon" aria-label="Shopping Cart">
-                        <ShoppingOutlined />
-                        <span v-if="cartCount > 0" class="cart-badge">
-                            {{ cartCount > 99 ? '99+' : cartCount }}
-                        </span>
-                    </Link>
-                </a-tooltip>
-            </div>
-        </div>
-
-        <!-- ============================= -->
-        <!-- NAVIGATION -->
-        <!-- ============================= -->
-
-        <nav class="navigation">
-
-            <!-- LINKS -->
-            <Link href="/" class="nav-link"> HOME </Link>
-            <Link href="/new-arrivals" class="nav-link sale-link"> NEW ARRIVALS</Link>
-
-
-            <!-- ============================= -->
-            <!-- CLOTHING DROPDOWN -->
-            <!-- ============================= -->
-            <div class="nav-dropdown">
-
-                <button type="button" class="nav-link dropdown-trigger">
-                    CLOTHING
-
-                    <span class="dropdown-arrow">
-                        ▾
+                <div class="ta-topbar-right">
+                    <span class="ta-topbar-tag">
+                        AVIATION SERVICES & SOLUTIONS
                     </span>
-                </button>
 
+                    <span class="ta-topbar-divider"></span>
 
-                <div class="dropdown-menu">
-
-                    <Link v-for="category in clothingCategories" :key="category.id"
-                        :href="`/clothing/${category.slug}`">
-                        {{ category.name }}
+                    <Link
+                        :href="route('contactDetails')"
+                        class="ta-contact-item"
+                    >
+                        <PhoneOutlined />
+                        <span>Contact Us</span>
                     </Link>
-
-
-                    <div v-if="!clothingCategories.length" class="dropdown-empty">
-                        No clothing categories
-                    </div>
-
                 </div>
 
             </div>
+        </div>
 
-            <!-- ============================= -->
-            <!-- HANDBAGS & ACCESSORIES -->
-            <!-- ============================= -->
-            <div class="nav-dropdown">
+        <!-- MAIN HEADER -->
 
-                <button type="button" class="nav-link dropdown-trigger">
-                    HANDBAGS & ACCESSORIES
+        <div class="ta-main-header">
+            <div class="ta-header-container">
 
-                    <span class="dropdown-arrow">
-                        ▾
-                    </span>
-                </button>
+                <!-- LOGO -->
 
+                <div class="ta-brand">
+                    <Link
+                        href="/"
+                        class="ta-brand-logo"
+                        aria-label="Troy Aviation Home"
+                        @click="closeMobileMenu"
+                    >
+                        <img
+                            src="/assets/aaib-01.png"
+                            alt="Troy Aviation"
+                        />
+                    </Link>
+                </div>
 
-                <div class="dropdown-menu">
+                <!-- DESKTOP NAVIGATION -->
 
-                    <Link v-for="category in accessoryCategories" :key="category.id"
-                        :href="`/accessories/${category.slug}`">
-                        {{ category.name }}
+                <nav
+                    class="ta-desktop-navigation"
+                    aria-label="Main navigation"
+                >
+
+                    <Link href="/" class="ta-nav-link">
+                        HOME
                     </Link>
 
+                    <!-- ABOUT US -->
 
-                    <div v-if="!accessoryCategories.length" class="dropdown-empty">
-                        No accessory categories
+                    <div class="ta-nav-dropdown">
+
+                        <button
+                            type="button"
+                            class="ta-nav-link ta-dropdown-trigger"
+                            @click="toggleDropdown('about')"
+                            :aria-expanded="activeDropdown === 'about'"
+                        >
+                            ABOUT US
+                            <DownOutlined />
+                        </button>
+
+                        <div
+                            class="ta-dropdown-menu"
+                            :class="{ 'is-open': activeDropdown === 'about' }"
+                        >
+
+                             <Link
+                                :href="route('aboutDetails')"
+                                class="ta-dropdown-link"
+                                @click="closeDropdown"
+                            >
+                                About Troy Aviation
+                            </Link>
+                        </div>
+
                     </div>
+
+                    <!-- PRODUCTS -->
+
+                    <div class="ta-nav-dropdown">
+
+                        <button
+                            type="button"
+                            class="ta-nav-link ta-dropdown-trigger"
+                            @click="toggleDropdown('products')"
+                            :aria-expanded="activeDropdown === 'products'"
+                        >
+                            PRODUCTS
+                            <DownOutlined />
+                        </button>
+
+                        <div
+                            class="ta-dropdown-menu"
+                            :class="{ 'is-open': activeDropdown === 'products' }"
+                        >
+                            <a href="#services" @click="closeDropdown">
+                                Our Products
+                            </a>
+
+                            <a href="#services" @click="closeDropdown">
+                                Private Jet
+                            </a>
+
+                            <a href="#services" @click="closeDropdown">
+                                Cargo
+                            </a>
+
+                            <a href="#services" @click="closeDropdown">
+                                Drones
+                            </a>
+                        </div>
+
+                    </div>
+
+                    <!-- MEDIA -->
+
+                    <div class="ta-nav-dropdown">
+
+                        <button
+                            type="button"
+                            class="ta-nav-link ta-dropdown-trigger"
+                            @click="toggleDropdown('media')"
+                            :aria-expanded="activeDropdown === 'media'"
+                        >
+                            MEDIA
+                            <DownOutlined />
+                        </button>
+
+                        <div
+                            class="ta-dropdown-menu"
+                            :class="{ 'is-open': activeDropdown === 'media' }"
+                        >
+                            <Link
+                                :href="route('newsDetails')"
+                                class="ta-dropdown-link"
+                                @click="closeDropdown"
+                            >
+                                Latest News
+                            </Link>
+
+                            <Link
+                                :href="route('eventDetails')"
+                                class="ta-dropdown-link"
+                                @click="closeDropdown"
+                            >
+                                Events
+                            </Link>
+
+                            <Link
+                                 :href="route('publicationDetails')"
+                                class="ta-dropdown-link"
+                                @click="closeDropdown"
+                            >
+                                Publications
+                            </Link>
+
+                            <Link
+                                :href="route('faqDetails')"
+                                class="ta-dropdown-link"
+                                @click="closeDropdown"
+                            >
+                                FAQs
+                            </Link>
+                        </div>
+
+                    </div>
+
+                    <!-- GALLERY -->
+
+                    <Link
+                        :href="route('galleryDetails')"
+                        class="ta-nav-link"
+                    >
+                        GALLERY
+                    </Link>
+
+                    <!-- DOCUMENTS -->
+
+                    <Link
+                        :href="route('documentDetails')"
+                        class="ta-nav-link"
+                    >
+                        DOCUMENTS
+                    </Link>
+
+                    <!-- CONTACT -->
+
+                    <Link
+                        :href="route('contactDetails')"
+                        class="ta-nav-link"
+                    >
+                        CONTACT
+                    </Link>
+
+                    <!-- AUTHENTICATION -->
+
+                    <div class="ta-auth-actions">
+
+                        <template v-if="!user">
+
+                            <Link href="/login" class="ta-login-button">
+                                <LockOutlined />
+                                <span>LOGIN</span>
+                            </Link>
+
+                            <Link href="/register" class="ta-register-button">
+                                <UserAddOutlined />
+                                <span>REGISTER</span>
+                            </Link>
+
+                        </template>
+
+                        <Link
+                            v-else
+                            href="/dashboard"
+                            class="ta-register-button"
+                        >
+                            MY DASHBOARD
+                        </Link>
+
+                    </div>
+
+                </nav>
+
+                <!-- MOBILE MENU BUTTON -->
+
+                <button
+                    type="button"
+                    class="ta-mobile-menu-button"
+                    :aria-expanded="mobileMenuOpen"
+                    aria-label="Toggle navigation menu"
+                    @click="toggleMobileMenu"
+                >
+                    <CloseOutlined v-if="mobileMenuOpen" />
+                    <MenuOutlined v-else />
+                </button>
+
+            </div>
+        </div>
+
+        <!-- MOBILE OVERLAY -->
+
+        <Transition name="ta-overlay">
+            <div
+                v-if="mobileMenuOpen"
+                class="ta-mobile-overlay"
+                @click="closeMobileMenu"
+            ></div>
+        </Transition>
+
+        <!-- MOBILE SIDEBAR -->
+
+        <Transition name="ta-sidebar">
+
+            <aside
+                v-if="mobileMenuOpen"
+                class="ta-mobile-sidebar"
+                aria-label="Mobile navigation"
+            >
+
+                <!-- SIDEBAR HEADER -->
+
+                <div class="ta-sidebar-header">
+
+                    <Link
+                        href="/"
+                        class="ta-sidebar-logo"
+                        @click="closeMobileMenu"
+                    >
+                        <img
+                            src="/assets/aaib-01.png"
+                            alt="Troy Aviation"
+                        />
+                    </Link>
+
+                    <button
+                        type="button"
+                        class="ta-sidebar-close"
+                        aria-label="Close navigation menu"
+                        @click="closeMobileMenu"
+                    >
+                        <CloseOutlined />
+                    </button>
 
                 </div>
 
-            </div>
+                <!-- SIDEBAR INTRO -->
 
+                <div class="ta-sidebar-intro">
+                    <span>WELCOME TO</span>
+                    <h3>TROY AVIATION</h3>
+                    <div class="ta-sidebar-gold-line"></div>
+                </div>
 
+                <!-- SIDEBAR NAVIGATION -->
 
-            <!-- CONTACT -->
-            <Link href="/contact-us" class="nav-link"> CONTACT </Link>
+                <nav
+                    class="ta-sidebar-navigation"
+                    aria-label="Mobile main navigation"
+                >
 
-            <!-- OUR COLLECTIONS -->
-            <Link href="/collections" class="nav-link"> OUR COLLECTIONS </Link>
+                    <!-- HOME -->
 
-        </nav>
+                    <Link
+                        href="/"
+                        class="ta-sidebar-link"
+                        @click="closeMobileMenu"
+                    >
+                        <span>Home</span>
+                    </Link>
+
+                    <!-- ABOUT -->
+
+                    <div class="ta-sidebar-dropdown">
+
+                        <button
+                            type="button"
+                            class="ta-sidebar-link"
+                            :aria-expanded="activeDropdown === 'mobile-about'"
+                            @click="toggleDropdown('mobile-about')"
+                        >
+                            <span>About Us</span>
+
+                            <DownOutlined
+                                :class="{
+                                    'rotate-arrow':
+                                        activeDropdown === 'mobile-about'
+                                }"
+                            />
+                        </button>
+
+                        <Transition name="ta-submenu">
+                            <div
+                                v-if="activeDropdown === 'mobile-about'"
+                                class="ta-sidebar-submenu"
+                            >
+
+                                 <Link
+                                    :href="route('aboutDetails')"
+                                    class="ta-submenu-link"
+                                    @click="closeMobileMenu"
+                                >
+                                    About Troy Aviation
+                                </Link>
+
+                            </div>
+                        </Transition>
+
+                    </div>
+
+                    <!-- PRODUCTS -->
+
+                    <div class="ta-sidebar-dropdown">
+
+                        <button
+                            type="button"
+                            class="ta-sidebar-link"
+                            :aria-expanded="activeDropdown === 'mobile-products'"
+                            @click="toggleDropdown('mobile-products')"
+                        >
+                            <span>Products & Services</span>
+
+                            <DownOutlined
+                                :class="{
+                                    'rotate-arrow':
+                                        activeDropdown === 'mobile-products'
+                                }"
+                            />
+                        </button>
+
+                        <Transition name="ta-submenu">
+                            <div
+                                v-if="activeDropdown === 'mobile-products'"
+                                class="ta-sidebar-submenu"
+                            >
+                                <a href="#services" @click="closeMobileMenu">
+                                    Our Products
+                                </a>
+
+                                <a href="#services" @click="closeMobileMenu">
+                                    Private Jet
+                                </a>
+
+                                <a href="#services" @click="closeMobileMenu">
+                                    Cargo
+                                </a>
+
+                                <a href="#services" @click="closeMobileMenu">
+                                    Drones
+                                </a>
+                            </div>
+                        </Transition>
+
+                    </div>
+
+                    <!-- MEDIA -->
+
+                    <div class="ta-sidebar-dropdown">
+
+                        <button
+                            type="button"
+                            class="ta-sidebar-link"
+                            :aria-expanded="activeDropdown === 'mobile-media'"
+                            @click="toggleDropdown('mobile-media')"
+                        >
+                            <span>Media Services</span>
+
+                            <DownOutlined
+                                :class="{
+                                    'rotate-arrow':
+                                        activeDropdown === 'mobile-media'
+                                }"
+                            />
+                        </button>
+
+                        <Transition name="ta-submenu">
+                            <div
+                                v-if="activeDropdown === 'mobile-media'"
+                                class="ta-sidebar-submenu"
+                            >
+                                <Link
+                                    :href="route('newsDetails')"
+                                    class="ta-submenu-link"
+                                    @click="closeMobileMenu"
+                                >
+                                    Latest News
+                                </Link>
+
+                                <Link
+                                    :href="route('eventDetails')"
+                                    class="ta-submenu-link"
+                                    @click="closeMobileMenu"
+                                >
+                                    Events
+                                </Link>
+
+                                <Link
+                                    :href="route('publicationDetails')"
+                                    class="ta-submenu-link"
+                                    @click="closeMobileMenu"
+                                >
+                                    Publications
+                                </Link>
+
+                                <Link
+                                    :href="route('faqsDetails')"
+                                    class="ta-submenu-link"
+                                    @click="closeMobileMenu"
+                                >
+                                    FAQs
+                                </Link>
+                            </div>
+                        </Transition>
+
+                    </div>
+
+                    <!-- GALLERY -->
+
+                    <Link
+                        :href="route('galleryDetails')"
+                        class="ta-sidebar-link"
+                        @click="closeMobileMenu"
+                    >
+                        <span>Gallery</span>
+                    </Link>
+
+                    <!-- DOCUMENTS -->
+
+                    <Link
+                        :href="route('documentDetails')"
+                        class="ta-sidebar-link"
+                        @click="closeMobileMenu"
+                    >
+                        <span>Documents</span>
+                    </Link>
+
+                    <!-- CONTACT -->
+
+                    <Link
+                        :href="route('contactDetails')"
+                        class="ta-sidebar-link"
+                        @click="closeMobileMenu"
+                    >
+                        <span>Contact Us</span>
+                    </Link>
+
+                </nav>
+
+                <!-- SIDEBAR AUTH -->
+
+                <div class="ta-sidebar-auth">
+
+                    <template v-if="!user">
+
+                        <Link
+                            href="/login"
+                            class="ta-sidebar-login"
+                            @click="closeMobileMenu"
+                        >
+                            <LockOutlined />
+                            LOGIN
+                        </Link>
+
+                        <Link
+                            href="/register"
+                            class="ta-sidebar-register"
+                            @click="closeMobileMenu"
+                        >
+                            <UserAddOutlined />
+                            CREATE ACCOUNT
+                        </Link>
+
+                    </template>
+
+                    <Link
+                        v-else
+                        href="/dashboard"
+                        class="ta-sidebar-register"
+                        @click="closeMobileMenu"
+                    >
+                        MY DASHBOARD
+                    </Link>
+
+                </div>
+
+                <!-- SIDEBAR FOOTER -->
+
+                <div class="ta-sidebar-footer">
+                    <p>TROY AVIATION</p>
+                    <span>
+                        Aviation Excellence Without Compromise
+                    </span>
+                </div>
+
+            </aside>
+
+        </Transition>
+
     </header>
-
 </template>
 
-
 <style scoped>
-.site-header {
-    width: 100%;
-    background: #ffffff;
-    position: relative;
-    z-index: 50;
-}
 
+/* =====================================================
+   HEADER ROOT
+===================================================== */
 
-.header-icons {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 18px;
-}
-
-.header-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 24px;
-    height: 24px;
-
-    color: #4d4842;
-
-    font-size: 18px;
-
-    text-decoration: none;
-
-    cursor: pointer;
-
-    transition:
-        color 0.3s ease,
-        transform 0.3s ease;
-}
-
-.header-icon:hover {
-    color: #000000;
-    transform: translateY(-1px);
-}
-
-/* =========================================
-   TOP BAR
-========================================= */
-
-.top-bar {
-    height: 36px;
-
-    background: #050505;
-    color: #ffffff;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    position: relative;
-
-    font-size: 9px;
-    letter-spacing: 0.4px;
-}
-
-.social-links {
+.ta-site-header {
     position: absolute;
-
-    left: 52px;
-
-    display: flex;
-    gap: 10px;
-
-    font-size: 9px;
-}
-
-.top-message {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
-
-/* =========================================
-   MAIN HEADER
-========================================= */
-
-.main-header {
-    height: 52px;
-
-    display: grid;
-
-    grid-template-columns: 1fr auto 1fr;
-
-    align-items: center;
-
-    padding: 0 28px;
-}
-
-.header-spacer {
-    width: 100%;
-}
-
-
-/* =========================================
-   LOGO
-========================================= */
-
-.brand-logo {
-    color: #111111;
-
-    font-family:
-        Georgia,
-        "Times New Roman",
-        serif;
-
-    font-size: 30px;
-
-    font-weight: 400;
-
-    letter-spacing: -1.5px;
-
-    text-decoration: none;
-
-    white-space: nowrap;
-}
-
-
-/* =========================================
-   HEADER ICONS
-========================================= */
-
-.header-icons {
-
-    display: flex;
-
-    justify-content: flex-end;
-
-    align-items: center;
-
-    gap: 18px;
-}
-
-
-/* Link instead of button */
-
-.header-icon {
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    width: 24px;
-
-    height: 24px;
-
-    color: #4d4842;
-
-    text-decoration: none;
-
-    font-size: 22px;
-
-    font-weight: 300;
-
-    cursor: pointer;
-
-    transition:
-        color 0.25s ease,
-        transform 0.25s ease;
-}
-
-
-/* Hover */
-
-.header-icon:hover {
-
-    color: #111111;
-
-    transform: translateY(-1px);
-
-}
-
-/* Cart */
-.cart-icon {
-    position: relative;
-}
-
-.cart-badge {
-    position: absolute;
-
-    top: -7px;
-    right: -9px;
-
-    min-width: 16px;
-    height: 16px;
-
-    display: flex;
-
-    align-items: center;
-    justify-content: center;
-
-    padding: 0 4px;
-
-    border-radius: 999px;
-
-    background: #075c59;
-
-    color: #fff;
-
-    font-size: 7px;
-
-    font-weight: 600;
-
-    line-height: 1;
-}
-
-/* =========================================
-   NAVIGATION
-========================================= */
-
-/* =========================================
-   NAVIGATION
-========================================= */
-
-.navigation {
-
-    min-height: 42px;
-
-    border-top: 1px solid #eeeeee;
-    border-bottom: 1px solid #eeeeee;
-
-    display: flex;
-
-    justify-content: center;
-    align-items: center;
-
-    gap: 34px;
-
-    padding: 0 20px;
-
-    background: #ffffff;
-
-    position: relative;
-
-    z-index: 100;
-}
-
-
-/* =========================================
-   NORMAL NAVIGATION LINKS
-========================================= */
-
-.nav-link {
-
-    position: relative;
-
-    display: inline-flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    height: 42px;
-
-    color: #444444;
-
-    background: transparent;
-
-    border: none;
-
-    padding: 0;
-
-    font-size: 9px;
-
-    font-weight: 400;
-
-    letter-spacing: 0.35px;
-
-    text-decoration: none;
-
-    white-space: nowrap;
-
-    cursor: pointer;
-
-    transition:
-        color 0.35s ease,
-        opacity 0.35s ease;
-}
-
-
-/* =========================================
-   SMOOTH UNDERLINE
-========================================= */
-
-.nav-link::after {
-
-    content: "";
-
-    position: absolute;
-
-    left: 50%;
-
-    bottom: 7px;
-
-    width: 0;
-
-    height: 1px;
-
-    background: #111111;
-
-    transform:
-        translateX(-50%);
-
-    transition:
-        width 0.35s ease;
-}
-
-
-/* Hover */
-
-.nav-link:hover {
-
-    color: #111111;
-
-}
-
-
-/* Expand underline */
-
-.nav-link:hover::after {
-
-    width: 100%;
-
-}
-
-
-/* =========================================
-   SALE
-========================================= */
-
-.sale-link {
-
-    color: #b42323;
-
-}
-
-.sale-link:hover {
-
-    color: #8f1515;
-
-}
-
-
-/* =========================================
-   DROPDOWN CONTAINER
-========================================= */
-
-.nav-dropdown {
-
-    position: relative;
-
-    height: 42px;
-
-    display: flex;
-
-    align-items: center;
-
-}
-
-
-/* =========================================
-   DROPDOWN BUTTON
-========================================= */
-
-.dropdown-trigger {
-
-    font-family: inherit;
-
-}
-
-
-/* =========================================
-   ARROW
-========================================= */
-
-.dropdown-arrow {
-
-    margin-left: 5px;
-
-    font-size: 8px;
-
-    line-height: 1;
-
-    transition:
-        transform 0.35s ease;
-
-}
-
-
-/* Rotate arrow on hover */
-
-.nav-dropdown:hover .dropdown-arrow {
-
-    transform: rotate(180deg);
-
-}
-
-
-/* =========================================
-   DROPDOWN MENU
-========================================= */
-.dropdown-menu {
-    position: absolute;
-    top: calc(100% + 1px);
-    left: 50%;
-
-    transform:
-        translateX(-50%) translateY(10px);
-
-    min-width: 190px;
-
-    /* =========================================
-       LIMIT DROPDOWN HEIGHT
-       ========================================= */
-    max-height: 200px;
-
-    /* =========================================
-       VERTICAL SCROLL
-       ========================================= */
-    overflow-y: auto;
-    overflow-x: hidden;
-
-    padding: 12px 0;
-
-    background: #ffffff;
-
-    border: 1px solid #eeeeee;
-
-    box-shadow:
-        0 10px 30px rgba(0, 0, 0, 0.08);
-
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-
-    transition:
-        opacity 0.3s ease,
-        transform 0.3s ease,
-        visibility 0.3s ease;
-
-    /* =========================================
-       SMOOTH SCROLLING
-       ========================================= */
-    scroll-behavior: smooth;
-
-    /* Firefox */
-    scrollbar-width: thin;
-    scrollbar-color: #c8c8c8 transparent;
-}
-
-/* =========================================
-   DROPDOWN SCROLLBAR - CHROME / EDGE / SAFARI
-   ========================================= */
-
-.dropdown-menu::-webkit-scrollbar {
-    width: 5px;
-}
-
-.dropdown-menu::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.dropdown-menu::-webkit-scrollbar-thumb {
-    background: #c8c8c8;
-    border-radius: 10px;
-}
-
-.dropdown-menu::-webkit-scrollbar-thumb:hover {
-    background: #999999;
-}
-
-/* .dropdown-menu {
-
-    position: absolute;
-
-    top: calc(100% + 1px);
-
-    left: 50%;
-
-    transform:
-        translateX(-50%) translateY(10px);
-
-    min-width: 190px;
-
-    padding: 12px 0;
-
-    background: #ffffff;
-
-    border: 1px solid #eeeeee;
-
-    box-shadow:
-        0 10px 30px rgba(0, 0, 0, 0.08);
-
-    opacity: 0;
-
-    visibility: hidden;
-
-    pointer-events: none;
-
-    transition:
-
-        opacity 0.3s ease,
-
-        transform 0.3s ease,
-
-        visibility 0.3s ease;
-
-} */
-
-
-/* =========================================
-   SHOW DROPDOWN
-========================================= */
-
-.nav-dropdown:hover .dropdown-menu {
-
-    opacity: 1;
-
-    visibility: visible;
-
-    pointer-events: auto;
-
-    transform:
-        translateX(-50%) translateY(0);
-
-}
-
-
-/* =========================================
-   DROPDOWN LINKS
-========================================= */
-
-.dropdown-menu a {
-
-    position: relative;
-
-    display: flex;
-
-    align-items: center;
-
-    width: 100%;
-
-    min-height: 38px;
-
-    padding: 0 22px;
-
-    color: #555555;
-
-    background: #ffffff;
-
-    font-size: 9px;
-
-    letter-spacing: 0.4px;
-
-    text-decoration: none;
-
-    white-space: nowrap;
-
-    transition:
-
-        color 0.25s ease,
-
-        background 0.25s ease,
-
-        padding-left 0.25s ease;
-
-}
-
-
-/* Dropdown hover */
-
-.dropdown-menu a:hover {
-
-    color: #111111;
-
-    background: #f8f8f8;
-
-    padding-left: 27px;
-
-}
-
-
-/* =========================================
-   DROPDOWN TOP LINE
-========================================= */
-
-.dropdown-menu::before {
-
-    content: "";
-
-    position: absolute;
-
     top: 0;
-
-    left: 20px;
-
-    right: 20px;
-
-    height: 1px;
-
-    background: #111111;
-
+    left: 0;
+    z-index: 1000;
+    width: 100%;
+    font-family: var(--font-primary);
 }
 
+/* =====================================================
+   HEADER CONTAINER
+===================================================== */
 
-/* =========================================
-   MOBILE
-========================================= */
+.ta-header-container {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* =====================================================
+   TOP CONTACT BAR
+===================================================== */
+
+.ta-topbar {
+    width: 100%;
+    min-height: 40px;
+    background: rgba(9, 27, 48, 0.92);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--pure-white);
+}
+
+.ta-topbar .ta-header-container {
+    min-height: 40px;
+}
+
+.ta-topbar-contact,
+.ta-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.ta-contact-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 11px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.ta-contact-item:hover {
+    color: var(--metallic-gold);
+}
+
+.ta-topbar-tag {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+.ta-topbar-divider {
+    width: 1px;
+    height: 19px;
+    background: rgba(255, 255, 255, 0.3);
+}
+
+/* =====================================================
+   MAIN HEADER
+===================================================== */
+
+.ta-main-header {
+    width: 100%;
+    background: rgba(16, 42, 76, 0.24);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+}
+
+.ta-main-header .ta-header-container {
+    min-height: 88px;
+    gap: 25px;
+}
+
+/* =====================================================
+   LOGO
+===================================================== */
+
+.ta-brand {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.ta-brand-logo {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+.ta-brand-logo img {
+    display: block;
+    width: 175px;
+    height: auto;
+    max-height: 70px;
+    object-fit: contain;
+}
+
+/* =====================================================
+   DESKTOP NAVIGATION
+===================================================== */
+
+.ta-desktop-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0 23px;
+    min-width: 0;
+}
+
+.ta-nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 65px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--pure-white);
+    font-family: var(--font-primary);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.4px;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.ta-nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 14px;
+    height: 2px;
+    background: var(--metallic-gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+}
+
+.ta-nav-link:hover {
+    color: var(--metallic-gold);
+}
+
+.ta-nav-link:hover::after {
+    transform: scaleX(1);
+}
+
+.ta-dropdown-trigger :deep(.anticon) {
+    font-size: 9px;
+}
+
+/* =====================================================
+   DESKTOP DROPDOWNS
+===================================================== */
+
+.ta-nav-dropdown {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+/* Dropdown panel */
+
+.ta-dropdown-menu {
+    position: absolute;
+    top: calc(100% - 5px);
+    left: 50%;
+    z-index: 2000;
+    min-width: 220px;
+    padding: 6px 0;
+    box-sizing: border-box;
+    background: var(--pure-white);
+    border-top: 3px solid var(--metallic-gold);
+    border-radius: 0 0 6px 6px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate(-50%, 10px);
+    transition: opacity 0.25s ease,
+                visibility 0.25s ease,
+                transform 0.25s ease;
+}
+
+/* Show dropdown */
+
+.ta-nav-dropdown:hover .ta-dropdown-menu,
+.ta-nav-dropdown:focus-within .ta-dropdown-menu,
+.ta-dropdown-menu.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate(-50%, 0);
+}
+
+/*
+   IMPORTANT:
+   These rules override the 65px min-height
+   and the underline inherited from .ta-nav-link.
+*/
+
+.ta-dropdown-menu > a,
+.ta-dropdown-menu > .ta-dropdown-link {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 10px 18px;
+    border: none;
+    background: transparent;
+    color: var(--royal-navy);
+    font-family: var(--font-primary);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: normal;
+    text-align: left;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.2s ease,
+                background 0.2s ease,
+                padding-left 0.2s ease;
+}
+
+/* Remove inherited main-navigation underline */
+
+.ta-dropdown-menu > a::after,
+.ta-dropdown-menu > .ta-dropdown-link::after {
+    display: none;
+    content: none;
+}
+
+.ta-dropdown-menu > a:hover,
+.ta-dropdown-menu > .ta-dropdown-link:hover {
+    padding-left: 24px;
+    background: var(--bg-secondary);
+    color: var(--gold-hover);
+}
+
+/* =====================================================
+   DESKTOP AUTHENTICATION
+===================================================== */
+
+.ta-auth-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-shrink: 0;
+}
+
+.ta-login-button,
+.ta-register-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 0 13px;
+    border-radius: 4px;
+    font-family: var(--font-primary);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: all 0.3s ease;
+}
+
+.ta-login-button {
+    color: var(--pure-white);
+    background: transparent;
+    border: 1px solid var(--metallic-gold);
+}
+
+.ta-login-button:hover {
+    color: var(--royal-navy);
+    background: var(--metallic-gold);
+}
+
+.ta-register-button {
+    color: var(--royal-navy);
+    background: var(--metallic-gold);
+    border: 1px solid var(--metallic-gold);
+}
+
+.ta-register-button:hover {
+    color: var(--royal-navy);
+    background: var(--pure-white);
+    border-color: var(--pure-white);
+}
+
+/* =====================================================
+   MOBILE MENU BUTTON
+===================================================== */
+
+.ta-mobile-menu-button {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    border: 1px solid var(--metallic-gold);
+    border-radius: 5px;
+    color: var(--metallic-gold);
+    background: rgba(9, 27, 48, 0.6);
+    font-size: 21px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.ta-mobile-menu-button:hover {
+    color: var(--royal-navy);
+    background: var(--metallic-gold);
+}
+
+/* =====================================================
+   MOBILE OVERLAY
+===================================================== */
+
+.ta-mobile-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1998;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(3px);
+}
+
+/* =====================================================
+   MOBILE SIDEBAR
+===================================================== */
+
+.ta-mobile-sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1999;
+    display: flex;
+    flex-direction: column;
+    width: 340px;
+    max-width: 88vw;
+    height: 100dvh;
+    padding: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background: var(--royal-navy);
+    box-shadow: -10px 0 40px rgba(0, 0, 0, 0.3);
+}
+
+/* =====================================================
+   SIDEBAR TRANSITIONS
+===================================================== */
+
+.ta-sidebar-enter-active,
+.ta-sidebar-leave-active {
+    transition: transform 0.35s ease;
+}
+
+.ta-sidebar-enter-from,
+.ta-sidebar-leave-to {
+    transform: translateX(100%);
+}
+
+.ta-sidebar-enter-to,
+.ta-sidebar-leave-from {
+    transform: translateX(0);
+}
+
+.ta-overlay-enter-active,
+.ta-overlay-leave-active {
+    transition: opacity 0.3s ease;
+}
+
+.ta-overlay-enter-from,
+.ta-overlay-leave-to {
+    opacity: 0;
+}
+
+.ta-overlay-enter-to,
+.ta-overlay-leave-from {
+    opacity: 1;
+}
+
+/* =====================================================
+   SIDEBAR HEADER
+===================================================== */
+
+.ta-sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 85px;
+    padding: 15px 22px;
+    background: var(--deep-navy);
+    border-bottom: 1px solid rgba(197, 161, 91, 0.25);
+}
+
+.ta-sidebar-logo img {
+    display: block;
+    width: 155px;
+    max-height: 60px;
+    object-fit: contain;
+}
+
+.ta-sidebar-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid rgba(197, 161, 91, 0.5);
+    border-radius: 5px;
+    color: var(--metallic-gold);
+    background: transparent;
+    font-size: 19px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.ta-sidebar-close:hover {
+    color: var(--royal-navy);
+    background: var(--metallic-gold);
+}
+
+/* =====================================================
+   SIDEBAR INTRO
+===================================================== */
+
+.ta-sidebar-intro {
+    padding: 27px 24px 20px;
+}
+
+.ta-sidebar-intro span {
+    color: var(--metallic-gold);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+}
+
+.ta-sidebar-intro h3 {
+    margin: 8px 0;
+    color: var(--pure-white) !important;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.ta-sidebar-gold-line {
+    width: 45px;
+    height: 3px;
+    margin-top: 12px;
+    background: var(--metallic-gold);
+}
+
+/* =====================================================
+   SIDEBAR NAVIGATION
+===================================================== */
+
+.ta-sidebar-navigation {
+    padding: 5px 20px;
+}
+
+.ta-sidebar-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 49px;
+    box-sizing: border-box;
+    padding: 12px 5px;
+    border: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--pure-white);
+    background: transparent;
+    font-family: var(--font-primary);
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.ta-sidebar-link:hover,
+.ta-sidebar-link:focus-visible {
+    color: var(--metallic-gold);
+    padding-left: 12px;
+}
+
+.ta-sidebar-link :deep(.anticon) {
+    font-size: 11px;
+    transition: transform 0.25s ease;
+}
+
+.rotate-arrow {
+    transform: rotate(180deg);
+}
+
+/* =====================================================
+   SIDEBAR SUBMENUS
+===================================================== */
+
+.ta-sidebar-submenu {
+    display: flex;
+    flex-direction: column;
+    padding: 5px 0 8px 15px;
+    background: rgba(9, 27, 48, 0.55);
+    border-left: 2px solid var(--metallic-gold);
+}
+
+/* Both native anchors and Inertia Links */
+
+.ta-sidebar-submenu > a,
+.ta-sidebar-submenu > .ta-submenu-link {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 0;
+    height: auto;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 10px 12px;
+    border: none;
+    color: rgba(255, 255, 255, 0.85);
+    background: transparent;
+    font-family: var(--font-primary);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
+    text-decoration: none;
+    white-space: normal;
+    transition: all 0.25s ease;
+}
+
+.ta-sidebar-submenu > a:hover,
+.ta-sidebar-submenu > .ta-submenu-link:hover {
+    color: var(--metallic-gold);
+    padding-left: 19px;
+}
+
+.ta-submenu-enter-active,
+.ta-submenu-leave-active {
+    transition: all 0.2s ease;
+    overflow: hidden;
+}
+
+.ta-submenu-enter-from,
+.ta-submenu-leave-to {
+    opacity: 0;
+    max-height: 0;
+}
+
+.ta-submenu-enter-to,
+.ta-submenu-leave-from {
+    opacity: 1;
+    max-height: 250px;
+}
+
+/* =====================================================
+   SIDEBAR AUTHENTICATION
+===================================================== */
+
+.ta-sidebar-auth {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 25px 24px;
+}
+
+.ta-sidebar-login,
+.ta-sidebar-register {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 45px;
+    border-radius: 5px;
+    font-family: var(--font-primary);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.ta-sidebar-login {
+    color: var(--pure-white);
+    background: transparent;
+    border: 1px solid var(--metallic-gold);
+}
+
+.ta-sidebar-login:hover {
+    color: var(--royal-navy);
+    background: var(--metallic-gold);
+}
+
+.ta-sidebar-register {
+    color: var(--royal-navy);
+    background: var(--metallic-gold);
+    border: 1px solid var(--metallic-gold);
+}
+
+.ta-sidebar-register:hover {
+    color: var(--royal-navy);
+    background: var(--pure-white);
+    border-color: var(--pure-white);
+}
+
+/* =====================================================
+   SIDEBAR FOOTER
+===================================================== */
+
+.ta-sidebar-footer {
+    margin-top: auto;
+    padding: 22px 24px;
+    background: var(--deep-navy);
+    border-top: 1px solid rgba(197, 161, 91, 0.25);
+}
+
+.ta-sidebar-footer p {
+    margin: 0 0 5px;
+    color: var(--metallic-gold);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.ta-sidebar-footer span {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 10px;
+}
+
+/* =====================================================
+   TABLETS
+===================================================== */
 
 @media (max-width: 1100px) {
 
-    .navigation {
-
-        gap: 20px;
-
+    .ta-header-container {
+        padding: 0 4%;
     }
 
-    .nav-link {
+    .ta-desktop-navigation {
+        gap: 0 15px;
+    }
 
+    .ta-brand-logo img {
+        width: 145px;
+    }
+
+    .ta-nav-link {
+        font-size: 9px;
+    }
+
+    .ta-login-button,
+    .ta-register-button {
+        padding: 0 10px;
         font-size: 8px;
-
     }
-
 }
 
+/* =====================================================
+   MOBILE NAVIGATION
+===================================================== */
 
 @media (max-width: 768px) {
 
-    .navigation {
-
-        justify-content: flex-start;
-
-        overflow-x: auto;
-
-        gap: 22px;
-
-        padding: 0 15px;
-
-        scrollbar-width: none;
-
+    .ta-topbar {
+        min-height: 35px;
     }
 
+    .ta-topbar .ta-header-container {
+        min-height: 35px;
+        padding: 0 18px;
+    }
 
-    .navigation::-webkit-scrollbar {
-
+    .ta-topbar-tag {
         display: none;
-
     }
 
-
-    .nav-link {
-
-        height: 42px;
-
-        font-size: 8px;
-
-    }
-
-
-    /*
-       On mobile, dropdowns are still accessible,
-       but the menu opens when the parent is active.
-    */
-
-    .dropdown-menu {
-
-        left: 0;
-
-        transform:
-            translateY(10px);
-
-    }
-
-
-    .nav-dropdown:hover .dropdown-menu {
-
-        transform:
-            translateY(0);
-
-    }
-
-}
-
-
-/* =========================================
-   INFORMATION BAR
-========================================= */
-
-.information-bar {
-
-    height: 28px;
-
-    background: #eef1f3;
-
-    display: grid;
-
-    grid-template-columns:
-        repeat(3, 1fr);
-
-    align-items: center;
-
-    text-align: center;
-
-    color: #777777;
-
-    font-size: 8px;
-}
-
-
-/* =========================================
-   MOBILE
-========================================= */
-
-@media (max-width: 768px) {
-
-    .social-links {
-
-        left: 15px;
-
-    }
-
-
-    .top-message {
-
-        font-size: 7px;
-
-    }
-
-
-    .main-header {
-
-        height: 60px;
-
-    }
-
-
-    .brand-logo {
-
-        font-size: 25px;
-
-    }
-
-
-    .header-icons {
-
+    .ta-topbar-contact {
         gap: 8px;
-
     }
 
-
-    .header-icon {
-
-        width: 20px;
-
-        height: 20px;
-
-        font-size: 18px;
-
+    .ta-contact-item {
+        font-size: 10px;
     }
 
-
-    .navigation {
-
-        gap: 18px;
-
-        overflow-x: auto;
-
-        justify-content: flex-start;
-
-        padding: 0 15px;
-
+    .ta-topbar-right {
+        gap: 8px;
     }
 
-
-    .navigation a {
-
-        white-space: nowrap;
-
-        font-size: 8px;
-
+    .ta-topbar-divider {
+        height: 15px;
     }
 
-
-    .information-bar {
-
-        font-size: 7px;
-
+    .ta-main-header .ta-header-container {
+        min-height: 75px;
+        padding: 0 20px;
+        gap: 15px;
     }
 
+    .ta-brand-logo img {
+        width: 145px;
+        max-height: 58px;
+    }
+
+    .ta-desktop-navigation {
+        display: none;
+    }
+
+    .ta-mobile-menu-button {
+        display: flex;
+        flex-shrink: 0;
+    }
 }
+
+/* =====================================================
+   SMALL MOBILE
+===================================================== */
+
+@media (max-width: 420px) {
+
+    .ta-topbar .ta-header-container {
+        padding: 0 13px;
+    }
+
+    .ta-contact-item {
+        font-size: 9px;
+    }
+
+    .ta-main-header .ta-header-container {
+        padding: 0 15px;
+    }
+
+    .ta-brand-logo img {
+        width: 125px;
+    }
+
+    .ta-mobile-menu-button {
+        width: 40px;
+        height: 40px;
+    }
+
+    .ta-mobile-sidebar {
+        width: 320px;
+    }
+}
+
 </style>

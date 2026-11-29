@@ -816,7 +816,7 @@ const createNewOrder = () => {
 
                         <strong>
 
-                            Store Active
+                           xx Store Active
 
                         </strong>
 

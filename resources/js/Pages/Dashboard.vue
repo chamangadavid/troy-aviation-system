@@ -1,10 +1,9 @@
 <!-- resources/js/Pages/Dashboard.vue -->
-
 <script setup>
-import MyFashionLayout from '@/Layouts/MyFashionLayout.vue'
+import MyTroyAviationLayout from '@/Layouts/MyTroyAviationLayout.vue'
 import { Head } from '@inertiajs/vue3'
 import { computed } from 'vue'
-import AdminBoard from '@/Components/AdminBoard.vue'
+import AdminDashboardTroyAviation from '@/Components/AdminDashboardTroyAviation.vue'
 
 /*
 |--------------------------------------------------------------------------
@@ -26,36 +25,13 @@ const props = defineProps({
     stats: {
         type: Object,
         default: () => ({
-            total_orders: 0,
-            pending_orders: 0,
-            processing_orders: 0,
-            completed_orders: 0,
-            cancelled_orders: 0,
-            total_spent: 0,
-            total_revenue: 0,
-            total_customers: 0,
-            products: 0,
+            
         }),
     },
 
     charts: {
         type: Object,
         default: () => ({}),
-    },
-
-    orders: {
-        type: Array,
-        default: () => [],
-    },
-
-    products: {
-        type: Array,
-        default: () => [],
-    },
-
-    thread_feed: {
-        type: Array,
-        default: () => [],
     },
 
     reports: {
@@ -153,13 +129,10 @@ const dashboardTitle = computed(() => {
          ADMIN / STAFF DASHBOARD
     ========================================================== -->
 
-    <AdminBoard
+    <AdminDashboardTroyAviation
         v-if="isAdminOrStaff"
         :auth="auth"
         :stats="stats"
-        :orders="orders"
-        :products="products"
-        :thread_feed="thread_feed"
         :reports="reports"
         :charts="charts"
     />
@@ -168,7 +141,7 @@ const dashboardTitle = computed(() => {
          NO DASHBOARD ACCESS
     ========================================================== -->
 
-    <MyFashionLayout v-else>
+    <MyTroyAviationLayout v-else>
         <div class="flex min-h-[60vh] items-center justify-center">
             <div class="text-center">
                 <h1 class="text-xl font-semibold text-gray-800">
@@ -185,5 +158,5 @@ const dashboardTitle = computed(() => {
                 </div>
             </div>
         </div>
-    </MyFashionLayout>
+    </MyTroyAviationLayout>
 </template>

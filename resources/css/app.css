@@ -1,68 +1,199 @@
+
+/* =========================================================
+   TROY AVIATION - GLOBAL DESIGN SYSTEM
+========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+
 /* =========================================================
-   THEME VARIABLES
+   1. GLOBAL CORPORATE COLOURS
 ========================================================= */
 
 @layer base {
     :root {
-        --bg-primary: #ffffff;
-        --bg-secondary: #f3f4f6;
-        --text-primary: #111827;
-        --text-secondary: #6b7280;
-        --border-color: #e5e7eb;
+        /* Main corporate palette */
+        --royal-navy: #102A4C;
+        --metallic-gold: #C5A15B;
+        --pure-white: #FFFFFF;
+
+        /* Supporting colours */
+        --deep-navy: #091B30;
+        --navy-blue: #193B63;
+        --light-gold: #E5D5B3;
+        --gold-hover: #B38D47;
+
+        /* Backgrounds */
+        --bg-primary: #FFFFFF;
+        --bg-secondary: #F4F6F9;
+        --bg-dark: #102A4C;
+
+        /* Text */
+        --text-primary: #1E293B;
+        --text-secondary: #64748B;
+        --text-light: #FFFFFF;
+
+        /* Borders */
+        --border-color: #E2E8F0;
+        --gold-border: rgba(197, 161, 91, 0.5);
+
+        /* Shadows */
+        --card-shadow: 0 8px 30px rgba(16, 42, 76, 0.08);
+        --nav-shadow: 0 5px 25px rgba(9, 27, 48, 0.12);
+
+        /* Typography */
+        --font-primary: 'Poppins', sans-serif;
+
+        /* Font sizes */
+        --font-xs: 12px;
+        --font-sm: 14px;
+        --font-base: 16px;
+        --font-lg: 18px;
+        --font-xl: 22px;
+        --font-2xl: 28px;
+        --font-3xl: 36px;
+        --font-4xl: 48px;
+
+        /* Font weights */
+        --weight-light: 300;
+        --weight-normal: 400;
+        --weight-medium: 500;
+        --weight-semibold: 600;
+        --weight-bold: 700;
+
+        /* Borders */
+        --radius-sm: 5px;
+        --radius-md: 10px;
+        --radius-lg: 16px;
+
+        /* Animation */
+        --transition: all 0.3s ease;
     }
 
-    .dark {
-        --bg-primary: #111827;
-        --bg-secondary: #1f2937;
-        --text-primary: #f9fafb;
-        --text-secondary: #9ca3af;
-        --border-color: #374151;
+    /* =====================================================
+       GLOBAL RESET
+    ===================================================== */
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+
+        font-family: var(--font-primary);
+        font-size: var(--font-base);
+        font-weight: var(--weight-normal);
+
+        color: var(--text-primary);
+        background-color: var(--bg-primary);
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+        font-family: var(--font-primary);
+        color: var(--royal-navy);
+        font-weight: var(--weight-semibold);
+    }
+
+    p, span, a, button,
+    input, select, textarea {
+        font-family: var(--font-primary);
+    }
+
+    a {
+        transition: var(--transition);
+    }
+
+    ::selection {
+        background: var(--metallic-gold);
+        color: var(--royal-navy);
     }
 }
 
+
 /* =========================================================
-   GLOBAL
+   2. GLOBAL BUTTONS
 ========================================================= */
 
-html,
-body {
-    font-family:
-        Inter,
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        sans-serif;
+@layer components {
 
-    color: var(--text-primary);
-    background-color: var(--bg-secondary);
+    .btn-primary {
+        @apply px-8 py-4 rounded-md cursor-pointer transition-all duration-300;
 
-    overflow-x: hidden;
+        background: var(--royal-navy);
+        color: var(--pure-white);
+        border: 1px solid var(--royal-navy);
+    }
+
+    .btn-primary:hover {
+        background: var(--metallic-gold);
+        border-color: var(--metallic-gold);
+        color: var(--royal-navy);
+    }
+
+    .btn-secondary {
+        @apply px-8 py-4 rounded-md cursor-pointer transition-all duration-300;
+
+        background: transparent;
+        color: var(--royal-navy);
+        border: 1px solid var(--royal-navy);
+    }
+
+    .btn-secondary:hover {
+        background: var(--royal-navy);
+        color: var(--pure-white);
+    }
+
+    .btn-gold {
+        @apply px-8 py-4 rounded-md cursor-pointer transition-all duration-300;
+
+        background: var(--metallic-gold);
+        color: var(--deep-navy);
+        border: 1px solid var(--metallic-gold);
+    }
+
+    .btn-gold:hover {
+        background: var(--royal-navy);
+        color: var(--pure-white);
+        border-color: var(--royal-navy);
+    }
+
+    .navbar-contact-button {
+        @apply px-5 py-2 rounded-md font-semibold transition-all duration-300;
+
+        background: var(--metallic-gold);
+        color: var(--royal-navy);
+    }
+
+    .navbar-contact-button:hover {
+        background: var(--pure-white);
+        color: var(--royal-navy);
+    }
 }
 
-*,
-*::before,
-*::after {
-    box-sizing: border-box;
-}
 
 /* =========================================================
-   LOADING SCREEN
+   3. LOADING SCREEN
 ========================================================= */
 
 #app-loading {
     position: fixed;
-    top: 0;
-    left: 0;
-
+    inset: 0;
     width: 100%;
     height: 100%;
-
     z-index: 9999;
-
     transition: opacity 0.8s ease-out;
 }
 
@@ -70,8 +201,9 @@ body {
     opacity: 0;
 }
 
+
 /* =========================================================
-   ANT DESIGN
+   4. ANT DESIGN GLOBAL STYLING
 ========================================================= */
 
 .ant-progress-inner {
@@ -83,34 +215,25 @@ body {
     height: 8px !important;
     border-radius: 4px !important;
 
-    transition:
-        all 0.4s cubic-bezier(0.08, 0.82, 0.17, 1) !important;
+    transition: all 0.4s cubic-bezier(
+        0.08, 0.82, 0.17, 1
+    ) !important;
 }
+
+.ant-btn-primary {
+    background: var(--royal-navy) !important;
+    border-color: var(--royal-navy) !important;
+}
+
+.ant-btn-primary:hover {
+    background: var(--metallic-gold) !important;
+    border-color: var(--metallic-gold) !important;
+    color: var(--royal-navy) !important;
+}
+
 
 /* =========================================================
-   DARK MODE SCROLLBAR
-========================================================= */
-
-.dark ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-}
-
-.dark ::-webkit-scrollbar-track {
-    background: #1f2937;
-}
-
-.dark ::-webkit-scrollbar-thumb {
-    background: #374151;
-    border-radius: 4px;
-}
-
-.dark ::-webkit-scrollbar-thumb:hover {
-    background: #4b5563;
-}
-
-/* =========================================================
-   HERO
+   5. HERO IMAGE POSITIONING
 ========================================================= */
 
 .hero-image-positioning {
@@ -127,165 +250,76 @@ body {
     }
 }
 
-/* =========================================================
-   COMPONENTS
-========================================================= */
-
-@layer components {
-    .navbar-contact-button {
-        @apply bg-[#28a745] text-white px-5 py-2 rounded-md font-semibold text-lg no-underline transition-colors duration-300;
-    }
-
-    .btn-primary {
-        @apply bg-[#92e623] text-[#004d40] px-8 py-4 rounded-md text-lg cursor-pointer transition-colors duration-300;
-    }
-
-    .btn-primary:hover {
-        @apply bg-[#7ad11a];
-    }
-
-    .btn-secondary {
-        @apply bg-transparent text-white border-2 border-white px-8 py-4 rounded-md text-lg cursor-pointer transition-colors duration-300;
-    }
-
-    .btn-secondary:hover {
-        @apply bg-white bg-opacity-10;
-    }
-}
 
 /* =========================================================
-   ADMIN DASHBOARD
+   6. ADMIN DASHBOARD GLOBAL TYPOGRAPHY
 ========================================================= */
+
+/* Dashboard now inherits Poppins from the global system. */
 
 .admin-dashboard {
-    font-family:
-        Inter,
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        sans-serif !important;
-
+    font-family: var(--font-primary) !important;
     font-size: 14px;
     line-height: 1.5;
 }
-
-/*
- * Make everything inside the dashboard use Inter.
- * This prevents inherited fonts from AuthenticatedLayout/Tailwind.
- */
 
 .admin-dashboard,
 .admin-dashboard *,
 .admin-dashboard *::before,
 .admin-dashboard *::after {
-    font-family:
-        Inter,
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        sans-serif;
+    font-family: var(--font-primary) !important;
 }
 
+
 /* =========================================================
-   SIDEBAR
+   7. SIDEBAR
 ========================================================= */
 
 .admin-dashboard .sidebar-link {
-    font-family:
-        Inter,
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        sans-serif !important;
-
     font-size: 14px !important;
     font-weight: 600 !important;
-
     line-height: 1.5;
-
     min-height: 48px;
 }
 
 .admin-dashboard .sidebar-submenu-link {
-    font-family:
-        Inter,
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        sans-serif !important;
-
     font-size: 13px !important;
     font-weight: 500 !important;
-
     line-height: 1.5;
-
     min-height: 40px;
 }
 
 .admin-dashboard .nav-heading {
-    font-family:
-        Inter,
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        sans-serif !important;
-
     font-size: 11px !important;
     font-weight: 700 !important;
-
     letter-spacing: 1.5px;
 }
 
-/* =========================================================
-   SIDEBAR DROPDOWN
-========================================================= */
-
 .admin-dashboard .sidebar-dropdown-trigger {
-    font-family:
-        Inter,
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        sans-serif !important;
-
     font-size: 14px !important;
     font-weight: 600 !important;
-
     line-height: 1.5;
 }
 
+
 /* =========================================================
-   DASHBOARD HEADER
+   8. DASHBOARD HEADER
 ========================================================= */
 
 .admin-dashboard .dashboard-title h1 {
-    font-family:
-        Inter,
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        sans-serif !important;
-
     font-size: 24px !important;
     font-weight: 700 !important;
-
     line-height: 1.3;
 }
 
 .admin-dashboard .dashboard-title p {
-    font-family:
-        Inter,
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        sans-serif !important;
-
     font-size: 13px !important;
     font-weight: 400 !important;
 }
 
+
 /* =========================================================
-   STAT CARDS
+   9. STAT CARDS
 ========================================================= */
 
 .admin-dashboard .stat-card p {
@@ -296,12 +330,12 @@ body {
 .admin-dashboard .stat-card h2 {
     font-size: 26px !important;
     font-weight: 700 !important;
-
     line-height: 1.2;
 }
 
+
 /* =========================================================
-   PANELS
+   10. PANELS
 ========================================================= */
 
 .admin-dashboard .panel-header h3 {
@@ -314,8 +348,9 @@ body {
     font-weight: 400 !important;
 }
 
+
 /* =========================================================
-   ORDERS
+   11. ORDERS
 ========================================================= */
 
 .admin-dashboard .order-information strong {
@@ -342,8 +377,9 @@ body {
     font-weight: 600 !important;
 }
 
+
 /* =========================================================
-   FEED
+   12. FEED
 ========================================================= */
 
 .admin-dashboard .feed-content strong {
@@ -359,8 +395,9 @@ body {
     font-size: 10px !important;
 }
 
+
 /* =========================================================
-   REPORTS
+   13. REPORTS
 ========================================================= */
 
 .admin-dashboard .report-information strong {
@@ -372,18 +409,12 @@ body {
     font-size: 10px !important;
 }
 
+
 /* =========================================================
-   BUTTONS
+   14. DASHBOARD BUTTONS
 ========================================================= */
 
 .admin-dashboard .new-action-button {
-    font-family:
-        Inter,
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        sans-serif !important;
-
     font-size: 12px !important;
     font-weight: 600 !important;
 }
@@ -392,8 +423,9 @@ body {
     font-size: 16px !important;
 }
 
+
 /* =========================================================
-   STORE STATUS
+   15. STORE STATUS
 ========================================================= */
 
 .admin-dashboard .store-status strong {
@@ -405,16 +437,18 @@ body {
     font-size: 10px !important;
 }
 
+
 /* =========================================================
-   QUICK SUMMARY
+   16. QUICK SUMMARY
 ========================================================= */
 
 .admin-dashboard .quick-summary span {
     font-size: 12px !important;
 }
 
+
 /* =========================================================
-   TRANSITIONS
+   17. DASHBOARD TRANSITIONS
 ========================================================= */
 
 .admin-dashboard .sidebar-link,
@@ -427,4 +461,43 @@ body {
         background-color 0.2s ease,
         color 0.2s ease,
         border-color 0.2s ease;
+}
+
+
+/* =========================================================
+   18. DARK MODE SCROLLBAR
+========================================================= */
+
+.dark ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.dark ::-webkit-scrollbar-track {
+    background: #1f2937;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+    background: #374151;
+    border-radius: 4px;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+    background: #4b5563;
+}
+
+
+/* =========================================================
+   19. ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
 }

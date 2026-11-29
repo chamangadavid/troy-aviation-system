@@ -1,415 +1,480 @@
-<!-- resources\js\Components\AnimatedHero.vue -->
+
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from "vue";
+import { ref, computed, onMounted, onBeforeUnmount } from "vue";
+import { Link, usePage } from "@inertiajs/vue3";
 
+const page = usePage();
+const user = computed(() => page.props.auth?.user ?? null);
 
-
-//Hero slides with images and directions for animation
 const slides = [
-   {
-    image: "/assets/bg5.png",
-    direction: "right",
-  },
-  {
-    image: "/assets/bg-hero.png",
-    direction: "right",
-  },
- 
-  {
-    image: "/assets/bg4.png",
-    direction: "bottom",
-  },
-  {
-    image: "/assets/bg.png",
-    direction: "left",
-  },
-  {
-    image: "/assets/bg2.png",
-    direction: "right",
-  },
-  {
-    image: "/assets/bg6.png",
-    direction: "right",
-  },
-  {
-    image: "/assets/bg3.png",
-    direction: "top",
-  },
-
+    {
+        image: "/assets/bg-00.png",
+        eyebrow: "WELCOME TO TROY AVIATION",
+        subtitle: "Making Aviation Safe & Secure",
+        description:
+            "Delivering professional aviation solutions through safety, innovation and operational excellence.",
+        buttonText: "Explore Our Services",
+        secondaryText: "Contact Us",
+    },
+    {
+        image: "/assets/bg-001.png",
+        eyebrow: "YOUR TRUSTED AVIATION PARTNER",
+        subtitle: "Excellence in Aviation Services",
+        description:
+            "Supporting the aviation industry through reliable services, expertise and an unwavering commitment to safety.",
+        buttonText: "Discover More",
+        secondaryText: "Contact Us",
+    },
+    {
+        image: "/assets/bg-002.png",
+        eyebrow: "CONNECTING AVIATION",
+        subtitle: "Aviation Excellence Without Compromise",
+        description:
+            "Building a safer, more efficient and sustainable aviation environment through professional aviation solutions.",
+        buttonText: "Our Services",
+        secondaryText: "Get In Touch",
+    },
 ];
-
-
-// =====================================================
-// CURRENT SLIDE
-// =====================================================
 
 const currentSlide = ref(0);
 
 let slideTimer = null;
 
-
-// =====================================================
-// NEXT SLIDE
-// =====================================================
-
 const nextSlide = () => {
-
-  currentSlide.value =
-    (currentSlide.value + 1) % slides.length;
-
+    currentSlide.value =
+        (currentSlide.value + 1) % slides.length;
 };
 
-
-// =====================================================
-// GO TO SPECIFIC SLIDE
-// =====================================================
+const previousSlide = () => {
+    currentSlide.value =
+        (currentSlide.value - 1 + slides.length) % slides.length;
+};
 
 const goToSlide = (index) => {
-
-  currentSlide.value = index;
-
+    currentSlide.value = index;
+    restartSlider();
 };
 
+const restartSlider = () => {
+    if (slideTimer) {
+        clearInterval(slideTimer);
+    }
 
-// =====================================================
-// START SLIDER
-// =====================================================
+    slideTimer = setInterval(() => {
+        nextSlide();
+    }, 8000);
+};
 
 onMounted(() => {
-
-  slideTimer = setInterval(() => {
-
-    nextSlide();
-
-  }, 8500);
-
+    restartSlider();
 });
-
-
-// =====================================================
-// CLEANUP
-// =====================================================
 
 onBeforeUnmount(() => {
-
-  if (slideTimer) {
-
-    clearInterval(slideTimer);
-
-  }
-
+    if (slideTimer) {
+        clearInterval(slideTimer);
+    }
 });
-
 </script>
 
-
 <template>
+    <section class="ta-hero">
 
-  <section class="hero">
+        <!-- ======================================
+             BACKGROUND IMAGE SLIDER
+        ======================================= -->
 
+        <div class="ta-hero-background">
 
-    <!-- =================================================
-             BACKGROUND SLIDES
-        ================================================== -->
+            <div
+                v-for="(slide, index) in slides"
+                :key="slide.image"
+                class="ta-hero-slide"
+                :class="{
+                    active: currentSlide === index
+                }"
+                :style="{
+                    backgroundImage: `url('${slide.image}')`
+                }"
+            ></div>
 
-    <div class="hero-background">
-
-      <div v-for="(slide, index) in slides" :key="slide.image" class="hero-slide" :class="[
-        {
-          active: currentSlide === index
-        },
-
-        `direction-${slide.direction}`
-      ]" :style="{
-                  backgroundImage: `url('${slide.image}')`
-                }"></div>
-
-    </div>
-
-
-    <!-- =================================================
-             OVERLAY
-        ================================================== -->
-
-    <div class="hero-overlay"></div>
+        </div>
 
 
-    <!-- =================================================
+        <!-- ======================================
+             DARK NAVY OVERLAY
+        ======================================= -->
+
+        <div class="ta-hero-overlay"></div>
+
+
+        <!-- ======================================
              HERO CONTENT
-        ================================================== -->
+        ======================================= -->
 
-    <div class="hero-content">
+        <div class="ta-hero-container">
 
-      <p class="hero-small">
-        FROM OUR STORE
-      </p>
+            <div
+                v-for="(slide, index) in slides"
+                :key="index"
+                class="ta-hero-content"
+                :class="{
+                    active: currentSlide === index
+                }"
+                :aria-hidden="currentSlide !== index"
+            >
 
+                <!-- EYEBROW -->
 
-      <h1>
-        IN STYLE
-      </h1>
+                <p class="ta-hero-eyebrow">
+                    <span class="ta-eyebrow-line"></span>
 
-
-      <p class="hero-subtitle">
-        ASARA - Discover your signature style
-      </p>
-
-
-      <a href="#products" class="hero-button">
-        EXPLORE OUR COLLECTION
-      </a>
-
-    </div>
+                    {{ slide.eyebrow }}
+                </p>
 
 
-    <!-- =================================================
+                <!-- MAIN BRAND TITLE -->
+
+                <h1 class="ta-hero-title">
+                    TROY
+                    <span>AVIATION</span>
+                </h1>
+
+
+                <!-- GOLD ACCENT -->
+
+                <div class="ta-hero-divider"></div>
+
+
+                <!-- SLIDE SUBTITLE -->
+
+                <h2 class="ta-hero-subtitle">
+                    {{ slide.subtitle }}
+                </h2>
+
+
+                <!-- DESCRIPTION -->
+
+                <p class="ta-hero-description">
+                    {{ slide.description }}
+                </p>
+
+
+                <!-- ACTION BUTTONS -->
+
+<div class="ta-hero-actions">
+
+    <a href="#services" class="ta-btn ta-btn-gold">
+        {{ slide.buttonText }}
+    </a>
+
+    <a href="#contact" class="ta-btn ta-btn-outline">
+        {{ slide.secondaryText }}
+    </a>
+
+    <!-- <template v-if="!user">
+    <Link
+        href="/login"
+        class="ta-btn ta-btn-login"
+    >
+        LOGIN
+    </Link>
+
+    <Link
+        href="/register"
+        class="ta-btn ta-btn-register"
+    >
+        REGISTER
+    </Link>
+</template>
+
+<Link
+    v-else
+    href="/dashboard"
+    class="ta-btn ta-btn-register"
+>
+    MY DASHBOARD
+</Link> -->
+
+    <!-- <template v-if="!$page.props.auth?.user">
+
+        <Link
+            v-if="canLogin"
+            href="/login"
+            class="ta-btn ta-btn-login"
+        >
+            LOGIN
+        </Link>
+
+        <Link
+            v-if="canRegister"
+            href="/register"
+            class="ta-btn ta-btn-register"
+        >
+            REGISTER
+        </Link>
+
+    </template>
+
+    <Link
+        v-else
+        href="/dashboard"
+        class="ta-btn ta-btn-register"
+    >
+        MY DASHBOARD
+    </Link> -->
+
+</div>
+
+
+                <!-- <div class="ta-hero-actions">
+
+                    <a
+                        href="#services"
+                        class="ta-btn ta-btn-gold"
+                    >
+                        {{ slide.buttonText }}
+                    </a>
+
+                    <a
+                        href="#contact"
+                        class="ta-btn ta-btn-outline"
+                    >
+                        {{ slide.secondaryText }}
+                    </a>
+
+                </div> -->
+
+            </div>
+
+        </div>
+
+
+        <!-- ======================================
+             PREVIOUS / NEXT CONTROLS
+        ======================================= -->
+
+        <button
+            type="button"
+            class="ta-hero-arrow ta-hero-arrow-left"
+            aria-label="Previous slide"
+            @click="previousSlide(); restartSlider()"
+        >
+            &#10094;
+        </button>
+
+        <button
+            type="button"
+            class="ta-hero-arrow ta-hero-arrow-right"
+            aria-label="Next slide"
+            @click="nextSlide(); restartSlider()"
+        >
+            &#10095;
+        </button>
+
+
+        <!-- ======================================
              SLIDER DOTS
-        ================================================== -->
+        ======================================= -->
 
-    <div class="slider-dots">
+        <div class="ta-slider-navigation">
 
-      <button v-for="(slide, index) in slides" :key="index" type="button" class="dot" :class="{
-        active: currentSlide === index
-      }" :aria-label="`Go to slide ${index + 1}`" @click="goToSlide(index)"></button>
+            <button
+                v-for="(slide, index) in slides"
+                :key="index"
+                type="button"
+                class="ta-slider-dot"
+                :class="{
+                    active: currentSlide === index
+                }"
+                :aria-label="`Go to slide ${index + 1}`"
+                :aria-current="
+                    currentSlide === index ? 'true' : undefined
+                "
+                @click="goToSlide(index)"
+            ></button>
 
-    </div>
+        </div>
 
-  </section>
 
+        <!-- ======================================
+             SLIDE COUNTER
+        ======================================= -->
+
+        <div class="ta-slide-counter">
+            <span class="ta-current-number">
+                0{{ currentSlide + 1 }}
+            </span>
+
+            <span class="ta-counter-divider">/</span>
+
+            <span class="ta-total-number">
+                0{{ slides.length }}
+            </span>
+        </div>
+
+    </section>
 </template>
 
 
 <style scoped>
-/* =====================================================
-   HERO
-===================================================== */
-
-.hero {
-
-  position: relative;
-
-  width: 100%;
-
-  height: 440px;
-
-  overflow: hidden;
-
-  background: #ddd;
-
-}
-
 
 /* =====================================================
-   BACKGROUND CONTAINER
+   HERO SECTION
 ===================================================== */
 
-.hero-background {
+.ta-hero {
+    position: relative;
 
-  position: absolute;
+    width: 100%;
+    height: 620px;
+    min-height: 560px;
 
-  inset: 0;
+    overflow: hidden;
 
-  overflow: hidden;
-
+    background: var(--royal-navy);
 }
 
 
 /* =====================================================
-   INDIVIDUAL SLIDE
+   BACKGROUND SLIDES
 ===================================================== */
 
-.hero-slide {
+.ta-hero-background {
+    position: absolute;
+    inset: 0;
 
-  position: absolute;
+    overflow: hidden;
+}
 
-  inset: 0;
+.ta-hero-slide {
+    position: absolute;
+    inset: 0;
 
-  width: 100%;
+    width: 100%;
+    height: 100%;
 
-  height: 100%;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
 
-  background-size: cover;
+    opacity: 0;
+    transform: scale(1.08);
 
-  background-position: center;
+    transition:
+        opacity 1.5s ease-in-out,
+        transform 8s ease-in-out;
 
-  background-repeat: no-repeat;
+    z-index: 1;
+}
 
-  opacity: 0;
+.ta-hero-slide.active {
+    opacity: 1;
+    transform: scale(1);
 
-  transform: scale(1.08);
-
-  z-index: 1;
-
-  transition:
-    opacity 2.2s ease-in-out,
-    transform 8.5s cubic-bezier(.22, .61, .36, 1);
-
+    z-index: 2;
 }
 
 
 /* =====================================================
-   ACTIVE SLIDE
+   NAVY OVERLAY
 ===================================================== */
 
-.hero-slide.active {
+.ta-hero-overlay {
+    position: absolute;
+    inset: 0;
 
-  opacity: 1;
+    z-index: 3;
 
-  transform: scale(1);
-
-  z-index: 2;
-
+    background:
+        linear-gradient(
+            90deg,
+            rgba(9, 27, 48, 0.90) 0%,
+            rgba(16, 42, 76, 0.72) 42%,
+            rgba(16, 42, 76, 0.25) 100%
+        );
 }
 
 
 /* =====================================================
-   LEFT → RIGHT
+   HERO CONTAINER
 ===================================================== */
 
-.hero-slide.direction-left {
+.ta-hero-container {
+    position: relative;
 
-  transform:
-    translateX(-100%) scale(1.08);
+    z-index: 5;
 
-}
+    width: 100%;
+    max-width: 1400px;
 
+    height: 100%;
 
-.hero-slide.direction-left.active {
+    margin: 0 auto;
 
-  transform:
-    translateX(0) scale(1);
-
-}
-
-
-/* =====================================================
-   RIGHT → LEFT
-===================================================== */
-
-.hero-slide.direction-right {
-
-  transform:
-    translateX(100%) scale(1.08);
-
-}
-
-
-.hero-slide.direction-right.active {
-
-  transform:
-    translateX(0) scale(1);
-
-}
-
-
-/* =====================================================
-   TOP → BOTTOM
-===================================================== */
-
-.hero-slide.direction-top {
-
-  transform:
-    translateY(-100%) scale(1.08);
-
-}
-
-
-.hero-slide.direction-top.active {
-
-  transform:
-    translateY(0) scale(1);
-
-}
-
-
-/* =====================================================
-   BOTTOM → TOP
-===================================================== */
-
-.hero-slide.direction-bottom {
-
-  transform:
-    translateY(100%) scale(1.08);
-
-}
-
-
-.hero-slide.direction-bottom.active {
-
-  transform:
-    translateY(0) scale(1);
-
-}
-
-
-/* =====================================================
-   OVERLAY
-===================================================== */
-
-.hero-overlay {
-
-  position: absolute;
-
-  inset: 0;
-
-  z-index: 5;
-
-  background:
-    linear-gradient(to bottom,
-      rgba(0, 0, 0, 0.03),
-      rgba(0, 0, 0, 0.18));
-
-  pointer-events: none;
+    padding: 130px 6% 60px;
 
 }
 
 
 /* =====================================================
    HERO CONTENT
+   EXTRA TOP SPACING PREVENTS HEADER OVERLAP
 ===================================================== */
 
-.hero-content {
+.ta-hero-content {
+    position: absolute;
 
-  position: absolute;
+    top: 60%;
+    left: 6%;
 
-  inset: 0;
+    width: 90%;
+    max-width: 680px;
 
-  z-index: 10;
+    opacity: 0;
+    visibility: hidden;
 
-  display: flex;
+    transform: translateY(-42%);
 
-  flex-direction: column;
+    transition:
+        opacity 1s ease,
+        transform 1s ease,
+        visibility 1s;
+}
 
-  align-items: center;
+.ta-hero-content.active {
+    opacity: 1;
+    visibility: visible;
 
-  justify-content: center;
-
-  text-align: center;
-
-  color: white;
-
-  padding-top: 20px;
-
+    transform: translateY(-50%);
 }
 
 
 /* =====================================================
-   SMALL TITLE
+   EYEBROW
 ===================================================== */
 
-.hero-small {
+.ta-hero-eyebrow {
+    display: flex;
+    align-items: center;
 
-  margin: 0 0 2px 6px;
+    gap: 12px;
 
-  font-size: 15px;
+    margin: 0 0 20px;
 
-  letter-spacing: 6px;
+    color: var(--metallic-gold);
 
-  text-transform: uppercase;
+    font-size: 13px;
+    font-weight: 600;
 
-  text-shadow:
-    0 2px 10px rgba(0, 0, 0, .25);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
 
+.ta-eyebrow-line {
+    width: 38px;
+    height: 2px;
+
+    background: var(--metallic-gold);
 }
 
 
@@ -417,28 +482,44 @@ onBeforeUnmount(() => {
    MAIN TITLE
 ===================================================== */
 
-.hero-content h1 {
+.ta-hero-title {
+    margin: 0;
 
-  margin: 10px 0;
+    color: var(--pure-white) !important;
 
-  font-family:
-    Georgia,
-    "Times New Roman",
-    serif;
+    font-family: var(--font-primary);
 
-  font-size: clamp(70px,
-      10vw,
-      125px);
+    font-size: clamp(48px, 5.5vw, 72px);
 
-  font-weight: 300;
+    font-weight: 700;
 
-  letter-spacing: 8px;
+    letter-spacing: -2px;
+    line-height: 1.12;
 
-  line-height: .9;
+    text-shadow: 0 3px 20px rgba(0, 0, 0, 0.25);
+}
 
-  text-shadow:
-    0 2px 20px rgba(0, 0, 0, .2);
+.ta-hero-title span {
+    display: block;
 
+    color: var(--metallic-gold);
+
+    font-family: var(--font-primary);
+    font-weight: 700;
+}
+
+
+/* =====================================================
+   GOLD DIVIDER
+===================================================== */
+
+.ta-hero-divider {
+    width: 75px;
+    height: 4px;
+
+    margin: 24px 0;
+
+    background: var(--metallic-gold);
 }
 
 
@@ -446,65 +527,164 @@ onBeforeUnmount(() => {
    SUBTITLE
 ===================================================== */
 
-.hero-subtitle {
+.ta-hero-subtitle {
+    margin: 0 0 15px;
 
-  margin: 10px 0 25px;
+    color: var(--pure-white) !important;
 
-  font-family:
-    Georgia,
-    "Times New Roman",
-    serif;
+    font-family: var(--font-primary);
 
-  font-size: 25px;
+    font-size: clamp(19px, 2vw, 26px);
 
-  font-weight: 300;
-
-  text-shadow:
-    0 2px 10px rgba(0, 0, 0, .25);
-
+    font-weight: 500;
 }
 
 
 /* =====================================================
-   BUTTON
+   DESCRIPTION
 ===================================================== */
 
-.hero-button {
+.ta-hero-description {
+    max-width: 560px;
 
-  display: inline-block;
+    margin: 0 0 30px;
 
-  padding: 12px 28px;
+    color: rgba(255, 255, 255, 0.92);
 
-  border: 1px solid rgba(255, 255, 255, .85);
+    font-family: var(--font-primary);
 
-  color: white;
+    font-size: 15px;
+    font-weight: 400;
 
-  text-decoration: none;
-
-  font-size: 9px;
-
-  letter-spacing: 2px;
-
-  text-transform: uppercase;
-
-  backdrop-filter: blur(2px);
-
-  transition:
-    background .35s ease,
-    color .35s ease,
-    transform .35s ease;
-
+    line-height: 1.9;
 }
 
 
-.hero-button:hover {
+/* =====================================================
+   HERO BUTTONS
+===================================================== */
 
-  background: white;
+.ta-hero-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
 
-  color: #222;
+    gap: 15px;
+}
 
-  transform: translateY(-2px);
+.ta-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 
+    min-height: 47px;
+
+    padding: 12px 27px;
+
+    border-radius: 5px;
+
+    font-family: var(--font-primary);
+
+    font-size: 13px;
+    font-weight: 600;
+
+    text-decoration: none;
+
+    transition: all 0.3s ease;
+}
+
+
+/* GOLD BUTTON */
+
+.ta-btn-gold {
+    color: var(--deep-navy);
+
+    background: var(--metallic-gold);
+
+    border: 1px solid var(--metallic-gold);
+}
+
+.ta-btn-gold:hover {
+    color: var(--royal-navy);
+
+    background: var(--pure-white);
+
+    border-color: var(--pure-white);
+
+    transform: translateY(-3px);
+}
+
+
+/* OUTLINE BUTTON */
+
+.ta-btn-outline {
+    color: var(--pure-white);
+
+    background: transparent;
+
+    border: 1px solid rgba(255, 255, 255, 0.85);
+}
+
+.ta-btn-outline:hover {
+    color: var(--royal-navy);
+
+    background: var(--pure-white);
+
+    border-color: var(--pure-white);
+
+    transform: translateY(-3px);
+}
+
+
+/* =====================================================
+   SLIDER ARROWS
+===================================================== */
+
+.ta-hero-arrow {
+    position: absolute;
+
+    top: 50%;
+    z-index: 10;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    border: 1px solid rgba(255,255,255,0.5);
+    border-radius: 50%;
+
+    color: var(--pure-white);
+
+    background: rgba(9,27,48,0.35);
+
+    cursor: pointer;
+
+    opacity: 0.65;
+
+    transform: translateY(-50%);
+
+    transition: all 0.3s ease;
+}
+
+.ta-hero-arrow:hover {
+    opacity: 1;
+
+    color: var(--royal-navy);
+
+    background: var(--metallic-gold);
+
+    border-color: var(--metallic-gold);
+}
+
+.ta-hero-arrow-left {
+    left: 20px;
+}
+
+.ta-hero-arrow-right {
+    right: 20px;
 }
 
 
@@ -512,76 +692,104 @@ onBeforeUnmount(() => {
    SLIDER DOTS
 ===================================================== */
 
-.slider-dots {
+.ta-slider-navigation {
+    position: absolute;
 
-  position: absolute;
+    z-index: 10;
 
-  left: 0;
+    bottom: 28px;
+    left: 6%;
 
-  right: 0;
+    display: flex;
+    align-items: center;
 
-  bottom: 25px;
+    gap: 10px;
+}
 
-  z-index: 20;
+.ta-slider-dot {
+    width: 10px;
+    height: 10px;
 
-  display: flex;
+    padding: 0;
 
-  justify-content: center;
+    border: 1px solid var(--pure-white);
+    border-radius: 50%;
 
-  align-items: center;
+    background: transparent;
 
-  gap: 12px;
+    cursor: pointer;
 
+    transition: all 0.3s ease;
+}
+
+.ta-slider-dot.active {
+    width: 28px;
+
+    border-radius: 20px;
+
+    background: var(--metallic-gold);
+    border-color: var(--metallic-gold);
 }
 
 
 /* =====================================================
-   DOT
+   SLIDE COUNTER
 ===================================================== */
 
-.dot {
+.ta-slide-counter {
+    position: absolute;
 
-  width: 7px;
+    right: 6%;
+    bottom: 23px;
 
-  height: 7px;
+    z-index: 10;
 
-  padding: 0;
+    display: flex;
+    align-items: center;
 
-  border-radius: 50%;
+    gap: 6px;
 
-  border: 1px solid white;
+    font-size: 15px;
+    font-weight: 600;
+}
 
-  background: transparent;
+.ta-current-number {
+    color: var(--metallic-gold);
+}
 
-  cursor: pointer;
-
-  opacity: .8;
-
-  transition:
-    transform .3s ease,
-    background .3s ease,
-    opacity .3s ease;
-
+.ta-counter-divider,
+.ta-total-number {
+    color: rgba(255,255,255,0.7);
+    font-size: 12px;
 }
 
 
-.dot:hover {
+/* =====================================================
+   TABLETS
+===================================================== */
 
-  transform: scale(1.3);
+@media (max-width: 992px) {
 
-  opacity: 1;
+    .ta-hero {
+        height: 620px;
+    }
 
-}
+    .ta-hero-content {
+        left: 5%;
+        width: 88%;
+    }
 
+    .ta-hero-container {
+        padding-top: 150px;
+    }
 
-.dot.active {
+    .ta-hero-title {
+        font-size: 56px;
+    }
 
-  background: white;
-
-  opacity: 1;
-
-  transform: scale(1.25);
-
+    .ta-hero-arrow {
+        display: none;
+    }
 }
 
 
@@ -591,48 +799,83 @@ onBeforeUnmount(() => {
 
 @media (max-width: 768px) {
 
-  .hero {
+    .ta-hero {
+        height: 680px;
+        min-height: 620px;
+    }
 
-    height: 500px;
+    .ta-hero-container {
+        padding: 175px 7% 70px;
+    }
 
-  }
+    .ta-hero-content {
+        top: 60%;
+        left: 7%;
 
+        width: 86%;
+        max-width: 580px;
+    }
 
-  .hero-content h1 {
+    .ta-hero-title {
+        font-size: 49px;
+    }
 
-    font-size: 65px;
+    .ta-hero-eyebrow {
+        font-size: 11px;
+        letter-spacing: 2px;
+    }
 
-    letter-spacing: 3px;
+    .ta-hero-subtitle {
+        font-size: 21px;
+    }
 
-  }
+    .ta-hero-description {
+        font-size: 14px;
+        line-height: 1.8;
+    }
 
+    .ta-hero-overlay {
+        background:
+            linear-gradient(
+                90deg,
+                rgba(9,27,48,0.93),
+                rgba(16,42,76,0.75)
+            );
+    }
 
-  .hero-small {
-
-    font-size: 10px;
-
-    letter-spacing: 4px;
-
-  }
-
-
-  .hero-subtitle {
-
-    font-size: 18px;
-
-  }
-
-
-  .hero-button {
-
-    padding: 11px 22px;
-
-    font-size: 8px;
-
-  }
-
+    .ta-slider-navigation {
+        left: 7%;
+    }
 }
 
+
+/* LOGIN BUTTON */
+
+.ta-btn-login {
+    color: var(--pure-white);
+    background: transparent;
+    border: 1px solid var(--metallic-gold);
+}
+
+.ta-btn-login:hover {
+    color: var(--royal-navy);
+    background: var(--metallic-gold);
+    border-color: var(--metallic-gold);
+}
+
+/* REGISTER BUTTON */
+
+.ta-btn-register {
+    color: var(--royal-navy);
+    background: var(--metallic-gold);
+    border: 1px solid var(--metallic-gold);
+}
+
+.ta-btn-register:hover {
+    color: var(--royal-navy);
+    background: var(--pure-white);
+    border-color: var(--pure-white);
+}
 
 /* =====================================================
    SMALL MOBILE
@@ -640,26 +883,80 @@ onBeforeUnmount(() => {
 
 @media (max-width: 480px) {
 
-  .hero {
+    .ta-hero {
+        height: 680px;
+        min-height: 650px;
+    }
 
-    height: 470px;
+    .ta-hero-container {
+        padding: 185px 24px 65px;
+    }
 
-  }
+    .ta-hero-content {
+        top: 60%;
+        left: 24px;
 
+        width: calc(100% - 48px);
+    }
 
-  .hero-content {
+    .ta-hero-title {
+        font-size: 42px;
+        letter-spacing: -1px;
+    }
 
-    padding: 20px;
+    .ta-hero-eyebrow {
+        font-size: 9px;
+        letter-spacing: 1.4px;
 
-  }
+        gap: 8px;
+    }
 
-  .hero-content h1 {
-    font-size: 52px;
-  }
-  .hero-subtitle {
-    font-size: 16px;
-    margin-bottom: 22px;
-  }
+    .ta-eyebrow-line {
+        width: 25px;
+    }
 
+    .ta-hero-subtitle {
+        font-size: 18px;
+    }
+
+    .ta-hero-description {
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .ta-hero-actions {
+        gap: 10px;
+    }
+
+    .ta-btn {
+        min-height: 43px;
+        padding: 10px 15px;
+
+        font-size: 11px;
+    }
+
+    .ta-slider-navigation {
+        left: 24px;
+        bottom: 25px;
+    }
+
+    .ta-slide-counter {
+        right: 24px;
+        bottom: 22px;
+    }
 }
+
+
+/* =====================================================
+   REDUCED MOTION
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .ta-hero-slide,
+    .ta-hero-content {
+        transition: none;
+    }
+}
+
 </style>

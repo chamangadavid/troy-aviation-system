@@ -1,792 +1,523 @@
+
 <script setup>
 import { Link } from "@inertiajs/vue3";
 </script>
 
-
 <template>
-
     <footer class="site-footer">
-
-        <!-- =========================================
-             MAIN FOOTER
-        ========================================== -->
-
+        <!-- Main Footer -->
         <div class="footer-main">
-
             <div class="footer-container">
 
-
-                <!-- =====================================
-                     NEWSLETTER
-                ====================================== -->
-
-                <div class="newsletter-box">
-
-                    <h3 class="newsletter-title">
-                        Join Our Fashion Circle – Get Style
-                        Tips & 10% Off Your First Order
-                    </h3>
-
-
-                    <form
-                        class="newsletter-form"
-                        @submit.prevent
-                    >
-
-                        <label class="form-label">
-                            Name
-                        </label>
-
-                        <input
-                            type="text"
-                            class="newsletter-input name-input"
+                <!-- Company Branding -->
+                <div class="footer-brand">
+                    <Link href="/" class="brand-logo">
+                        <img
+                            src="/assets/aaib.png"
+                            alt="Troy Aviation Logo"
                         />
+                    </Link>
 
+                    <h2 class="brand-name">
+                        TROY <span>AVIATION</span>
+                    </h2>
 
-                        <label class="form-label">
-                            Email *
-                        </label>
+                    <div class="gold-line"></div>
 
-                        <div class="email-row">
+                    <p class="brand-description">
+                        Delivering excellence in aviation through
+                        professional services, innovation, safety
+                        and operational integrity.
+                    </p>
 
-                            <input
-                                type="email"
-                                class="newsletter-input email-input"
-                            />
-
-                            <button
-                                type="submit"
-                                class="join-button"
-                            >
-                                Join
-                            </button>
-
-                        </div>
-
-
-                        <label class="subscribe-option">
-
-                            <input
-                                type="checkbox"
-                            />
-
-                            <span>
-                                I want to subscribe to your
-                                mailing list.
-                            </span>
-
-                        </label>
-
-                    </form>
-
+                    <div class="brand-tagline">
+                        <span class="tagline-dot"></span>
+                        Excellence in Aviation
+                    </div>
                 </div>
 
+                <!-- Navigation -->
+                <div class="footer-column">
+                    <h3 class="footer-heading">Navigation</h3>
 
-                <!-- =====================================
-                     NAVIGATION
-                ====================================== -->
-
-                <div class="footer-column navigation-column">
-
-                    <h3 class="footer-heading">
-                        Navigation
-                    </h3>
-
-                    <nav class="footer-links">
-
-                        <Link href="/new-arrivals">
-                            New Arrivals
-                        </Link>
-
-                        <Link href="/categories">
-                            Categories
-                        </Link>
-
-                        <Link href="/accessories">
-                            Clothing
-                        </Link>
-
-                        <Link href="/contact">
-                            Contact
-                        </Link>
-
-                        <Link href="/privacy-policy">
-                            Privacy Policy
-                        </Link>
-
-                    </nav>
-
+                    <div class="footer-links">
+                        <Link href="/academy">Academy</Link>
+                        <Link href="/cargo">Cargo</Link>
+                        <Link href="/private-jet">Private Jet</Link>
+                        <Link href="/drones">Drones</Link>
+                    </div>
                 </div>
 
+                <!-- Company -->
+                <div class="footer-column">
+                    <h3 class="footer-heading">Company</h3>
 
-                <!-- =====================================
-                     CONTACT
-                ====================================== -->
+                    <div class="footer-links">
+                        <Link href="/about-us">About Us</Link>
+                        <a href="mailto:info@troyaviation.com">
+                            Mail Us
+                        </a>
+                        <Link href="/contact">Contact</Link>
+                    </div>
+                </div>
 
+                <!-- Contact -->
                 <div class="footer-column contact-column">
-
-                    <h3 class="footer-heading">
-                        Contact
-                    </h3>
-
+                    <h3 class="footer-heading">Contact</h3>
 
                     <div class="contact-item">
-
-                        <span class="contact-icon">
-                            ☎
-                        </span>
-
+                        <span class="contact-icon">☎</span>
                         <div>
-
-                            <strong>
-                                Contact Us
-                            </strong>
-
-                            <span>
-                                +260 970 000 00
-                            </span>
-
+                            <strong>Call Us</strong>
+                            <a href="tel:+260970000000">
+                                +260 970 000 000
+                            </a>
                         </div>
-
                     </div>
-
 
                     <div class="contact-item">
-
-                        <span class="contact-icon">
-                            💬
-                        </span>
-
+                        <span class="contact-icon">✉</span>
                         <div>
-
-                            <strong>
-                                Mail Us
-                            </strong>
-
-                            <span>
-                                Instyleasara@gmail.com
-                            </span>
-
+                            <strong>Email Us</strong>
+                            <a href="mailto:info@troyaviation.com">
+                                info@troyaviation.com
+                            </a>
                         </div>
-
                     </div>
-
                 </div>
 
-
-                <!-- =====================================
-                     SOCIALS
-                ====================================== -->
-
+                <!-- Social Media -->
                 <div class="footer-column socials-column">
-
-                    <h3 class="footer-heading">
-                        Socials
-                    </h3>
-
+                    <h3 class="footer-heading">Social</h3>
 
                     <div class="social-links">
+                        <a
+                            href="#"
+                            aria-label="Facebook"
+                            title="Facebook"
+                        >f</a>
 
                         <a
                             href="#"
                             aria-label="Instagram"
-                        >
-                            ◎
-                        </a>
-                        <a href="https://www.facebook.com/InStyleAsara/" target="_blank" rel="noopener noreferrer"
-                            aria-label="Facebook">
-                            f
-                        </a>
-                        
-
-                        <a
-                            href="#"
-                            aria-label="Twitter"
-                        >
-                            ♥
-                        </a>
+                            title="Instagram"
+                        >◎</a>
 
                         <a
                             href="#"
                             aria-label="LinkedIn"
-                        >
-                            in
-                        </a>
+                            title="LinkedIn"
+                        >in</a>
 
                         <a
                             href="#"
-                            aria-label="TikTok"
-                        >
-                            ♪
-                        </a>
-
+                            aria-label="X"
+                            title="X"
+                        >𝕏</a>
                     </div>
 
+                    <p class="social-caption">
+                        Connect with Troy Aviation.
+                    </p>
                 </div>
 
             </div>
-
         </div>
 
-
-        <!-- =========================================
-             COPYRIGHT
-        ========================================== -->
-
+        <!-- Footer Bottom -->
         <div class="footer-bottom">
-
             <div class="footer-bottom-content">
-
                 <span>
-                    © 2026 - All rights reserved
+                    © {{ new Date().getFullYear() }} Troy Aviation.
+                    All rights reserved.
                 </span>
 
-                <span>
-                    Powered by : In Style Asara
-                </span>
+                <span class="footer-bottom-divider">|</span>
 
                 <span>
-                    Designed by Chamanga David.
+                    Designed & Developed by Chamanga David.
                 </span>
-
             </div>
-
         </div>
-
     </footer>
-
 </template>
 
-
 <style scoped>
-
 /* =========================================
-   FOOTER
+   BRAND VARIABLES
 ========================================= */
-
 .site-footer {
+    --navy: #0B1F3A;
+    --navy-light: #142E50;
+    --gold: #C8A24D;
+    --white: #FFFFFF;
+    --muted: #B8C3D1;
 
     width: 100%;
-
-    background: #e6dac7;
-
-    color: #075d5d;
-
-    border-top: 5px solid #064848;
-
+    background: var(--navy);
+    color: var(--white);
+    border-top: 4px solid var(--gold);
 }
-
 
 /* =========================================
    MAIN FOOTER
 ========================================= */
-
 .footer-main {
-
-    width: 100%;
-
-    padding: 43px 0 27px;
-
+    padding: 65px 0 55px;
+    background:
+        radial-gradient(
+            circle at 15% 20%,
+            rgba(200, 162, 77, 0.08),
+            transparent 32%
+        ),
+        var(--navy);
 }
 
-
-/* =========================================
-   CONTAINER
-========================================= */
-
 .footer-container {
-
-    width: min(930px, calc(100% - 50px));
-
+    width: min(1200px, calc(100% - 60px));
     margin: 0 auto;
 
     display: grid;
-
-    grid-template-columns:
-        1.35fr
-        0.8fr
-        1fr
-        0.55fr;
-
-    column-gap: 48px;
-
+    grid-template-columns: 1.6fr 0.8fr 0.9fr 1.1fr 0.7fr;
+    gap: 42px;
     align-items: start;
-
 }
-
 
 /* =========================================
-   NEWSLETTER
+   BRAND
 ========================================= */
-
-.newsletter-box {
-
-    width: 100%;
-
-    padding: 23px 21px;
-
-    border: 1px solid #087070;
-
-    border-radius: 28px;
-
-    box-sizing: border-box;
-
+.footer-brand {
+    max-width: 290px;
 }
 
-
-.newsletter-title {
-
-    margin: 0 0 14px;
-
-    color: #075d5d;
-
-    font-family: Georgia, "Times New Roman", serif;
-
-    font-size: 13px;
-
-    line-height: 1.45;
-
-    font-weight: 700;
-
+.brand-logo {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 17px;
 }
 
-
-.newsletter-form {
-
-    width: 100%;
-
+.brand-logo img {
+    width: 95px;
+    height: 75px;
+    object-fit: contain;
 }
 
-
-.form-label {
-
-    display: block;
-
-    margin-bottom: 5px;
-
-    color: #075d5d;
-
-    font-size: 10px;
-
-}
-
-
-.newsletter-input {
-
-    height: 37px;
-
-    box-sizing: border-box;
-
-    border: 1px solid #087070;
-
-    border-radius: 14px;
-
-    outline: none;
-
-    background: transparent;
-
-    color: #333333;
-
-    font-size: 11px;
-
-}
-
-
-.newsletter-input:focus {
-
-    box-shadow: 0 0 0 2px rgba(7, 93, 93, 0.1);
-
-}
-
-
-.name-input {
-
-    width: 100%;
-
-    margin-bottom: 12px;
-
-}
-
-
-.email-row {
-
-    display: flex;
-
-    gap: 7px;
-
-}
-
-
-.email-input {
-
-    width: calc(100% - 54px);
-
-}
-
-
-.join-button {
-
-    width: 50px;
-
-    height: 37px;
-
-    border: none;
-
-    border-radius: 18px;
-
-    background: #075d5d;
-
-    color: #ffffff;
-
-    font-size: 10px;
-
-    font-weight: 700;
-
-    cursor: pointer;
-
-}
-
-
-.subscribe-option {
-
-    margin-top: 15px;
-
-    display: flex;
-
-    align-items: flex-start;
-
-    gap: 8px;
-
-    color: #075d5d;
-
-    font-size: 10px;
-
-    line-height: 1.4;
-
-}
-
-
-.subscribe-option input {
-
-    width: 16px;
-
-    height: 16px;
-
-    flex: 0 0 16px;
-
+.brand-name {
     margin: 0;
-
-    accent-color: #075d5d;
-
+    color: var(--white);
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 2px;
 }
 
+.brand-name span {
+    color: var(--gold);
+}
+
+.gold-line {
+    width: 48px;
+    height: 3px;
+    margin: 17px 0;
+    background: var(--gold);
+    border-radius: 5px;
+}
+
+.brand-description {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.brand-tagline {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 20px;
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.tagline-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--gold);
+    border-radius: 50%;
+}
 
 /* =========================================
    FOOTER COLUMNS
 ========================================= */
-
 .footer-column {
-
-    min-height: 170px;
-
-    padding-left: 38px;
-
-    border-left: 1px dotted #075d5d;
-
+    min-height: 175px;
+    padding-left: 25px;
+    border-left: 1px solid rgba(200, 162, 77, 0.3);
 }
-
 
 .footer-heading {
+    position: relative;
+    margin: 5px 0 27px;
+    padding-bottom: 13px;
 
-    margin: 0 0 20px;
-
-    color: #075d5d;
-
-    font-family: Georgia, "Times New Roman", serif;
-
-    font-size: 16px;
-
-    line-height: 1.2;
-
+    color: var(--white);
+    font-size: 14px;
     font-weight: 700;
-
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
 }
 
+.footer-heading::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+
+    width: 30px;
+    height: 2px;
+    background: var(--gold);
+}
 
 /* =========================================
-   NAVIGATION
+   NAVIGATION LINKS
 ========================================= */
-
 .footer-links {
-
     display: flex;
-
     flex-direction: column;
-
-    gap: 12px;
-
+    gap: 16px;
 }
-
 
 .footer-links a {
-
-    color: #77716a;
-
-    font-size: 11px;
-
+    width: fit-content;
+    color: var(--muted);
+    font-size: 13px;
     text-decoration: none;
-
-    transition:
-        color 0.2s ease;
-
+    transition: color 0.25s ease, transform 0.25s ease;
 }
-
 
 .footer-links a:hover {
-
-    color: #075d5d;
-
+    color: var(--gold);
+    transform: translateX(5px);
 }
-
 
 /* =========================================
    CONTACT
 ========================================= */
-
 .contact-item {
-
     display: flex;
-
     align-items: flex-start;
-
-    gap: 10px;
-
-    margin-bottom: 23px;
-
+    gap: 12px;
+    margin-bottom: 22px;
 }
-
 
 .contact-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-    width: 28px;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
 
-    flex: 0 0 28px;
+    border: 1px solid rgba(200, 162, 77, 0.5);
+    border-radius: 50%;
 
-    color: #075d5d;
-
-    font-size: 25px;
-
-    line-height: 1;
-
+    color: var(--gold);
+    font-size: 15px;
 }
-
 
 .contact-item div {
-
     display: flex;
-
     flex-direction: column;
-
-    gap: 2px;
-
+    gap: 6px;
 }
-
 
 .contact-item strong {
+    color: var(--white);
+    font-size: 12px;
+}
 
-    color: #77716a;
-
+.contact-item a {
+    color: var(--muted);
     font-size: 11px;
-
-    font-weight: 700;
-
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: color 0.2s ease;
 }
 
-
-.contact-item span {
-
-    color: #77716a;
-
-    font-size: 9px;
-
+.contact-item a:hover {
+    color: var(--gold);
 }
-
 
 /* =========================================
-   SOCIALS
+   SOCIAL LINKS
 ========================================= */
-
 .social-links {
-
     display: flex;
-
     flex-direction: column;
-
-    gap: 13px;
-
+    gap: 12px;
 }
-
 
 .social-links a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-    color: #8c8a87;
+    width: 34px;
+    height: 34px;
 
-    font-size: 17px;
+    border: 1px solid rgba(200, 162, 77, 0.45);
+    border-radius: 50%;
 
-    line-height: 1;
-
+    color: var(--white);
+    font-size: 13px;
+    font-weight: 700;
     text-decoration: none;
 
-    transition:
-        color 0.2s ease,
-        transform 0.2s ease;
-
+    transition: all 0.25s ease;
 }
-
 
 .social-links a:hover {
-
-    color: #075d5d;
-
-    transform: translateX(2px);
-
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--navy);
+    transform: translateY(-3px);
 }
 
+.social-caption {
+    margin-top: 17px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
 
 /* =========================================
    COPYRIGHT
 ========================================= */
-
 .footer-bottom {
-
-    width: 100%;
-
-    border-top: 1px dotted #075d5d;
-
-    padding: 17px 15px;
-
-    box-sizing: border-box;
-
+    padding: 20px 20px;
+    background: #07172B;
+    border-top: 1px solid rgba(200, 162, 77, 0.25);
 }
-
 
 .footer-bottom-content {
-
     display: flex;
-
-    align-items: center;
-
     justify-content: center;
-
+    align-items: center;
     flex-wrap: wrap;
+    gap: 10px;
 
-    gap: 5px 8px;
-
-    color: #075d5d;
-
-    font-size: 9px;
-
+    color: var(--muted);
+    font-size: 11px;
     text-align: center;
-
 }
 
+.footer-bottom-divider {
+    color: var(--gold);
+}
 
 /* =========================================
    TABLET
 ========================================= */
-
-@media (max-width: 900px) {
-
+@media (max-width: 1050px) {
     .footer-container {
-
-        grid-template-columns:
-            1.2fr 0.8fr;
-
-        gap: 30px;
-
+        grid-template-columns: 1.4fr 1fr 1fr;
+        gap: 35px;
     }
 
+    .footer-brand {
+        grid-row: span 2;
+    }
 
     .footer-column {
-
-        padding-left: 25px;
-
+        padding-left: 20px;
     }
 
-}
+    .socials-column {
+        min-height: auto;
+    }
 
+    .social-links {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+}
 
 /* =========================================
    MOBILE
 ========================================= */
-
-@media (max-width: 600px) {
-
+@media (max-width: 650px) {
     .footer-main {
-
-        padding: 30px 0 25px;
-
+        padding: 45px 0 35px;
     }
-
 
     .footer-container {
-
-        width: calc(100% - 30px);
-
-        grid-template-columns: 1fr;
-
-        gap: 28px;
-
+        width: calc(100% - 40px);
+        grid-template-columns: 1fr 1fr;
+        gap: 35px 20px;
     }
 
-
-    .newsletter-box {
-
-        padding: 20px;
-
+    .footer-brand {
+        grid-column: 1 / -1;
+        grid-row: auto;
+        max-width: 100%;
+        padding-bottom: 25px;
+        border-bottom: 1px solid rgba(200, 162, 77, 0.3);
     }
-
 
     .footer-column {
-
         min-height: auto;
-
-        padding-left: 0;
-
-        padding-top: 25px;
-
-        border-left: none;
-
-        border-top: 1px dotted #075d5d;
-
+        padding-left: 15px;
     }
 
-
-    .footer-heading {
-
-        margin-bottom: 14px;
-
+    .contact-column {
+        grid-column: 1 / -1;
     }
 
+    .socials-column {
+        grid-column: 1 / -1;
+    }
 
     .social-links {
-
         flex-direction: row;
-
-        gap: 20px;
-
+        gap: 12px;
     }
 
+    .footer-heading {
+        margin-bottom: 20px;
+        font-size: 12px;
+    }
+
+    .footer-links {
+        gap: 13px;
+    }
+
+    .footer-links a {
+        font-size: 12px;
+    }
 
     .footer-bottom-content {
-
         flex-direction: column;
-
-        gap: 4px;
-
+        gap: 7px;
+        line-height: 1.6;
     }
 
+    .footer-bottom-divider {
+        display: none;
+    }
 }
 
+@media (max-width: 380px) {
+    .footer-container {
+        grid-template-columns: 1fr;
+    }
+
+    .footer-brand,
+    .contact-column,
+    .socials-column {
+        grid-column: auto;
+    }
+}
 </style>
-```

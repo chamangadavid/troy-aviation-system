@@ -30,17 +30,7 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
-        $cart = session()->get('cart', []);
-
-        $cartCount = collect($cart)->sum(function ($item) {
-            return (int) ($item['quantity'] ?? 0);
-        });
-
-        $cartTotal = collect($cart)->sum(function ($item) {
-            return (float) ($item['price'] ?? 0)
-                * (int) ($item['quantity'] ?? 0);
-        });
-
+        
         return [
             ...parent::share($request),
 
@@ -57,22 +47,7 @@ class HandleInertiaRequests extends Middleware
                     : [],
             ],
 
-            'cart' => [
-                'item_count' => $cartCount,
-                'total' => $cartTotal,
-            ],
 
-             'productCategories' => fn () => ProductCategory::query()
-            ->where('is_active', true)
-            ->orderBy('sort_order')
-            ->orderBy('name')
-            ->get([
-                'id',
-                'name',
-                'slug',
-                'group',
-                'image',
-            ]),
         ];
     }
 

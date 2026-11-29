@@ -1,212 +1,3 @@
-<!-- resources/js/Pages/Auth/Login.vue -->
-
-<template>
-    <GuestLayout>
-
-        <Head title="Log in" />
-
-
-        <div
-            class="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#FFF7EB] via-[#FFF1D1] to-[#FCE59A]/30 p-4 md:p-8">
-            <div
-                class="w-full max-w-6xl bg-[#FFF7EB]/95 backdrop-blur-sm shadow-2xl rounded-2xl overflow-hidden flex flex-col md:flex-row border border-[#D4AF37]/30">
-
-                <!-- LEFT: IMAGE -->
-                <div class="hidden md:block md:w-1/2 relative overflow-hidden">
-
-                    <!-- Luxury Gold Overlay -->
-                    <div
-                        class="absolute inset-0 bg-gradient-to-br from-black/60 via-[#D4AF37]/20 to-black/70 mix-blend-multiply z-10">
-                    </div>
-
-                    <img src="/assets/login-details.jpg" alt="Fashion Style"
-                        class="h-full w-full object-cover transform hover:scale-105 transition-transform duration-700" />
-
-                    <!-- Gold Glow -->
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 z-20"></div>
-
-                    <!-- Decorative Bottom Card -->
-                    <div class="absolute bottom-8 left-8 right-8 z-30">
-                        <div class="bg-black/60 backdrop-blur-lg rounded-xl p-5 border border-[#FCE59A]/40 shadow-xl">
-                            <p class="text-[#FCE59A] text-sm font-bold tracking-[0.25em]">
-                                IN STYLE ASARA
-                            </p>
-
-                            <p class="text-[#FFF1D1] text-xs mt-2 tracking-wide">
-                                Discover Your Signature Style
-                            </p>
-
-                            <div class="mt-3 h-[2px] w-16 bg-gradient-to-r from-[#D4AF37] to-[#FCE59A]"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- RIGHT: LOGIN FORM -->
-                <div class="w-full md:w-1/2 p-8 md:p-12 lg:p-16 bg-[#FFF7EB]">
-
-                    <!-- Logo and Title -->
-                    <div class="text-center mb-8">
-
-                        <!-- Logo -->
-                        <div class="flex justify-center mb-5">
-                            <div class="relative group">
-
-                                <div
-                                    class="absolute -inset-4 bg-gradient-to-r from-[#D4AF37]/30 via-[#FCE59A]/20 to-[#D4AF37]/30 rounded-full blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                                </div>
-
-                                <img src="/assets/aaib.png" alt="Fashion Style" class="relative h-16 w-auto z-10" />
-                            </div>
-                        </div>
-
-                        <!-- Welcome -->
-                        <h2 class="text-3xl font-bold mb-2">
-                            <span
-                                class="bg-gradient-to-r from-[#B8860B] via-[#D4AF37] to-[#FCE59A] bg-clip-text text-transparent">
-                                Welcome Back
-                            </span>
-                        </h2>
-
-                        <p class="text-gray-600 text-sm">
-                            Sign in to your account to continue
-                        </p>
-
-                        <!-- Gold Divider -->
-                        <div class="flex justify-center mt-4">
-                            <div class="h-[2px] w-20 bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- FORM -->
-                    <form @submit.prevent="submit" class="space-y-6">
-
-                        <!-- Email Field -->
-                        <div>
-                            <InputLabel for="email" value="Email Address"
-                                class="text-sm font-semibold text-gray-800 mb-1 block" />
-
-                            <div class="relative">
-
-                                <!-- Email Icon -->
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <svg class="h-5 w-5 text-[#B8860B]" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207">
-                                        </path>
-                                    </svg>
-                                </div>
-
-                                <TextInput id="email" type="email"
-                                    class="mt-1 block w-full pl-10 rounded-lg border border-[#D4AF37]/40 bg-white p-3 focus:border-[#D4AF37] focus:ring focus:ring-[#FCE59A]/40 focus:ring-opacity-50 transition-all duration-200"
-                                    placeholder="example@email.com" v-model="form.email" required autofocus
-                                    autocomplete="username" />
-                            </div>
-
-                            <InputError class="mt-1 text-red-500 text-sm" :message="form.errors.email" />
-                        </div>
-
-                        <!-- Password Field -->
-                        <div>
-                            <InputLabel for="password" value="Password"
-                                class="text-sm font-semibold text-gray-800 mb-1 block" />
-
-                            <div class="relative">
-
-                                <!-- Lock Icon -->
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <svg class="h-5 w-5 text-[#B8860B]" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M12 15v2m-6-4h12a2 2 0 012 2v6a2 2 0 01-2 2H6a2 2 0 01-2-2v-6a2 2 0 012-2zm10-4V8a4 4 0 00-8 0v3h8z">
-                                        </path>
-                                    </svg>
-                                </div>
-
-                                <TextInput id="password" type="password"
-                                    class="mt-1 block w-full pl-10 rounded-lg border border-[#D4AF37]/40 bg-white p-3 focus:border-[#D4AF37] focus:ring focus:ring-[#FCE59A]/40 focus:ring-opacity-50 transition-all duration-200"
-                                    placeholder="Enter your password" v-model="form.password" required
-                                    autocomplete="current-password" />
-                            </div>
-
-                            <InputError class="mt-1 text-red-500 text-sm" :message="form.errors.password" />
-                        </div>
-
-                        <!-- Remember Me / Forgot Password -->
-                        <div class="flex justify-between items-center">
-
-                            <label class="flex items-center gap-2 cursor-pointer group">
-                                <Checkbox name="remember" v-model:checked="form.remember"
-                                    class="text-[#D4AF37] focus:ring-[#D4AF37] rounded border-gray-300" />
-
-                                <span class="text-sm text-gray-600 group-hover:text-[#B8860B] transition-colors">
-                                    Remember me
-                                </span>
-                            </label>
-
-                            <Link v-if="canResetPassword" :href="route('password.request')"
-                                class="text-sm text-[#B8860B] hover:text-[#D4AF37] font-semibold transition-colors duration-200">
-                                Forgot Password?
-                            </Link>
-                        </div>
-
-                        <!-- SIGN IN BUTTON -->
-                        <button type="submit"
-                            class="w-full bg-gradient-to-r from-[#000000] via-[#1c1608] to-[#D4AF37] hover:from-[#17130a] hover:via-[#D4AF37] hover:to-[#FCE59A] text-[#FFF7EB] hover:text-black py-3 rounded-lg font-semibold flex justify-center items-center gap-2 transition-all duration-300 shadow-lg hover:shadow-[#D4AF37]/40 transform hover:-translate-y-0.5"
-                            :class="{
-                                'opacity-50 cursor-not-allowed':
-                                    form.processing
-                            }" :disabled="form.processing">
-
-                            <!-- Loading -->
-                            <svg v-if="form.processing" class="animate-spin h-5 w-5 text-[#FCE59A]"
-                                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
-                                    stroke-width="4"></circle>
-
-                                <path class="opacity-75" fill="currentColor"
-                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
-                                </path>
-                            </svg>
-
-                            <span v-else>
-                                Sign In
-                            </span>
-
-                            <!-- Arrow -->
-                            <svg v-if="!form.processing" class="w-5 h-5" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
-                            </svg>
-                        </button>
-                    </form>
-
-                    <!-- Sign Up -->
-                    <div class="mt-8 pt-6 border-t border-[#D4AF37]/20">
-                        <p class="text-sm text-center text-gray-600">
-                            Don't have an account?
-
-                            <Link href="/register"
-                                class="text-[#B8860B] hover:text-[#D4AF37] font-semibold ml-1 transition-colors duration-200">
-                                Create Account
-                            </Link>
-                        </p>
-                    </div>
-
-                    <!-- Bottom Brand -->
-                    <div class="text-center mt-6">
-                        <p class="text-[10px] tracking-[0.3em] text-[#B8860B]/70 uppercase">
-                            Fashion • Wine • Life Style
-                        </p>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-    </GuestLayout>
-</template>
 
 <script setup>
 import Checkbox from '@/Components/Checkbox.vue';
@@ -217,13 +8,8 @@ import TextInput from '@/Components/TextInput.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 
 defineProps({
-    canResetPassword: {
-        type: Boolean,
-    },
-
-    status: {
-        type: String,
-    },
+    canResetPassword: Boolean,
+    status: String,
 });
 
 const form = useForm({
@@ -239,83 +25,840 @@ const submit = () => {
 };
 </script>
 
+<template>
+    <GuestLayout>
+        <Head title="Sign In | Troy Aviation" />
+
+        <div class="login-page">
+
+            <div class="login-card">
+
+                <!-- LEFT: CINEMATIC IMAGE -->
+                <div class="login-visual">
+
+                    <img
+                        src="/assets/bg-00.png"
+                        alt="Troy Aviation"
+                        class="visual-image"
+                    />
+
+                    <div class="visual-overlay"></div>
+
+                    <div class="visual-content">
+
+                        <img
+                            src="/assets/aaib.png"
+                            alt="Troy Aviation Logo"
+                            class="visual-logo"
+                        />
+
+                        <div class="visual-divider"></div>
+
+                        <h1>
+                            TROY
+                            <span>AVIATION</span>
+                        </h1>
+
+                        <p class="visual-tagline">
+                            Making Aviation Safe & Secure
+                        </p>
+
+                    </div>
+
+                    <div class="visual-footer">
+                        <span>SAFETY</span>
+                        <span>•</span>
+                        <span>INNOVATION</span>
+                        <span>•</span>
+                        <span>EXCELLENCE</span>
+                    </div>
+
+                </div>
+
+
+                <!-- RIGHT: LOGIN FORM -->
+                <div class="login-panel">
+
+                    <div class="login-form-container">
+
+                        <div class="form-brand">
+                            <img
+                                src="/assets/aaib.png"
+                                alt="Troy Aviation"
+                            />
+                        </div>
+
+                        <div class="form-heading">
+                            <span class="welcome-label">
+                                ACCOUNT ACCESS
+                            </span>
+
+                            <h2>Welcome Back</h2>
+
+                            <p>
+                                Sign in to continue to your account.
+                            </p>
+                        </div>
+
+                        <div
+                            v-if="status"
+                            class="status-message"
+                        >
+                            {{ status }}
+                        </div>
+
+                        <form @submit.prevent="submit" class="login-form">
+
+                            <!-- EMAIL -->
+                            <div class="form-group">
+
+                                <InputLabel
+                                    for="email"
+                                    value="Email Address"
+                                    class="form-label"
+                                />
+
+                                <div class="input-wrapper">
+
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.7"
+                                    >
+                                        <rect
+                                            x="3"
+                                            y="5"
+                                            width="18"
+                                            height="14"
+                                            rx="2"
+                                        />
+                                        <path d="m3 7 9 6 9-6" />
+                                    </svg>
+
+                                    <TextInput
+                                        id="email"
+                                        type="email"
+                                        v-model="form.email"
+                                        placeholder="Enter your email address"
+                                        autocomplete="username"
+                                        required
+                                        autofocus
+                                        class="login-input"
+                                    />
+
+                                </div>
+
+                                <InputError
+                                    :message="form.errors.email"
+                                    class="input-error"
+                                />
+
+                            </div>
+
+
+                            <!-- PASSWORD -->
+                            <div class="form-group">
+
+                                <InputLabel
+                                    for="password"
+                                    value="Password"
+                                    class="form-label"
+                                />
+
+                                <div class="input-wrapper">
+
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.7"
+                                    >
+                                        <rect
+                                            x="3"
+                                            y="10"
+                                            width="18"
+                                            height="11"
+                                            rx="2"
+                                        />
+                                        <path d="M7 10V7a5 5 0 0 1 10 0v3" />
+                                    </svg>
+
+                                    <TextInput
+                                        id="password"
+                                        type="password"
+                                        v-model="form.password"
+                                        placeholder="Enter your password"
+                                        autocomplete="current-password"
+                                        required
+                                        class="login-input"
+                                    />
+
+                                </div>
+
+                                <InputError
+                                    :message="form.errors.password"
+                                    class="input-error"
+                                />
+
+                            </div>
+
+
+                            <!-- REMEMBER / FORGOT -->
+                            <div class="form-options">
+
+                                <label class="remember-option">
+
+                                    <Checkbox
+                                        name="remember"
+                                        v-model:checked="form.remember"
+                                    />
+
+                                    <span>Remember me</span>
+
+                                </label>
+
+                                <Link
+                                    v-if="canResetPassword"
+                                    :href="route('password.request')"
+                                    class="forgot-link"
+                                >
+                                    Forgot password?
+                                </Link>
+
+                            </div>
+
+
+                            <!-- SUBMIT -->
+                            <button
+                                type="submit"
+                                class="login-button"
+                                :disabled="form.processing"
+                            >
+
+                                <svg
+                                    v-if="form.processing"
+                                    class="spinner"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <circle
+                                        cx="12"
+                                        cy="12"
+                                        r="9"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="3"
+                                        stroke-dasharray="40 20"
+                                    />
+                                </svg>
+
+                                <span>
+                                    {{ form.processing ? 'Signing in...' : 'SIGN IN' }}
+                                </span>
+
+                                <svg
+                                    v-if="!form.processing"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                >
+                                    <path d="M5 12h14m-6-6 6 6-6 6" />
+                                </svg>
+
+                            </button>
+
+                        </form>
+
+
+                        <!-- REGISTER -->
+                        <div class="register-section">
+
+                            <p>
+                                Don't have an account?
+
+                                <Link
+                                    href="/register"
+                                    class="register-link"
+                                >
+                                    Create Account
+                                </Link>
+                            </p>
+
+                        </div>
+
+
+                        <div class="form-bottom">
+                            <span></span>
+                            <p>TROY AVIATION</p>
+                            <span></span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <p class="copyright">
+                © {{ new Date().getFullYear() }} Troy Aviation. All rights reserved.
+            </p>
+
+        </div>
+
+    </GuestLayout>
+</template>
+
 <style scoped>
-/* ================================
-   Luxury Fashion Theme
-   ================================ */
+/* =========================================
+   LOGIN PAGE
+========================================= */
 
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
+.login-page {
+    --navy: var(--royal-navy, #102A4C);
+    --gold: var(--metallic-gold, #D4AF37);
+    --white: var(--pure-white, #FFFFFF);
 
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+    min-height: 100vh;
+    padding: 35px 20px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--navy);
+
+    font-family: var(--font-primary, 'Inter', sans-serif);
 }
 
-form {
-    animation: fadeIn 0.6s ease-out;
+.login-card {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    width: 100%;
+    max-width: 1120px;
+    min-height: 650px;
+
+    overflow: hidden;
+
+    background: var(--white);
+    border: 1px solid rgba(212,175,55,.35);
+    border-radius: 12px;
+
+    box-shadow: 0 25px 80px rgba(0,0,0,.25);
 }
 
-/* Gold Input Focus */
 
-input:focus {
+/* =========================================
+   LEFT VISUAL
+========================================= */
+
+.login-visual {
+    position: relative;
+    min-height: 650px;
+    overflow: hidden;
+
+    background: var(--navy);
+}
+
+.visual-image {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    transition: transform 8s ease;
+}
+
+.login-visual:hover .visual-image {
+    transform: scale(1.06);
+}
+
+.visual-overlay {
+    position: absolute;
+    inset: 0;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(9,25,46,.90),
+            rgba(16,42,76,.68),
+            rgba(9,25,46,.88)
+        );
+}
+
+.visual-content {
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 35px;
+    text-align: center;
+    color: white;
+}
+
+.visual-logo {
+    width: 115px;
+    height: 115px;
+    object-fit: contain;
+    margin-bottom: 30px;
+
+    padding: 12px;
+    background: rgba(255,255,255,.96);
+    border: 2px solid var(--gold);
+    border-radius: 8px;
+}
+
+.visual-divider {
+    width: 65px;
+    height: 3px;
+    margin-bottom: 25px;
+    background: var(--gold);
+}
+
+.visual-content h1 {
+    margin: 0;
+
+    color: white;
+
+    font-size: clamp(38px, 5vw, 58px);
+    font-weight: 700;
+    letter-spacing: 5px;
+    line-height: 1.2;
+}
+
+.visual-content h1 span {
+    display: block;
+    color: var(--gold);
+}
+
+.visual-tagline {
+    margin-top: 22px;
+
+    color: rgba(255,255,255,.9);
+
+    font-size: 14px;
+    letter-spacing: 1.5px;
+}
+
+.visual-footer {
+    position: absolute;
+    bottom: 30px;
+    left: 0;
+    right: 0;
+
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+
+    color: var(--gold);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+}
+
+
+/* =========================================
+   RIGHT LOGIN PANEL
+========================================= */
+
+.login-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 55px 65px;
+    background: var(--white);
+}
+
+.login-form-container {
+    width: 100%;
+    max-width: 390px;
+}
+
+.form-brand {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 25px;
+}
+
+.form-brand img {
+    width: 75px;
+    height: 75px;
+    object-fit: contain;
+}
+
+.form-heading {
+    margin-bottom: 35px;
+    text-align: center;
+}
+
+.welcome-label {
+    color: #A17B20;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+.form-heading h2 {
+    margin: 12px 0 8px;
+
+    color: var(--navy);
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -.8px;
+}
+
+.form-heading p {
+    margin: 0;
+    color: #7B8491;
+    font-size: 13px;
+}
+
+.status-message {
+    margin-bottom: 20px;
+    padding: 12px;
+
+    color: var(--navy);
+    background: #F5F1E6;
+    border-left: 3px solid var(--gold);
+
+    font-size: 13px;
+}
+
+
+/* =========================================
+   FORM INPUTS
+========================================= */
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 23px;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 9px;
+
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.input-wrapper {
+    position: relative;
+}
+
+.input-wrapper svg {
+    position: absolute;
+    top: 50%;
+    left: 15px;
+
+    width: 19px;
+    height: 19px;
+
+    color: #A17B20;
+    transform: translateY(-50%);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.login-input {
+    width: 100%;
+    min-height: 49px;
+
+    padding: 12px 15px 12px 46px !important;
+
+    color: var(--navy) !important;
+    background: #FFFFFF !important;
+
+    border: 1px solid #DCE1E8 !important;
+    border-radius: 6px !important;
+
+    font-family: inherit;
+    font-size: 13px;
+
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.login-input:focus {
+    border-color: var(--gold) !important;
+    box-shadow: 0 0 0 3px rgba(212,175,55,.13) !important;
     outline: none;
-    border-color: #D4AF37 !important;
-
-    box-shadow:
-        0 0 0 3px rgba(212, 175, 55, 0.15),
-        0 0 15px rgba(212, 175, 55, 0.08);
 }
 
-/* Loading Animation */
-
-@keyframes spin {
-    to {
-        transform: rotate(360deg);
-    }
+.login-input::placeholder {
+    color: #A0A8B3;
 }
 
-.animate-spin {
+.input-error {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+}
+
+
+/* =========================================
+   FORM OPTIONS
+========================================= */
+
+.form-options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: -4px;
+}
+
+.remember-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    color: #687385;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+:deep(input[type="checkbox"]) {
+    accent-color: var(--gold);
+}
+
+.forgot-link {
+    color: #A17B20;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.forgot-link:hover,
+.register-link:hover {
+    color: var(--navy);
+    text-decoration: underline;
+}
+
+
+/* =========================================
+   SIGN IN BUTTON
+========================================= */
+
+.login-button {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    width: 100%;
+    min-height: 51px;
+    margin-top: 7px;
+
+    color: var(--navy);
+    background: var(--gold);
+
+    border: 1px solid var(--gold);
+    border-radius: 6px;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+
+    cursor: pointer;
+    transition: all .3s ease;
+}
+
+.login-button svg {
+    width: 19px;
+    height: 19px;
+}
+
+.login-button:hover:not(:disabled) {
+    color: white;
+    background: var(--navy);
+    border-color: var(--navy);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(16,42,76,.18);
+}
+
+.login-button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.spinner {
     animation: spin 1s linear infinite;
 }
 
-/* Gold shimmer on button */
-
-button:not(:disabled) {
-    position: relative;
-    overflow: hidden;
+@keyframes spin {
+    to { transform: rotate(360deg); }
 }
 
-button:not(:disabled)::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 50%;
-    height: 100%;
 
-    background: linear-gradient(90deg,
-            transparent,
-            rgba(255, 255, 255, 0.18),
-            transparent);
+/* =========================================
+   REGISTER
+========================================= */
 
-    transform: skewX(-20deg);
-    transition: left 0.7s ease;
+.register-section {
+    margin-top: 28px;
+    padding-top: 23px;
+
+    border-top: 1px solid #E8EBEF;
+    text-align: center;
 }
 
-button:not(:disabled):hover::before {
-    left: 150%;
+.register-section p {
+    color: #77808D;
+    font-size: 12px;
 }
 
-/* Mobile */
+.register-link {
+    margin-left: 4px;
 
-@media (max-width: 768px) {
-    .min-h-screen {
-        padding: 1rem;
+    color: #A17B20;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+
+/* =========================================
+   BOTTOM BRAND
+========================================= */
+
+.form-bottom {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    margin-top: 35px;
+}
+
+.form-bottom span {
+    flex: 1;
+    height: 1px;
+    background: #E5E8ED;
+}
+
+.form-bottom p {
+    margin: 0;
+
+    color: #9AA2AD;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 3px;
+}
+
+
+/* =========================================
+   COPYRIGHT
+========================================= */
+
+.copyright {
+    margin-top: 22px;
+    color: rgba(255,255,255,.65);
+    font-size: 11px;
+    text-align: center;
+}
+
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 900px) {
+    .login-panel {
+        padding: 40px 30px;
+    }
+
+    .login-visual {
+        min-height: 600px;
+    }
+}
+
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 700px) {
+    .login-page {
+        padding: 15px;
+    }
+
+    .login-card {
+        grid-template-columns: 1fr;
+        max-width: 480px;
+    }
+
+    .login-visual {
+        min-height: 240px;
+    }
+
+    .visual-content {
+        padding: 20px;
+    }
+
+    .visual-logo {
+        width: 65px;
+        height: 65px;
+        margin-bottom: 12px;
+    }
+
+    .visual-divider {
+        margin-bottom: 12px;
+    }
+
+    .visual-content h1 {
+        font-size: 30px;
+        letter-spacing: 3px;
+    }
+
+    .visual-tagline {
+        margin-top: 10px;
+        font-size: 11px;
+    }
+
+    .visual-footer {
+        display: none;
+    }
+
+    .login-panel {
+        padding: 35px 25px;
+    }
+
+    .form-brand {
+        display: none;
+    }
+
+    .form-heading {
+        margin-bottom: 27px;
+    }
+
+    .form-heading h2 {
+        font-size: 27px;
+    }
+
+    .form-bottom {
+        margin-top: 25px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
     }
 }
 </style>
