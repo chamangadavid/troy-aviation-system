@@ -46,35 +46,25 @@ use Inertia\Inertia;
     */
 
     /*
-|--------------------------------------------------------------------------
-| PUBLIC DOCUMENT REPOSITORY API
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | PUBLIC DOCUMENT REPOSITORY API
+    |--------------------------------------------------------------------------
+    */
 
-// Fetch all public document folders
-Route::get('/api/public/documents/folders', [
-    DocumentsController::class,
-    'publicFolders'
-])->name('public.documents.folders');
-
-// Fetch documents inside a public folder
-Route::get('/api/public/documents/folders/{id}', [
-    DocumentsController::class,
-    'publicFolderDocuments'
-])->name('public.documents.folder');
-
-// Download a public document
-Route::get('/api/public/documents/download/{id}', [
-    DocumentsController::class,
-    'downloadPublicDocument'
-])->name('public.documents.download');
+    Route::get('/api/public/documents/folders', [DocumentsController::class, 'publicFolders'])->name('public.documents.folders');
+    Route::get('/api/public/documents/folders/{id}', [DocumentsController::class, 'publicFolderDocuments'])->name('public.documents.folder');
+    Route::get('/api/public/documents/download/{id}', [DocumentsController::class, 'downloadPublicDocument'])->name('public.documents.download');
 
 
+    /*
+    |--------------------------------------------------------------------------
+    | PUBLIC CONTACT FORM
+    |--------------------------------------------------------------------------
+    */
 
-
-   
     Route::post('/contact-us', [ContactController::class, 'store'])->name('contact.store');
 
+   
 
     Route::get('/contact-us', function () {
         return Inertia::render('Site/Contact');
@@ -267,8 +257,41 @@ Route::delete('/documents/{id}', [
             |--------------------------------------------------------------------------
             */
 
-            Route::get('/all-contacts', [ContactController::class, 'contactIndex'])->name('troy-aviation.contact.index');
+           // Route::get('/all-contacts', [ContactController::class, 'contactIndex'])->name('troy-aviation.contact.index');
            
+
+
+/*
+|--------------------------------------------------------------------------
+| CONTACT MANAGEMENT
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/all-contacts', [
+    ContactController::class,
+    'contactIndex'
+])->name('troy-aviation.contact.index');
+
+Route::get('/contacts/{id}', [
+    ContactController::class,
+    'show'
+])->name('troy-aviation.contact.show');
+
+Route::post('/contacts/{id}/reply', [
+    ContactController::class,
+    'reply'
+])->name('troy-aviation.contact.reply');
+
+Route::delete('/contacts/{id}', [
+    ContactController::class,
+    'destroy'
+])->name('troy-aviation.contact.destroy');
+
+
+
+
+
+
 
 
 

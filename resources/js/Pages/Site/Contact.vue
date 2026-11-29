@@ -1,4 +1,4 @@
-
+<!-- resources\js\Pages\Site\Contact.vue -->
 <script setup>
 import { Head, useForm, usePage } from '@inertiajs/vue3'
 import { computed } from 'vue'
@@ -27,6 +27,7 @@ const form = useForm({
     message: '',
 })
 
+
 const submit = () => {
     form.post('/contact-us', {
         preserveScroll: true,
@@ -38,21 +39,51 @@ const submit = () => {
                 text: 'Thank you for contacting Troy Aviation. Our team will get back to you shortly.',
                 confirmButtonText: 'Continue',
                 confirmButtonColor: '#C5A15A',
-            })
+            });
 
-            form.reset('phone', 'subject', 'message')
+            form.reset('phone', 'subject', 'message');
         },
 
-        onError: () => {
+        onError: (errors) => {
+            const firstError = Object.values(errors)[0];
+
             Swal.fire({
                 icon: 'error',
                 title: 'Unable to Send Message',
-                text: 'Please review the information provided and try again.',
+                text: firstError || 'Please review the information provided and try again.',
                 confirmButtonColor: '#C5A15A',
-            })
+            });
         },
-    })
-}
+    });
+};
+
+
+// const submit = () => {
+//     form.post('/contact-us', {
+//         preserveScroll: true,
+
+//         onSuccess: () => {
+//             Swal.fire({
+//                 icon: 'success',
+//                 title: 'Message Sent Successfully',
+//                 text: 'Thank you for contacting Troy Aviation. Our team will get back to you shortly.',
+//                 confirmButtonText: 'Continue',
+//                 confirmButtonColor: '#C5A15A',
+//             })
+
+//             form.reset('phone', 'subject', 'message')
+//         },
+
+//         onError: () => {
+//             Swal.fire({
+//                 icon: 'error',
+//                 title: 'Unable to Send Message',
+//                 text: 'Please review the information provided and try again.',
+//                 confirmButtonColor: '#C5A15A',
+//             })
+//         },
+//     })
+// }
 </script>
 
 <template>
