@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'troy_aviation' => [
+        'whatsapp' => env('TROY_AVIATION_WHATSAPP'),
+    ],
+
 ];

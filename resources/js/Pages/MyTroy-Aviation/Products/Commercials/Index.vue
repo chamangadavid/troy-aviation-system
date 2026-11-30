@@ -45,7 +45,7 @@ const props = defineProps({
                 <div>
 
                     <h1>
-                        Private Jet Management
+                        Commercial Management
                     </h1>
 
                     <p>

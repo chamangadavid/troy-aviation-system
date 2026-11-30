@@ -1,6 +1,6 @@
 <!-- resources\js\Pages\Profile\Edit.vue -->
 <script setup>
-import MyFashionLayout from '@/Layouts/MyFashionLayout.vue'
+import MyTroyAviationLayout from '@/Layouts/MyTroyAviationLayout.vue';
 import DeleteUserForm from './Partials/DeleteUserForm.vue';
 import UpdatePasswordForm from './Partials/UpdatePasswordForm.vue';
 import UpdateProfileInformationForm from './Partials/UpdateProfileInformationForm.vue';
@@ -20,7 +20,7 @@ defineProps({
 
     <Head title="Profile" />
 
-    <MyFashionLayout>
+    <MyTroyAviationLayout>
         <template #header>
             <h2 class="text-xl font-semibold leading-tight text-gray-800">
                 Profile
@@ -43,7 +43,7 @@ defineProps({
                 </div>
             </div>
         </div>
-    </MyFashionLayout>
+    </MyTroyAviationLayout>
 </template>
 
 

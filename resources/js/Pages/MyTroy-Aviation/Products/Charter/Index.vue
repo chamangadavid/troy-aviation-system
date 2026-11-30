@@ -28,7 +28,7 @@ const props = defineProps({
 
 <template>
 
-    <Head title="Drones" />
+    <Head title="Prvate Jet" />
 
 
     <MyTroyAviationLayout>
@@ -45,11 +45,11 @@ const props = defineProps({
                 <div>
 
                     <h1>
-                        Drone Management
+                        Commercial Management
                     </h1>
 
                     <p>
-                        Manage all drones detail information
+                        Manage all products detail information
                     </p>
 
                 </div>

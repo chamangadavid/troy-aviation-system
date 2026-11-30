@@ -135,17 +135,14 @@ const navigation = [
                 href: "/troy-aviation/aircraft",
             },
             {
-                label: "Private Jets",
-                href: "/troy-aviation/private-jet",
+                label: "Commercial Flights",
+                href: "/troy-aviation/commercial-flight",
             },
             {
                 label: "Cargo Aircraft",
                 href: "/troy-aviation/cargo",
             },
-            {
-                label: "Drones",
-                href: "/troy-aviation/drones",
-            },
+
         ],
     },
 
@@ -185,10 +182,6 @@ const navigation = [
             {
                 label: "Latest Events",
                 href: "/troy-aviation/latest-events",
-            },
-            {
-                label: "Publications",
-                href: "/troy-aviation/latest-publications",
             },
             {
                 label: "FAQs",
@@ -2623,7 +2616,7 @@ const closeSidebar = () => {
 
     .progress-card {
         flex-wrap: wrap;
-    }
+    } 
 
     .progress-bar {
         flex-basis: 100%;

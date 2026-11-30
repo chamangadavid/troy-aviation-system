@@ -7,6 +7,9 @@ use App\Http\Controllers\RolePermissionController;
 use App\Http\Controllers\Staff\StaffsController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MyTroyAviation\AboutUsController;
+use App\Http\Controllers\MyTroyAviation\AircraftsController;
+use App\Http\Controllers\MyTroyAviation\BookingsController;
+use App\Http\Controllers\MyTroyAviation\CommercialFlightController;
 use App\Http\Controllers\MyTroyAviation\ContactController;
 use App\Http\Controllers\MyTroyAviation\DocumentsController;
 use App\Http\Controllers\MyTroyAviation\ProductsController;
@@ -60,13 +63,21 @@ use Inertia\Inertia;
     Route::get('/api/public/documents/download/{id}', [DocumentsController::class, 'downloadPublicDocument'])->name('public.documents.download');
 
 
+
+     
+
+
+
     /*
     |--------------------------------------------------------------------------
     | PUBLIC CONTACT FORM
     |--------------------------------------------------------------------------
     */
-
+    Route::get('/all-bookings', [BookingsController::class, 'bookingsSite'])->name('troy-aviation.public-bookings');
+    Route::post('/bookings', [BookingsController::class, 'store'])->name('troy-aviation.bookings.store');
     Route::post('/contact-us', [ContactController::class, 'store'])->name('contact.store');
+   
+
 
 
     Route::get('/contact-us', function () {
@@ -101,6 +112,8 @@ use Inertia\Inertia;
         return Inertia::render('Site/Publications');
     })->name('publicationDetails');
 
+
+   
 
     /*
     |--------------------------------------------------------------------------
@@ -152,10 +165,36 @@ use Inertia\Inertia;
             |--------------------------------------------------------------------------
             */
 
-            Route::get('/products', [ProductsController::class, 'productIndex'])->name('troy-aviation.products.product-index');
-            Route::get('/private-jet', [ProductsController::class, 'privateJetIndex'])->name('troy-aviation.products.private-index');
+            Route::get('/aircraft', [AircraftsController::class, 'aircraftIndex'])->name('troy-aviation.products.aircraft-index');
             Route::get('/cargo', [ProductsController::class, 'cargoIndex'])->name('troy-aviation.products.cargo-index');
-            Route::get('/drones', [ProductsController::class, 'dronesIndex'])->name('troy-aviation.products.drone-index');
+            Route::get('/commercial-flight', [CommercialFlightController::class, 'comercialIndex'])->name('troy-aviation.products.commercial-index');
+
+  
+            /*
+            |--------------------------------------------------------------------------
+            | BOOKINGS
+            |--------------------------------------------------------------------------
+            */
+
+            Route::get('/bookings', [BookingsController::class, 'bookingsIndex'])->name('troy-aviation.bookings.bookings-index');
+            Route::get('/charters', [BookingsController::class, 'charterIndex'])->name('troy-aviation.products.charter-index');
+            Route::get('/schedule', [BookingsController::class, 'scheduleIndex'])->name('troy-aviation.products.schedule-index');
+            Route::get('/bookings/export/excel', [BookingsController::class, 'exportExcel'])->name('troy-aviation.bookings.export.excel');
+            Route::get('/bookings/export/pdf', [BookingsController::class, 'exportPdf'])->name('troy-aviation.bookings.export.pdf');
+            Route::get('/bookings/{booking}', [BookingsController::class, 'show'])->name('troy-aviation.bookings.show');
+            Route::put('/bookings/{booking}/status', [BookingsController::class, 'updateStatus'])->name('troy-aviation.bookings.status');
+            Route::post('/bookings/{booking}/quotation', [BookingsController::class, 'issueQuotation' ])->name('troy-aviation.bookings.quotation');
+          
+/*
+|--------------------------------------------------------------------------
+| DELETE BOOKING
+|--------------------------------------------------------------------------
+*/
+
+Route::delete('/bookings/{booking}', [
+    BookingsController::class,
+    'destroy'
+])->name('troy-aviation.bookings.destroy');
 
 
             /*
@@ -169,128 +208,20 @@ use Inertia\Inertia;
             Route::get('/latest-publications', [SocialMediaController::class, 'publicationIndex'])->name('troy-aviation.media.publication-index');
             Route::get('/latest-faqs', [SocialMediaController::class, 'faqsIndex'])->name('troy-aviation.media.faqs-index');
 
-
-
-            
             /*
             |--------------------------------------------------------------------------
-            | GALLERY
+            | GALLERY MANAGEMENT
             |--------------------------------------------------------------------------
             */
 
-           // Route::get('/all-gallery', [GalleryController::class, 'galleryIndex'])->name('troy-aviation.gallery.index');
-           
-/*
-|--------------------------------------------------------------------------
-| GALLERY MANAGEMENT
-|--------------------------------------------------------------------------
-*/
-
-
-/*
-|--------------------------------------------------------------------------
-| GALLERY MANAGEMENT
-|--------------------------------------------------------------------------
-*/
-
-
-/*
-|--------------------------------------------------------------------------
-| GALLERY MANAGEMENT
-|--------------------------------------------------------------------------
-*/
-
-Route::get('/all-gallery', [
-    GalleryController::class,
-    'galleryIndex'
-])->name('troy-aviation.gallery.index');
-
-Route::get('/gallery/{id}', [
-    GalleryController::class,
-    'viewCollection'
-])->name('troy-aviation.gallery.view');
-
-Route::post('/gallery/collections', [
-    GalleryController::class,
-    'storeCollection'
-])->name('troy-aviation.gallery.collections.store');
-
-Route::delete('/gallery/collections/{id}', [
-    GalleryController::class,
-    'deleteCollection'
-])->name('troy-aviation.gallery.collections.delete');
-
-// EDIT GALLERY
-Route::get('/gallery/{id}/edit', [
-    GalleryController::class,
-    'editCollection'
-])->name('troy.gallery.edit');
-
-// UPDATE GALLERY COLLECTION
-Route::put('/gallery/collections/{id}', [
-    GalleryController::class,
-    'updateCollection'
-])->name('troy.gallery.update');
-
-// UPLOAD ADDITIONAL PHOTOGRAPHS
-Route::post('/gallery/collections/{id}/images', [
-    GalleryController::class,
-    'uploadImages'
-])->name('troy-aviation.gallery.images.upload');
-
-// DELETE PHOTOGRAPH
-Route::delete('/gallery/images/{id}', [
-    GalleryController::class,
-    'deleteImage'
-])->name('troy-aviation.gallery.images.delete');
-
-
-
-// Route::get('/all-gallery', [
-//     GalleryController::class,
-//     'galleryIndex'
-// ])->name('troy-aviation.gallery.index');
-
-// Route::get('/gallery/{id}', [
-//     GalleryController::class,
-//     'viewCollection'
-// ])->name('troy-aviation.gallery.view');
-
-
-// Route::post('/gallery/collections', [
-//     GalleryController::class,
-//     'storeCollection'
-// ])->name('troy-aviation.gallery.collections.store');
-
-// Route::delete('/gallery/collections/{id}', [
-//     GalleryController::class,
-//     'deleteCollection'
-// ])->name('troy-aviation.gallery.collections.delete');
-
-// Route::post('/gallery/collections/{id}/images', [
-//     GalleryController::class,
-//     'uploadImages'
-// ])->name('troy-aviation.gallery.images.upload');
-
-
-// // GALLERY EDIT
-// Route::get(
-//     '/gallery/{id}/edit',
-//     [GalleryController::class, 'editCollection']
-// )->name('troy.gallery.edit');
-
-// // UPDATE GALLERY COLLECTION
-// Route::put(
-//     '/gallery/collections/{id}',
-//     [GalleryController::class, 'updateCollection']
-// )->name('troy.gallery.update');
-
-// Route::delete('/gallery/images/{id}', [
-//     GalleryController::class,
-//     'deleteImage'
-// ])->name('troy-aviation.gallery.images.delete');
-
-
+            Route::get('/all-gallery', [GalleryController::class, 'galleryIndex'])->name('troy-aviation.gallery.index');
+            Route::get('/gallery/{id}', [GalleryController::class, 'viewCollection'])->name('troy-aviation.gallery.view');
+            Route::post('/gallery/collections', [GalleryController::class, 'storeCollection'])->name('troy-aviation.gallery.collections.store');
+            Route::delete('/gallery/collections/{id}', [GalleryController::class, 'deleteCollection'])->name('troy-aviation.gallery.collections.delete');
+            Route::get('/gallery/{id}/edit', [GalleryController::class, 'editCollection'])->name('troy.gallery.edit');
+            Route::put('/gallery/collections/{id}', [GalleryController::class, 'updateCollection'])->name('troy.gallery.update');
+            Route::post('/gallery/collections/{id}/images', [GalleryController::class, 'uploadImages'])->name('troy-aviation.gallery.images.upload');
+            Route::delete('/gallery/images/{id}', [GalleryController::class, 'deleteImage'])->name('troy-aviation.gallery.images.delete');
 
 
             /*

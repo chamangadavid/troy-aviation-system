@@ -111,7 +111,7 @@ return [
     */
 
     'admin_addresses' => [
-        'aaib' => env('MAIL_APP_AAIB'),
+        'troy_aviation' => env('MAIL_APP_TROY_AVIATION'),
     ],
 
     'from' => [

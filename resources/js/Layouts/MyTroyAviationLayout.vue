@@ -25,6 +25,7 @@ import {
     PictureOutlined,
     FolderOpenOutlined,
     PhoneOutlined,
+    ScheduleOutlined
 } from "@ant-design/icons-vue";
 
 
@@ -102,64 +103,67 @@ const navigation = [
         ],
     },
 
-    /*
-    |--------------------------------------------------------------------------
-    | PRODUCTS
-    |--------------------------------------------------------------------------
-    */
-
+     /* ------------------------------------------------------------------
+     | FLEET
+     ------------------------------------------------------------------ */
     {
-        label: "All Products",
-        icon:  AppstoreOutlined,
-
+        label: "Fleet",
+        icon: AppstoreOutlined,
         children: [
-
             {
-                label: "All Products",
-                href: "/troy-aviation/products",
+                label: "All Aircraft",
+                href: "/troy-aviation/aircraft",
             },
-
             {
-                label: "Private Jet",
-                href: "/troy-aviation/private-jet",
+                label: "Commercial Flights",
+                href: "/troy-aviation/commercial-flight",
             },
-             {
-                label: "All Cargos",
+            {
+                label: "Cargo Aircraft",
                 href: "/troy-aviation/cargo",
             },
-             {
-                label: "All Drones",
-                href: "/troy-aviation/drones",
+
+        ],
+    },
+
+     /* ------------------------------------------------------------------
+     | BOOKINGS
+     ------------------------------------------------------------------ */
+    {
+        label: "Bookings",
+        icon: ScheduleOutlined,
+        children: [
+            {
+                label: "All Bookings",
+                href: "/troy-aviation/bookings",
+            },
+            {
+                label: "Charter Requests",
+                href: "/troy-aviation/bookings/charters",
+            },
+            {
+                label: "Flight Schedule",
+                href: "/troy-aviation/bookings/schedule",
             },
         ],
     },
 
-    /*
-    |--------------------------------------------------------------------------
-    | SOCIAL MEDIA
-    |--------------------------------------------------------------------------
-    */
-
+        /* ------------------------------------------------------------------
+     | SOCIAL MEDIA / CONTENT
+     ------------------------------------------------------------------ */
     {
-        label: "Social Media",
+        label: "Content",
         icon: TeamOutlined,
-
         children: [
-
             {
                 label: "Latest News",
                 href: "/troy-aviation/lastest-news",
             },
-
             {
                 label: "Latest Events",
                 href: "/troy-aviation/latest-events",
             },
-             {
-                label: "Publication",
-                href: "/troy-aviation/latest-publications",
-            },
-             {
+            {
                 label: "FAQs",
                 href: "/troy-aviation/latest-faqs",
             },
@@ -209,24 +213,17 @@ const navigation = [
         ],
     },
 
-    /*
-    |--------------------------------------------------------------------------
-    | CONTACTS
-    |--------------------------------------------------------------------------
-    */
-
+     /* ------------------------------------------------------------------
+     | CONTACTS
+     ------------------------------------------------------------------ */
     {
         label: "Contacts",
         icon: PhoneOutlined,
-
         children: [
-
             {
-                label: "Contact Us",
+                label: "Contact Enquiries",
                 href: "/troy-aviation/all-contacts",
             },
-
-           
         ],
     },
 
@@ -771,7 +768,7 @@ const createNewOrder = () => {
 
                         <slot name="subtitle">
 
-                            Manage your fashion store.
+                            Manage all booking via system.
 
                         </slot>
 
@@ -820,37 +817,6 @@ const createNewOrder = () => {
                         </span>
 
                     </div>
-
-
-
-                    <!-- =================================================
-                         NEW ORDER
-                    ================================================== -->
-
-                    <a-tooltip
-                        title="Create New Order"
-                        placement="bottom"
-                    >
-
-                        <Link
-                            href="/fashion/orders/create"
-                            class="new-action-button"
-                            @click="createNewOrder"
-                        >
-
-                            <PlusOutlined />
-
-
-                            <span>
-
-                                New Order
-
-                            </span>
-
-                        </Link>
-
-                    </a-tooltip>
-
 
 
                 <!-- =================================================

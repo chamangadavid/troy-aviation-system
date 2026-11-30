@@ -199,20 +199,13 @@ onBeforeUnmount(() => {
                             class="ta-dropdown-menu"
                             :class="{ 'is-open': activeDropdown === 'products' }"
                         >
+
                             <a href="#services" @click="closeDropdown">
-                                Our Products
+                                Commercial
                             </a>
 
                             <a href="#services" @click="closeDropdown">
-                                Private Jet
-                            </a>
-
-                            <a href="#services" @click="closeDropdown">
-                                Cargo
-                            </a>
-
-                            <a href="#services" @click="closeDropdown">
-                                Drones
+                                Cargo 
                             </a>
                         </div>
 
@@ -250,14 +243,6 @@ onBeforeUnmount(() => {
                                 @click="closeDropdown"
                             >
                                 Events
-                            </Link>
-
-                            <Link
-                                 :href="route('publicationDetails')"
-                                class="ta-dropdown-link"
-                                @click="closeDropdown"
-                            >
-                                Publications
                             </Link>
 
                             <Link

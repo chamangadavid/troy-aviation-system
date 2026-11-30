@@ -1,4 +1,4 @@
-
+<!-- resources\js\Components\AnimatedHero.vue -->
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from "vue";
 import { Link, usePage } from "@inertiajs/vue3";
@@ -163,9 +163,9 @@ onBeforeUnmount(() => {
 
 <div class="ta-hero-actions">
 
-    <a href="#services" class="ta-btn ta-btn-gold">
-        {{ slide.buttonText }}
-    </a>
+    <a href="/all-bookings" class="ta-btn ta-btn-gold">
+    {{ slide.buttonText }}
+</a>
 
     <a href="#contact" class="ta-btn ta-btn-outline">
         {{ slide.secondaryText }}
