@@ -1,52 +1,78 @@
-
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from "vue";
+import { ref, computed, onMounted, onBeforeUnmount } from "vue";
+import axios from "axios";
 
-const images = [
-    {
-        src: "/assets/bg5.png",
-        title: "Private Aviation",
-        category: "Luxury Travel",
-    },
-    {
-        src: "/assets/bg-hero.png",
-        title: "Aircraft Excellence",
-        category: "Our Fleet",
-    },
-    {
-        src: "/assets/bg.png",
-        title: "Aviation Operations",
-        category: "Operations",
-    },
-    {
-        src: "/assets/bg-00.png",
-        title: "Aviation Experience",
-        category: "Our Services",
-    },
-    {
-        src: "/assets/bg-001.png",
-        title: "Executive Charter",
-        category: "Private Jet",
-    },
-    {
-        src: "/assets/bg-0010.png",
-        title: "Aviation Academy",
-        category: "Training",
-    },
-    {
-        src: "/assets/bg-002.png",
-        title: "Cargo Operations",
-        category: "Cargo",
-    },
-    {
-        src: "/assets/bg-0010.png",
-        title: "Drone Technology",
-        category: "Innovation",
-    },
-];
+
+const visibleLimit = ref(8);
+
+const visibleImages = computed(() => {
+    return images.value.slice(0, visibleLimit.value);
+});
+
+const hasMoreImages = computed(() => {
+    return images.value.length > 8;
+});
+
+const toggleGallery = () => {
+    visibleLimit.value =
+        visibleLimit.value === 8
+            ? images.value.length
+            : 8;
+};
+
+const images = ref([]);
+const loading = ref(true);
+const galleryError = ref(false);
 
 const activeImage = ref(null);
 let slideshowTimer = null;
+
+// Fetch public gallery records
+const fetchGallery = async () => {
+    loading.value = true;
+    galleryError.value = false;
+
+    try {
+        const response = await fetch('/api/public/gallery', {
+            headers: {
+                Accept: 'application/json',
+            },
+        });
+
+        if (!response.ok) {
+            throw new Error(`Gallery API returned ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if (!data.success || !Array.isArray(data.collections)) {
+            throw new Error('Invalid gallery response');
+        }
+
+        // Convert collection photographs into the format
+        // already expected by your existing gallery design.
+        images.value = data.collections.flatMap((collection) => {
+
+            return (collection.images || [])
+                .filter(image => image.image_url)
+                .map((image) => ({
+                    id: image.id,
+                    src: image.image_url,
+                    title: image.title || image.name || collection.title,
+                    category: collection.title || collection.name || 'Gallery',
+                    description: image.description || collection.description || '',
+                }));
+        });
+        visibleLimit.value = 8;
+
+    } catch (error) {
+        console.error('Failed to fetch public gallery:', error);
+        galleryError.value = true;
+        images.value = [];
+    } finally {
+        loading.value = false;
+    }
+};
 
 const openImage = (index) => {
     activeImage.value = index;
@@ -57,12 +83,18 @@ const closeImage = () => {
 };
 
 const nextImage = () => {
-    activeImage.value = (activeImage.value + 1) % images.length;
+    if (!images.value.length) return;
+
+    activeImage.value =
+        (activeImage.value + 1) % images.value.length;
 };
 
 const previousImage = () => {
+    if (!images.value.length) return;
+
     activeImage.value =
-        (activeImage.value - 1 + images.length) % images.length;
+        (activeImage.value - 1 + images.value.length) %
+        images.value.length;
 };
 
 const handleKeydown = (event) => {
@@ -74,8 +106,105 @@ const handleKeydown = (event) => {
 };
 
 onMounted(() => {
+    fetchGallery();
+    window.addEventListener('keydown', handleKeydown);
+});
+
+onBeforeUnmount(() => {
+    window.removeEventListener('keydown', handleKeydown);
+    clearInterval(slideshowTimer);
+});
+
+
+
+// const images = [
+//     {
+//         src: "/assets/bg5.png",
+//         title: "Private Aviation",
+//         category: "Luxury Travel",
+//     },
+//     {
+//         src: "/assets/bg-hero.png",
+//         title: "Aircraft Excellence",
+//         category: "Our Fleet",
+//     },
+//     {
+//         src: "/assets/bg.png",
+//         title: "Aviation Operations",
+//         category: "Operations",
+//     },
+//     {
+//         src: "/assets/bg-00.png",
+//         title: "Aviation Experience",
+//         category: "Our Services",
+//     },
+//     {
+//         src: "/assets/bg-001.png",
+//         title: "Executive Charter",
+//         category: "Private Jet",
+//     },
+//     {
+//         src: "/assets/bg-0010.png",
+//         title: "Aviation Academy",
+//         category: "Training",
+//     },
+//     {
+//         src: "/assets/bg-002.png",
+//         title: "Cargo Operations",
+//         category: "Cargo",
+//     },
+//     {
+//         src: "/assets/bg-0010.png",
+//         title: "Drone Technology",
+//         category: "Innovation",
+//     },
+// ];
+
+// const activeImage = ref(null);
+
+// const openImage = (index) => {
+//     activeImage.value = index;
+// };
+
+// const closeImage = () => {
+//     activeImage.value = null;
+// };
+
+// const nextImage = () => {
+//     activeImage.value = (activeImage.value + 1) % images.length;
+// };
+
+// const previousImage = () => {
+//     activeImage.value =
+//         (activeImage.value - 1 + images.length) % images.length;
+// };
+
+// const handleKeydown = (event) => {
+//     if (activeImage.value === null) return;
+
+//     if (event.key === "Escape") closeImage();
+//     if (event.key === "ArrowRight") nextImage();
+//     if (event.key === "ArrowLeft") previousImage();
+// };
+
+onMounted(() => {
+    fetchGallery();
+
     window.addEventListener("keydown", handleKeydown);
 });
+
+onBeforeUnmount(() => {
+    window.removeEventListener("keydown", handleKeydown);
+
+    clearInterval(slideshowTimer);
+
+    document.body.style.overflow = "";
+});
+
+
+// onMounted(() => {
+//     window.addEventListener("keydown", handleKeydown);
+// });
 
 onBeforeUnmount(() => {
     window.removeEventListener("keydown", handleKeydown);
@@ -108,39 +237,72 @@ onBeforeUnmount(() => {
             </div>
 
             <!-- GALLERY GRID -->
-            <div class="gallery-grid">
+<!-- LOADING -->
+<div v-if="loading" class="gallery-loading">
+    Loading our gallery...
+</div>
 
-                <button
-                    v-for="(image, index) in images"
-                    :key="index"
-                    class="gallery-item"
-                    :style="{ '--delay': `${index * 100}ms` }"
-                    @click="openImage(index)"
-                    :aria-label="`View ${image.title}`"
-                >
-                    <img
-                        :src="image.src"
-                        :alt="image.title"
-                        loading="lazy"
-                    />
+<!-- GALLERY GRID -->
+<div v-else-if="images.length" class="gallery-grid">
 
-                    <div class="image-overlay"></div>
+    <button
+        v-for="(image, index) in visibleImages"
+        :key="image.id"
+        class="gallery-item"
+        :style="{ '--delay': `${index * 100}ms` }"
+        @click="openImage(index)"
+        :aria-label="`View ${image.title}`"
+    >
+        <img
+            :src="image.src"
+            :alt="image.title"
+            loading="lazy"
+        />
 
-                    <div class="image-number">
-                        {{ String(index + 1).padStart(2, '0') }}
-                    </div>
+        <div class="image-overlay"></div>
 
-                    <div class="image-caption">
-                        <span>{{ image.category }}</span>
-                        <h3>{{ image.title }}</h3>
-                    </div>
+        <div class="image-number">
+            {{ String(index + 1).padStart(2, '0') }}
+        </div>
 
-                    <div class="view-icon">
-                        ↗
-                    </div>
-                </button>
+        <div class="image-caption">
+            <span>{{ image.category }}</span>
+            <h3>{{ image.title }}</h3>
+        </div>
 
-            </div>
+        <div class="view-icon">
+            ↗
+        </div>
+    </button>
+
+</div>
+
+<!-- EMPTY STATE -->
+<div v-else class="gallery-loading">
+    {{ galleryError
+        ? 'Unable to load gallery photographs.'
+        : 'Gallery photographs will appear here soon.'
+    }}
+</div>
+
+<!-- VIEW MORE BUTTON -->
+<div
+    v-if="hasMoreImages"
+    class="gallery-more"
+>
+    <button
+        type="button"
+        class="view-more-button"
+        @click="toggleGallery"
+    >
+        {{ visibleLimit === 8 ? 'VIEW MORE PHOTOGRAPHS' : 'SHOW LESS' }}
+
+        <span>
+            {{ visibleLimit === 8 ? '↓' : '↑' }}
+        </span>
+    </button>
+</div>
+
 
             <!-- FOOTER -->
             <div class="gallery-footer">
@@ -148,42 +310,26 @@ onBeforeUnmount(() => {
 
                 <div class="footer-line"></div>
 
-                <span>01 — 08</span>
+                01 — {{ String(images.length).padStart(2, '0') }}
             </div>
 
         </div>
 
         <!-- IMAGE PREVIEW -->
         <Transition name="lightbox">
-            <div
-                v-if="activeImage !== null"
-                class="lightbox"
-                @click.self="closeImage"
-            >
-                <button
-                    class="close-button"
-                    @click="closeImage"
-                    aria-label="Close preview"
-                >
+            <div v-if="activeImage !== null" class="lightbox" @click.self="closeImage">
+                <button class="close-button" @click="closeImage" aria-label="Close preview">
                     ×
                 </button>
 
-                <button
-                    class="nav-button previous"
-                    @click="previousImage"
-                    aria-label="Previous image"
-                >
+                <button class="nav-button previous" @click="previousImage" aria-label="Previous image">
                     ‹
                 </button>
 
                 <div class="lightbox-content">
 
                     <Transition name="image-fade" mode="out-in">
-                        <img
-                            :key="activeImage"
-                            :src="images[activeImage].src"
-                            :alt="images[activeImage].title"
-                        />
+                        <img :key="activeImage" :src="images[activeImage].src" :alt="images[activeImage].title" />
                     </Transition>
 
                     <div class="lightbox-caption">
@@ -197,17 +343,13 @@ onBeforeUnmount(() => {
 
                         <p>
                             {{ String(activeImage + 1).padStart(2, '0') }}
-                            / 08
+                            / {{ String(images.length).padStart(2, '0') }}
                         </p>
                     </div>
 
                 </div>
 
-                <button
-                    class="nav-button next"
-                    @click="nextImage"
-                    aria-label="Next image"
-                >
+                <button class="nav-button next" @click="nextImage" aria-label="Next image">
                     ›
                 </button>
 
@@ -284,6 +426,14 @@ onBeforeUnmount(() => {
     margin: auto;
 }
 
+.gallery-loading {
+    grid-column: 1 / -1;
+    padding: 55px 20px;
+    text-align: center;
+    color: #788394;
+    font-size: 13px;
+}
+
 /* =====================================
    GALLERY GRID
 ===================================== */
@@ -314,7 +464,7 @@ onBeforeUnmount(() => {
     object-fit: cover;
     display: block;
     transition:
-        transform 1.8s cubic-bezier(.2,.7,.2,1),
+        transform 1.8s cubic-bezier(.2, .7, .2, 1),
         filter 1.2s ease;
     animation: cinematicDrift 12s ease-in-out infinite alternate;
 }
@@ -342,22 +492,64 @@ onBeforeUnmount(() => {
 .image-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-        to top,
-        rgba(11, 31, 58, .92),
-        rgba(11, 31, 58, .05) 65%
-    );
+    background: linear-gradient(to top,
+            rgba(11, 31, 58, .92),
+            rgba(11, 31, 58, .05) 65%);
     transition: background .5s ease;
 }
 
 .gallery-item:hover .image-overlay {
-    background: linear-gradient(
-        to top,
-        rgba(11, 31, 58, .95),
-        rgba(11, 31, 58, .12)
-    );
+    background: linear-gradient(to top,
+            rgba(11, 31, 58, .95),
+            rgba(11, 31, 58, .12));
 }
 
+/* =====================================
+   VIEW MORE GALLERY BUTTON
+===================================== */
+
+.gallery-more {
+    display: flex;
+    justify-content: center;
+    margin-top: 35px;
+}
+
+.view-more-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+
+    padding: 14px 28px;
+
+    background: var(--navy);
+    color: var(--gold);
+
+    border: 1px solid var(--gold);
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+
+    cursor: pointer;
+
+    transition: all .4s ease;
+}
+
+.view-more-button span {
+    font-size: 17px;
+    transition: transform .3s ease;
+}
+
+.view-more-button:hover {
+    background: var(--gold);
+    color: var(--navy);
+    transform: translateY(-3px);
+}
+
+.view-more-button:hover span {
+    transform: translateY(3px);
+}
 /* =====================================
    IMAGE DETAILS
 ===================================== */
@@ -497,7 +689,7 @@ onBeforeUnmount(() => {
 }
 
 .lightbox-caption p {
-    color: rgba(255,255,255,.5);
+    color: rgba(255, 255, 255, .5);
     font-size: 10px;
     letter-spacing: 2px;
 }
@@ -505,8 +697,8 @@ onBeforeUnmount(() => {
 .close-button,
 .nav-button {
     position: absolute;
-    border: 1px solid rgba(212,175,55,.5);
-    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(212, 175, 55, .5);
+    background: rgba(255, 255, 255, .06);
     color: var(--gold);
     display: flex;
     align-items: center;
@@ -661,6 +853,7 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     .gallery-item,
     .gallery-item img {
         animation: none;

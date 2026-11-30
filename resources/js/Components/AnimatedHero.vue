@@ -13,8 +13,8 @@ const slides = [
         subtitle: "Making Aviation Safe & Secure",
         description:
             "Delivering professional aviation solutions through safety, innovation and operational excellence.",
-        buttonText: "Explore Our Services",
-        secondaryText: "Contact Us",
+        buttonText: "Request Booking",
+        secondaryText: "Contact Usxx",
     },
     {
         image: "/assets/bg-001.png",
@@ -22,7 +22,7 @@ const slides = [
         subtitle: "Excellence in Aviation Services",
         description:
             "Supporting the aviation industry through reliable services, expertise and an unwavering commitment to safety.",
-        buttonText: "Discover More",
+        buttonText: "Request Booking",
         secondaryText: "Contact Us",
     },
     {
@@ -31,7 +31,7 @@ const slides = [
         subtitle: "Aviation Excellence Without Compromise",
         description:
             "Building a safer, more efficient and sustainable aviation environment through professional aviation solutions.",
-        buttonText: "Our Services",
+        buttonText: "Request Booking",
         secondaryText: "Get In Touch",
     },
 ];
@@ -171,78 +171,7 @@ onBeforeUnmount(() => {
         {{ slide.secondaryText }}
     </a>
 
-    <!-- <template v-if="!user">
-    <Link
-        href="/login"
-        class="ta-btn ta-btn-login"
-    >
-        LOGIN
-    </Link>
-
-    <Link
-        href="/register"
-        class="ta-btn ta-btn-register"
-    >
-        REGISTER
-    </Link>
-</template>
-
-<Link
-    v-else
-    href="/dashboard"
-    class="ta-btn ta-btn-register"
->
-    MY DASHBOARD
-</Link> -->
-
-    <!-- <template v-if="!$page.props.auth?.user">
-
-        <Link
-            v-if="canLogin"
-            href="/login"
-            class="ta-btn ta-btn-login"
-        >
-            LOGIN
-        </Link>
-
-        <Link
-            v-if="canRegister"
-            href="/register"
-            class="ta-btn ta-btn-register"
-        >
-            REGISTER
-        </Link>
-
-    </template>
-
-    <Link
-        v-else
-        href="/dashboard"
-        class="ta-btn ta-btn-register"
-    >
-        MY DASHBOARD
-    </Link> -->
-
 </div>
-
-
-                <!-- <div class="ta-hero-actions">
-
-                    <a
-                        href="#services"
-                        class="ta-btn ta-btn-gold"
-                    >
-                        {{ slide.buttonText }}
-                    </a>
-
-                    <a
-                        href="#contact"
-                        class="ta-btn ta-btn-outline"
-                    >
-                        {{ slide.secondaryText }}
-                    </a>
-
-                </div> -->
 
             </div>
 

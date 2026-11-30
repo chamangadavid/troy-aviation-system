@@ -1,6 +1,8 @@
+<!-- resources\js\Pages\Site\Gallery.vue -->
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, watch } from "vue";
 import { Head } from "@inertiajs/vue3";
+import axios from "axios";
 
 import Header from "@/Components/Header.vue";
 import AppFooter from "@/Components/AppFooter.vue";
@@ -19,142 +21,231 @@ import {
     SafetyCertificateOutlined,
 } from "@ant-design/icons-vue";
 
+
+const collections = ref([]);
+
+const loadingGallery = ref(false);
+const galleryError = ref(null);
+
 /*
 |--------------------------------------------------------------------------
-| GALLERY COLLECTIONS
+| FETCH PUBLIC GALLERY
 |--------------------------------------------------------------------------
-| Each collection:
-| {
-|   id, title, description, cover,
-|   images: [{ id, src, title, description }]
-| }
-|
-| Replace the Unsplash URLs with your own images in /public/assets/... 
-| whenever they are ready.
 */
 
-const collections = ref([
-    {
-        id: "fleet",
-        title: "Our Fleet",
-        description:
-            "A curated look at the aircraft that carry our clients across the world.",
-        cover: "https://images.unsplash.com/photo-1540962351504-03099e0a754b?w=1600&q=80",
-        images: [
-            {
-                id: 1,
-                src: "https://images.unsplash.com/photo-1540962351504-03099e0a754b?w=1600&q=80",
-                title: "Gulfstream G700",
-                description: "Ultra-long-range business jet on the apron in Dubai.",
-            },
-            {
-                id: 2,
-                src: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=1600&q=80",
-                title: "Bombardier Global 7500",
-                description: "Ready for a transatlantic charter departure.",
-            },
-            {
-                id: 3,
-                src: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1600&q=80",
-                title: "Cessna Citation XLS",
-                description: "Light jet configured for a European business trip.",
-            },
-            {
-                id: 4,
-                src: "https://images.unsplash.com/photo-1474302770737-173ee21bab63?w=1600&q=80",
-                title: "Embraer Legacy 600",
-                description: "Taxiing after a routine inspection.",
-            },
-        ],
-    },
-    {
-        id: "interiors",
-        title: "Cabin Interiors",
-        description:
-            "Hand-finished cabins designed for comfort, privacy and productivity.",
-        cover: "https://images.unsplash.com/photo-1540339832862-474599807836?w=1600&q=80",
-        images: [
-            {
-                id: 5,
-                src: "https://images.unsplash.com/photo-1540339832862-474599807836?w=1600&q=80",
-                title: "Executive Suite",
-                description: "Reclining leather seats in a private cabin.",
-            },
-            {
-                id: 6,
-                src: "https://images.unsplash.com/photo-1569154941061-e231b4725ef1?w=1600&q=80",
-                title: "Conference Cabin",
-                description: "Four-seat meeting configuration with full connectivity.",
-            },
-            {
-                id: 7,
-                src: "https://images.unsplash.com/photo-1556388158-158ea5ccacbd?w=1600&q=80",
-                title: "Aft Lounge",
-                description: "Relaxed dining and lounge area at the rear of the cabin.",
-            },
-        ],
-    },
-    {
-        id: "crew",
-        title: "Crew & Operations",
-        description:
-            "The people and facilities that keep every flight on schedule.",
-        cover: "https://images.unsplash.com/photo-1521727857535-28d2047619b1?w=1600&q=80",
-        images: [
-            {
-                id: 8,
-                src: "https://images.unsplash.com/photo-1521727857535-28d2047619b1?w=1600&q=80",
-                title: "Flight Crew Briefing",
-                description: "Pre-flight briefing before departure.",
-            },
-            {
-                id: 9,
-                src: "https://images.unsplash.com/photo-1559077390-9a7f6c6f4f7e?w=1600&q=80",
-                title: "Maintenance Hangar",
-                description: "Licensed engineers performing scheduled maintenance.",
-            },
-            {
-                id: 10,
-                src: "https://images.unsplash.com/photo-1569154941061-e231b4725ef1?w=1600&q=80",
-                title: "Ground Operations",
-                description: "Ground handling and ramp coordination.",
-            },
-            {
-                id: 11,
-                src: "https://images.unsplash.com/photo-1610642372651-fe6e7bc20b6d?w=1600&q=80",
-                title: "Dispatch Center",
-                description: "24/7 flight dispatch monitoring every route.",
-            },
-        ],
-    },
-    {
-        id: "events",
-        title: "Events & Milestones",
-        description:
-            "Moments worth remembering from our journey so far.",
-        cover: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=1600&q=80",
-        images: [
-            {
-                id: 12,
-                src: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=1600&q=80",
-                title: "New Hangar Opening",
-                description: "Ribbon-cutting ceremony at our Dubai South facility.",
-            },
-            {
-                id: 13,
-                src: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1600&q=80",
-                title: "Aviation Excellence Award",
-                description: "Recognised as Best Charter Operator 2025.",
-            },
-            {
-                id: 14,
-                src: "https://images.unsplash.com/photo-1474302770737-173ee21bab63?w=1600&q=80",
-                title: "Fleet Expansion",
-                description: "Welcoming the Gulfstream G700 to our charter fleet.",
-            },
-        ],
-    },
-]);
+
+const loading = ref(false);
+
+async function fetchGallery() {
+    loading.value = true;
+
+    try {
+        const response = await axios.get(
+            "/api/public/gallery"
+        );
+
+        collections.value = (response.data.collections || []).map(
+            (collection) => ({
+                id: collection.id,
+                title: collection.title,
+                description: collection.description || "",
+                cover: collection.cover_url,
+
+                images: (collection.images || []).map((image) => ({
+                    id: image.id,
+                    src: image.image_url,
+                    title: image.title || "",
+                    description: image.description || "",
+                })),
+            })
+        );
+
+    } catch (error) {
+        console.error(
+            "Failed to fetch gallery collections:",
+            error
+        );
+    } finally {
+        loading.value = false;
+    }
+}
+
+// async function fetchGallery() {
+
+//     loadingGallery.value = true;
+//     galleryError.value = null;
+
+//     try {
+
+//         const response = await axios.get('/api/public/gallery');
+
+//         if (response.data.success) {
+
+//             collections.value = response.data.data.map(collection => {
+
+//                 const photographs = (collection.images || []).map(image => ({
+//                     id: image.id,
+//                     src: image.image_url,
+//                     title: image.title || 'Untitled Photograph',
+//                     description: image.description || ''
+//                 }));
+
+//                 return {
+//                     id: collection.id,
+//                     title: collection.title,
+//                     description: collection.description || '',
+//                     cover: collection.cover_url || photographs[0]?.src || '',
+//                     images: photographs
+//                 };
+
+//             });
+
+//         } else {
+
+//             collections.value = [];
+//             galleryError.value = response.data.message;
+
+//         }
+
+//     } catch (error) {
+
+//         console.error('Gallery API Error:', error);
+
+//         collections.value = [];
+
+//         galleryError.value =
+//             error.response?.data?.message ||
+//             'Unable to load gallery photographs. Please try again later.';
+
+//     } finally {
+
+//         loadingGallery.value = false;
+
+//     }
+// }
+
+// const collections = ref([
+//     {
+//         id: "fleet",
+//         title: "Our Fleet",
+//         description:
+//             "A curated look at the aircraft that carry our clients across the world.",
+//         cover: "https://images.unsplash.com/photo-1540962351504-03099e0a754b?w=1600&q=80",
+//         images: [
+//             {
+//                 id: 1,
+//                 src: "https://images.unsplash.com/photo-1540962351504-03099e0a754b?w=1600&q=80",
+//                 title: "Gulfstream G700",
+//                 description: "Ultra-long-range business jet on the apron in Dubai.",
+//             },
+//             {
+//                 id: 2,
+//                 src: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=1600&q=80",
+//                 title: "Bombardier Global 7500",
+//                 description: "Ready for a transatlantic charter departure.",
+//             },
+//             {
+//                 id: 3,
+//                 src: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1600&q=80",
+//                 title: "Cessna Citation XLS",
+//                 description: "Light jet configured for a European business trip.",
+//             },
+//             {
+//                 id: 4,
+//                 src: "https://images.unsplash.com/photo-1474302770737-173ee21bab63?w=1600&q=80",
+//                 title: "Embraer Legacy 600",
+//                 description: "Taxiing after a routine inspection.",
+//             },
+//         ],
+//     },
+//     {
+//         id: "interiors",
+//         title: "Cabin Interiors",
+//         description:
+//             "Hand-finished cabins designed for comfort, privacy and productivity.",
+//         cover: "https://images.unsplash.com/photo-1540339832862-474599807836?w=1600&q=80",
+//         images: [
+//             {
+//                 id: 5,
+//                 src: "https://images.unsplash.com/photo-1540339832862-474599807836?w=1600&q=80",
+//                 title: "Executive Suite",
+//                 description: "Reclining leather seats in a private cabin.",
+//             },
+//             {
+//                 id: 6,
+//                 src: "https://images.unsplash.com/photo-1569154941061-e231b4725ef1?w=1600&q=80",
+//                 title: "Conference Cabin",
+//                 description: "Four-seat meeting configuration with full connectivity.",
+//             },
+//             {
+//                 id: 7,
+//                 src: "https://images.unsplash.com/photo-1556388158-158ea5ccacbd?w=1600&q=80",
+//                 title: "Aft Lounge",
+//                 description: "Relaxed dining and lounge area at the rear of the cabin.",
+//             },
+//         ],
+//     },
+//     {
+//         id: "crew",
+//         title: "Crew & Operations",
+//         description:
+//             "The people and facilities that keep every flight on schedule.",
+//         cover: "https://images.unsplash.com/photo-1521727857535-28d2047619b1?w=1600&q=80",
+//         images: [
+//             {
+//                 id: 8,
+//                 src: "https://images.unsplash.com/photo-1521727857535-28d2047619b1?w=1600&q=80",
+//                 title: "Flight Crew Briefing",
+//                 description: "Pre-flight briefing before departure.",
+//             },
+//             {
+//                 id: 9,
+//                 src: "https://images.unsplash.com/photo-1559077390-9a7f6c6f4f7e?w=1600&q=80",
+//                 title: "Maintenance Hangar",
+//                 description: "Licensed engineers performing scheduled maintenance.",
+//             },
+//             {
+//                 id: 10,
+//                 src: "https://images.unsplash.com/photo-1569154941061-e231b4725ef1?w=1600&q=80",
+//                 title: "Ground Operations",
+//                 description: "Ground handling and ramp coordination.",
+//             },
+//             {
+//                 id: 11,
+//                 src: "https://images.unsplash.com/photo-1610642372651-fe6e7bc20b6d?w=1600&q=80",
+//                 title: "Dispatch Center",
+//                 description: "24/7 flight dispatch monitoring every route.",
+//             },
+//         ],
+//     },
+//     {
+//         id: "events",
+//         title: "Events & Milestones",
+//         description:
+//             "Moments worth remembering from our journey so far.",
+//         cover: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=1600&q=80",
+//         images: [
+//             {
+//                 id: 12,
+//                 src: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=1600&q=80",
+//                 title: "New Hangar Opening",
+//                 description: "Ribbon-cutting ceremony at our Dubai South facility.",
+//             },
+//             {
+//                 id: 13,
+//                 src: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1600&q=80",
+//                 title: "Aviation Excellence Award",
+//                 description: "Recognised as Best Charter Operator 2025.",
+//             },
+//             {
+//                 id: 14,
+//                 src: "https://images.unsplash.com/photo-1474302770737-173ee21bab63?w=1600&q=80",
+//                 title: "Fleet Expansion",
+//                 description: "Welcoming the Gulfstream G700 to our charter fleet.",
+//             },
+//         ],
+//     },
+// ]);
 
 /* =========================================================
    SEARCH
@@ -239,7 +330,15 @@ function onKeydown(e) {
     if (e.key === "ArrowLeft") prevImage();
 }
 
-onMounted(() => window.addEventListener("keydown", onKeydown));
+// onMounted(() => window.addEventListener("keydown", onKeydown));
+onMounted(() => {
+
+    window.addEventListener("keydown", onKeydown);
+
+    fetchGallery();
+
+});
+
 onBeforeUnmount(() => {
     window.removeEventListener("keydown", onKeydown);
     document.body.style.overflow = "";
@@ -390,7 +489,7 @@ watch(activeCollectionIndex, () => {
                             type="button"
                             class="gallery-tile-cover"
                             :aria-label="`Open ${collection.title} collection`"
-                            @click="openCollection(collectionIndex)"
+                            @click="openCollection(collections.indexOf(collection))"
                         >
                             <img
                                 :src="collection.cover"
@@ -424,7 +523,7 @@ watch(activeCollectionIndex, () => {
                             <button
                                 type="button"
                                 class="gallery-tile-cta"
-                                @click="openCollection(collectionIndex)"
+                                @click="openCollection(collections.indexOf(collection))"
                             >
                                 VIEW COLLECTION
                                 <ArrowRightOutlined />
