@@ -18,6 +18,7 @@ use App\Http\Controllers\MyTroyAviation\GalleryController;
 use App\Http\Controllers\MyTroyAviation\ReportsController;
 use App\Http\Controllers\MyTroyAviation\SettingController;
 use App\Http\Controllers\MyTroyAviation\TroyAviationUsersController;
+use App\Http\Controllers\MyTroyAviation\FlightScheduleController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
@@ -44,40 +45,26 @@ use Inertia\Inertia;
 
     /*
     |--------------------------------------------------------------------------
-    | Site Pages Public pages
-    |--------------------------------------------------------------------------
-    */
-
-    /*
-    |--------------------------------------------------------------------------
     | PUBLIC DOCUMENT REPOSITORY API
     |--------------------------------------------------------------------------
     */
 
     Route::get('/api/public/documents/folders', [DocumentsController::class, 'publicFolders'])->name('public.documents.folders');
     Route::get('/api/public/gallery', [GalleryController::class, 'publicGallery'])->name('public.gallery');
-    
     Route::get('/api/public-welcome/gallery', [GalleryController::class, 'publicWelcomeGallery'])->name('public-welcome.gallery');
-
+    Route::get('/api/flight-schedules', [FlightScheduleController::class, 'publicSchedules'])->name('api.flight-schedules.index');
+    Route::get('/all-bookings', [BookingsController::class, 'bookingsSite'])->name('troy-aviation.public-bookings');
+    Route::get('/all-charter', [BookingsController::class, 'charterSite'])->name('troy-aviation.charter.site');
+    Route::post('/bookings', [BookingsController::class, 'store'])->name('troy-aviation.bookings.store');
+    Route::post('/contact-us', [ContactController::class, 'store'])->name('contact.store');
+    Route::post('/charter-requests', [BookingsController::class,  'storeCharter'])->name('troy-aviation.charter.store');
+    Route::get('/flight-schedules', [FlightScheduleController::class, 'schedulesSite'])->name('site.schedules');
+    
+    
     Route::get('/api/public/documents/folders/{id}', [DocumentsController::class, 'publicFolderDocuments'])->name('public.documents.folder');
     Route::get('/api/public/documents/download/{id}', [DocumentsController::class, 'downloadPublicDocument'])->name('public.documents.download');
 
-
-
-     
-
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | PUBLIC CONTACT FORM
-    |--------------------------------------------------------------------------
-    */
-    Route::get('/all-bookings', [BookingsController::class, 'bookingsSite'])->name('troy-aviation.public-bookings');
-    Route::post('/bookings', [BookingsController::class, 'store'])->name('troy-aviation.bookings.store');
-    Route::post('/contact-us', [ContactController::class, 'store'])->name('contact.store');
-   
-
+ 
 
 
     Route::get('/contact-us', function () {
@@ -111,6 +98,10 @@ use Inertia\Inertia;
     Route::get('/pubications', function () {
         return Inertia::render('Site/Publications');
     })->name('publicationDetails');
+
+    Route::get('/booking', function () {
+        return Inertia::render('Site/Booking');
+    })->name('site.booking');
 
 
    
@@ -177,25 +168,41 @@ use Inertia\Inertia;
             */
 
             Route::get('/bookings', [BookingsController::class, 'bookingsIndex'])->name('troy-aviation.bookings.bookings-index');
-            Route::get('/charters', [BookingsController::class, 'charterIndex'])->name('troy-aviation.products.charter-index');
-            Route::get('/schedule', [BookingsController::class, 'scheduleIndex'])->name('troy-aviation.products.schedule-index');
             Route::get('/bookings/export/excel', [BookingsController::class, 'exportExcel'])->name('troy-aviation.bookings.export.excel');
             Route::get('/bookings/export/pdf', [BookingsController::class, 'exportPdf'])->name('troy-aviation.bookings.export.pdf');
             Route::get('/bookings/{booking}', [BookingsController::class, 'show'])->name('troy-aviation.bookings.show');
             Route::put('/bookings/{booking}/status', [BookingsController::class, 'updateStatus'])->name('troy-aviation.bookings.status');
             Route::post('/bookings/{booking}/quotation', [BookingsController::class, 'issueQuotation' ])->name('troy-aviation.bookings.quotation');
-          
-/*
-|--------------------------------------------------------------------------
-| DELETE BOOKING
-|--------------------------------------------------------------------------
-*/
+            Route::delete('/bookings/{booking}', [BookingsController::class, 'destroy'])->name('troy-aviation.bookings.destroy');
 
-Route::delete('/bookings/{booking}', [
-    BookingsController::class,
-    'destroy'
-])->name('troy-aviation.bookings.destroy');
+            /*
+            |--------------------------------------------------------------------------
+            | FLIGHT SCHEDULE MANAGEMENT
+            |--------------------------------------------------------------------------
+            */
 
+            Route::get('/schedule', [FlightScheduleController::class, 'index'])->name('troy-aviation.products.schedule-index');
+            Route::get('/schedules/data', [FlightScheduleController::class, 'data'])->name('troy-aviation.schedules.data');
+            Route::post('/schedules', [FlightScheduleController::class, 'store'])->name('troy-aviation.schedules.store');
+            Route::get('/schedules/export/excel', [FlightScheduleController::class, 'exportExcel'])->name('troy-aviation.schedules.export.excel');
+            Route::get('/schedules/export/pdf', [FlightScheduleController::class, 'exportPdf'])->name('troy-aviation.schedules.export.pdf');
+            Route::get('/schedules/{schedule}', [FlightScheduleController::class, 'show'])->name('troy-aviation.schedules.show');
+            Route::put('/schedules/{schedule}', [FlightScheduleController::class, 'update'])->name('troy-aviation.schedules.update');
+            Route::put('/schedules/{schedule}/status', [FlightScheduleController::class, 'updateStatus'])->name('troy-aviation.schedules.status');
+            Route::delete('/schedules/{schedule}', [FlightScheduleController::class, 'destroy'])->name('troy-aviation.schedules.destroy');
+
+            /*
+            |--------------------------------------------------------------------------
+            | CHARTER MANAGEMENT
+            |--------------------------------------------------------------------------
+            */
+
+            Route::get('/charters', [BookingsController::class, 'charterIndex'])->name('troy-aviation.products.charter-index');
+            Route::get('/charters/data', [BookingsController::class, 'charterData'])->name('troy-aviation.charters.data');
+            Route::get('/charters/{charter}', [BookingsController::class, 'showCharter'])->name('troy-aviation.charters.show');
+            Route::put('/charters/{charter}/status', [BookingsController::class, 'updateCharterStatus'])->name('troy-aviation.charters.status');
+            Route::post('/charters/{charter}/quotation', [BookingsController::class, 'issueCharterQuotation'])->name('troy-aviation.charters.quotation');
+            Route::delete('/charters/{charter}', [BookingsController::class, 'deleteCharter'])->name('troy-aviation.charters.delete');
 
             /*
             |--------------------------------------------------------------------------

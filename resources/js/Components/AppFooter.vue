@@ -41,10 +41,10 @@ import { Link } from "@inertiajs/vue3";
                     <h3 class="footer-heading">Navigation</h3>
 
                     <div class="footer-links">
-                        <Link href="/academy">Academy</Link>
-                        <Link href="/cargo">Cargo</Link>
-                        <Link href="/private-jet">Private Jet</Link>
-                        <Link href="/drones">Drones</Link>
+                        <Link href="/all-bookings">Commercial Aircraft</Link>
+                        <Link href="/all-bookings">Bookings</Link>
+                        <Link href="/cargo">Cargo Delivery</Link>
+                        <Link href="/all-charter">Charter Request</Link>
                     </div>
                 </div>
 

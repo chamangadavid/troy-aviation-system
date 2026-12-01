@@ -4,6 +4,7 @@ namespace App\Http\Controllers\MyTroyAviation;
 
 use App\Http\Controllers\Controller;
 use App\Models\MyTroyAviation\Booking;
+use App\Models\MyTroyAviation\CharterRequest;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\DB;
@@ -504,12 +505,140 @@ class BookingsController extends Controller
     // }
 
 
-    public function charterIndex(Request $request)
-    {
-        return Inertia::render(
-            'MyTroy-Aviation/Products/Charter/Index'
-        );
+    // public function charterIndex(Request $request)
+    // {
+    //     return Inertia::render(
+    //         'MyTroy-Aviation/Products/Charter/Index'
+    //     );
+    // }
+
+public function charterIndex(Request $request)
+{
+    $query = CharterRequest::query();
+
+    if ($request->filled('search')) {
+        $search = $request->search;
+
+        $query->where(function ($q) use ($search) {
+            $q->where('request_reference', 'like', "%{$search}%")
+                ->orWhere('full_name', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%")
+                ->orWhere('departure_location', 'like', "%{$search}%")
+                ->orWhere('destination_location', 'like', "%{$search}%");
+        });
     }
+
+    if ($request->filled('charter_type')) {
+        $query->where('charter_type', $request->charter_type);
+    }
+
+    if ($request->filled('status')) {
+        $query->where('status', $request->status);
+    }
+
+    $charters = $query->latest()
+        ->paginate(10)
+        ->withQueryString();
+
+    return Inertia::render(
+        'MyTroy-Aviation/Products/Charter/Index',
+        [
+            'charters' => $charters,
+
+            'filters' => $request->only([
+                'search',
+                'charter_type',
+                'status',
+            ]),
+
+            'statistics' => [
+                'total' => CharterRequest::count(),
+                'pending' => CharterRequest::where('status', 'pending')->count(),
+                'reviewing' => CharterRequest::where('status', 'reviewing')->count(),
+                'quoted' => CharterRequest::where('status', 'quoted')->count(),
+                'confirmed' => CharterRequest::where('status', 'confirmed')->count(),
+                'rejected' => CharterRequest::where('status', 'rejected')->count(),
+            ],
+        ]
+    );
+}
+
+
+public function showCharter(CharterRequest $charter)
+{
+    return response()->json([
+        'success' => true,
+        'charter' => $charter->load(['user', 'processor']),
+    ]);
+}
+
+
+public function updateCharterStatus(
+    Request $request,
+    CharterRequest $charter
+) {
+    $validated = $request->validate([
+        'status' => [
+            'required',
+            Rule::in([
+                'pending',
+                'reviewing',
+                'quoted',
+                'confirmed',
+                'rejected',
+                'cancelled',
+            ]),
+        ],
+    ]);
+
+    $charter->update([
+        'status' => $validated['status'],
+        'processed_by' => $request->user()->id,
+    ]);
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Charter status updated successfully.',
+        'charter' => $charter->fresh(),
+    ]);
+}
+
+
+public function issueCharterQuotation(
+    Request $request,
+    CharterRequest $charter
+) {
+    $validated = $request->validate([
+        'quotation_amount' => 'required|numeric|min:0.01',
+        'quotation_currency' => 'required|string|max:10',
+        'quotation_valid_until' => 'required|date|after_or_equal:today',
+        'quotation_notes' => 'nullable|string|max:5000',
+    ]);
+
+    $charter->update([
+        ...$validated,
+        'status' => 'quoted',
+        'quoted_at' => now(),
+        'processed_by' => $request->user()->id,
+    ]);
+
+    // Customer quotation email can be sent here.
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Charter quotation saved successfully.',
+        'charter' => $charter->fresh(),
+    ]);
+}
+
+    public function charterSite()
+    {
+        return Inertia::render('Site/Charter', [
+            'whatsappNumber' => config('services.troy_aviation.whatsapp'),
+        ]);
+    }
+
+    
 
     public function scheduleIndex(Request $request)
     {
@@ -608,6 +737,226 @@ public function destroy(Booking $booking)
 }
 
 
+
+public function storeCharter(Request $request)
+{
+   
+    $validated = $request->validate([
+        'charter_type' => [
+            'required',
+            Rule::in(['passenger', 'cargo']),
+        ],
+
+        'trip_type' => [
+            'required',
+            Rule::in(['one_way', 'return', 'multi_leg']),
+        ],
+
+        'departure_location' => 'required|string|max:255',
+        'destination_location' => 'required|string|max:255',
+
+        'departure_date' => 'required|date|after_or_equal:today',
+
+        'return_date' => [
+            'nullable',
+            'required_if:trip_type,return',
+            'date',
+            'after_or_equal:departure_date',
+        ],
+
+        'passenger_count' => [
+            'nullable',
+            'required_if:charter_type,passenger',
+            'integer',
+            'min:1',
+            'max:500',
+        ],
+
+        'cargo_description' => [
+            'nullable',
+            'required_if:charter_type,cargo',
+            'string',
+            'max:5000',
+        ],
+
+        'cargo_weight_kg' => [
+            'nullable',
+            'required_if:charter_type,cargo',
+            'numeric',
+            'min:0.01',
+        ],
+
+        'cargo_dimensions' => 'nullable|string|max:255',
+        'cargo_package_count' => 'nullable|integer|min:1',
+
+        'preferred_aircraft' => 'nullable|string|max:255',
+
+        'full_name' => 'required|string|max:255',
+        'company' => 'nullable|string|max:255',
+        'email' => 'required|email|max:255',
+        'phone' => 'required|string|max:30',
+        'notes' => 'nullable|string|max:5000',
+    ]);
+
+    $charter = DB::transaction(function () use ($validated, $request) {
+
+        do {
+            $reference = 'CH-' . now()->format('Y') . '-'
+                . strtoupper(Str::random(7));
+
+        } while (
+            CharterRequest::where('request_reference', $reference)->exists()
+        );
+
+        return CharterRequest::create([
+            ...$validated,
+
+            'request_reference' => $reference,
+            'status' => 'pending',
+            'user_id' => $request->user()?->id,
+        ]);
+    });
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Your charter request has been submitted successfully.',
+        'charter' => [
+            'id' => $charter->id,
+            'reference' => $charter->request_reference,
+            'status' => $charter->status,
+        ],
+    ], 201);
+}
+
+
+public function deleteCharter(CharterRequest $charter)
+{
+    $charter->delete();
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Charter request deleted successfully.',
+    ]);
+}
+
+// public function storeCharter(Request $request)
+// {
+//     $validated = $request->validate([
+//         'departure_location' => [
+//             'required',
+//             'string',
+//             'max:255',
+//         ],
+
+//         'destination_location' => [
+//             'required',
+//             'string',
+//             'max:255',
+//         ],
+
+//         'departure_date' => [
+//             'required',
+//             'date',
+//             'after_or_equal:today',
+//         ],
+
+//         'return_date' => [
+//             'nullable',
+//             'date',
+//             'after_or_equal:departure_date',
+//         ],
+
+//         'trip_type' => [
+//             'required',
+//             Rule::in(['one_way', 'return', 'multi_leg']),
+//         ],
+
+//         'passenger_count' => [
+//             'required',
+//             'integer',
+//             'min:1',
+//             'max:500',
+//         ],
+
+//         'preferred_aircraft' => [
+//             'nullable',
+//             'string',
+//             'max:255',
+//         ],
+
+//         'full_name' => [
+//             'required',
+//             'string',
+//             'max:255',
+//         ],
+
+//         'company' => [
+//             'nullable',
+//             'string',
+//             'max:255',
+//         ],
+
+//         'email' => [
+//             'required',
+//             'email',
+//             'max:255',
+//         ],
+
+//         'phone' => [
+//             'required',
+//             'string',
+//             'max:30',
+//         ],
+
+//         'notes' => [
+//             'nullable',
+//             'string',
+//             'max:5000',
+//         ],
+//     ]);
+
+//     $booking = DB::transaction(function () use (
+//         $validated,
+//         $request
+//     ) {
+//         do {
+//             $reference = 'TA-' . now()->format('Y') . '-'
+//                 . strtoupper(Str::random(7));
+
+//         } while (
+//             Booking::where('booking_reference', $reference)->exists()
+//         );
+
+//         return Booking::create([
+//             ...$validated,
+
+//             'booking_reference' => $reference,
+
+//             'booking_type' => 'charter',
+
+//             'service_type' => 'passenger',
+
+//             'flight_scope' => null,
+
+//             'status' => 'pending',
+
+//             'user_id' => $request->user()?->id,
+//         ]);
+//     });
+
+//     // Send administrator notification here using
+//     // the same notification method as your existing booking.
+
+//     return response()->json([
+//         'success' => true,
+//         'message' => 'Your charter request was submitted successfully.',
+//         'booking' => [
+//             'id' => $booking->id,
+//             'reference' => $booking->booking_reference,
+//             'status' => $booking->status,
+//         ],
+//     ], 201);
+// }
 
 
 }

@@ -159,11 +159,11 @@ const navigation = [
             },
             {
                 label: "Charter Requests",
-                href: "/troy-aviation/bookings/charters",
+                href: "/troy-aviation/charters",
             },
             {
                 label: "Flight Schedule",
-                href: "/troy-aviation/bookings/schedule",
+                href: "/troy-aviation/schedule",
             },
         ],
     },

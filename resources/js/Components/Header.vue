@@ -207,6 +207,11 @@ onBeforeUnmount(() => {
                             <a href="#services" @click="closeDropdown">
                                 Cargo 
                             </a>
+                             <a href="/flight-schedules" @click="closeDropdown">
+                                Flight Schedules
+                            </a>
+
+                            
                         </div>
 
                     </div>

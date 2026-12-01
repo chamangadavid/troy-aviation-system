@@ -14,7 +14,7 @@ const slides = [
         description:
             "Delivering professional aviation solutions through safety, innovation and operational excellence.",
         buttonText: "Request Booking",
-        secondaryText: "Contact Usxx",
+        secondaryText: "Charter Request",
     },
     {
         image: "/assets/bg-001.png",
@@ -23,7 +23,7 @@ const slides = [
         description:
             "Supporting the aviation industry through reliable services, expertise and an unwavering commitment to safety.",
         buttonText: "Request Booking",
-        secondaryText: "Contact Us",
+        secondaryText: "Charter Request",
     },
     {
         image: "/assets/bg-002.png",
@@ -32,7 +32,7 @@ const slides = [
         description:
             "Building a safer, more efficient and sustainable aviation environment through professional aviation solutions.",
         buttonText: "Request Booking",
-        secondaryText: "Get In Touch",
+        secondaryText: "Charter Request",
     },
 ];
 
@@ -159,19 +159,41 @@ onBeforeUnmount(() => {
                 </p>
 
 
-                <!-- ACTION BUTTONS -->
+                <!-- ======================================
+     ACTION BUTTONS
+======================================= -->
 
+<div class="ta-hero-actions">
+
+    <Link
+        href="/all-bookings"
+        class="ta-btn ta-btn-gold"
+    >
+        {{ slide.buttonText }}
+    </Link>
+
+    <Link
+        href="/all-charter"
+        class="ta-btn ta-btn-outline"
+    >
+        {{ slide.secondaryText }}
+    </Link>
+
+</div>
+
+                <!-- ACTION BUTTONS -->
+<!-- 
 <div class="ta-hero-actions">
 
     <a href="/all-bookings" class="ta-btn ta-btn-gold">
     {{ slide.buttonText }}
 </a>
 
-    <a href="#contact" class="ta-btn ta-btn-outline">
+    <a href="/all-charter" class="ta-btn ta-btn-outline">
         {{ slide.secondaryText }}
     </a>
 
-</div>
+</div> -->
 
             </div>
 

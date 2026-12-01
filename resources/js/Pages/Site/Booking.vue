@@ -1,11 +1,12 @@
 <!-- resources\js\Pages\Site\Booking.vue -->
 <script setup>
-import { reactive, ref, computed } from "vue";
+import { reactive, ref, computed, onMounted } from "vue";
 import { Head } from "@inertiajs/vue3";
 import axios from "axios";
 import Swal from "sweetalert2";
 import Header from "@/Components/Header.vue";
 import AppFooter from "@/Components/AppFooter.vue";
+import { WhatsAppOutlined } from "@ant-design/icons-vue";
 
 const props = defineProps({
     whatsappNumber: {
@@ -277,6 +278,62 @@ const submitBooking = async () => {
         isSubmitting.value = false;
     }
 };
+
+
+/*
+|--------------------------------------------------------------------------
+| SELECTED FLIGHT FROM PUBLIC SCHEDULES
+|--------------------------------------------------------------------------
+*/
+
+const selectedSchedule = ref(null);
+
+onMounted(() => {
+    const params = new URLSearchParams(window.location.search);
+
+    const flightNumber = params.get("flight_number");
+
+    if (!flightNumber) return;
+
+    selectedSchedule.value = {
+        id: params.get("schedule_id") || "",
+        flight_number: flightNumber,
+        aircraft_type: params.get("aircraft_type") || "",
+        departure_time: params.get("departure_time") || "",
+        arrival_time: params.get("arrival_time") || "",
+        schedule_type: params.get("schedule_type") || "",
+    };
+
+    // Automatically populate the existing booking form.
+    form.service_type = "passenger";
+    selectedService.value = "passenger";
+
+    form.departure_location =
+        params.get("departure_location") || "";
+
+    form.destination_location =
+        params.get("destination_location") || "";
+
+    form.departure_date =
+        params.get("departure_date") || "";
+
+    form.preferred_aircraft =
+        params.get("aircraft_type") || "";
+
+    form.trip_type = "one_way";
+    form.flight_scope =
+        params.get("flight_scope") || "domestic";
+
+    Swal.fire({
+        icon: "success",
+        title: "Flight Selected",
+        text: `Flight ${flightNumber} has been added to your booking request.`,
+        confirmButtonColor: "#D4AF37",
+        timer: 3000,
+        timerProgressBar: true,
+    });
+});
+
 </script>
 
 <template>
@@ -382,6 +439,60 @@ const submitBooking = async () => {
 
                 <!-- BOOKING FORM -->
                 <div class="booking-form-card">
+                    <!-- SELECTED FLIGHT INFORMATION -->
+
+<div
+    v-if="selectedSchedule"
+    class="selected-flight-notice"
+>
+    <div class="selected-flight-header">
+        <div>
+            <span>SELECTED FLIGHT</span>
+            <h3>{{ selectedSchedule.flight_number }}</h3>
+        </div>
+
+        <span class="flight-selected-badge">
+            Flight Selected
+        </span>
+    </div>
+
+    <div class="selected-flight-details">
+        <div>
+            <small>Departure</small>
+            <strong>{{ form.departure_location }}</strong>
+        </div>
+
+        <div>
+            <small>Destination</small>
+            <strong>{{ form.destination_location }}</strong>
+        </div>
+
+        <div>
+            <small>Departure Date</small>
+            <strong>{{ form.departure_date || 'Select date' }}</strong>
+        </div>
+
+        <div>
+            <small>Aircraft</small>
+            <strong>{{ selectedSchedule.aircraft_type || 'To be advised' }}</strong>
+        </div>
+
+        <div>
+            <small>Departure Time</small>
+            <strong>{{ selectedSchedule.departure_time || 'To be advised' }}</strong>
+        </div>
+
+        <div>
+            <small>Arrival Time</small>
+            <strong>{{ selectedSchedule.arrival_time || 'To be advised' }}</strong>
+        </div>
+    </div>
+
+    <p>
+        Please review the selected flight information before
+        submitting your booking request.
+    </p>
+</div>
 
                     <div class="form-header">
                         <div>
@@ -733,7 +844,7 @@ const submitBooking = async () => {
                                 class="whatsapp-button"
                                 @click="sendWhatsApp"
                             >
-                                <span>↗</span>
+                                <WhatsAppOutlined />
                                 Send via WhatsApp
                             </button>
 
@@ -1267,6 +1378,85 @@ const submitBooking = async () => {
 
     .form-header h2 {
         font-size: 20px;
+    }
+}
+
+.selected-flight-notice {
+    margin-bottom: 25px;
+    padding: 22px;
+    background: #f0f6fb;
+    border: 1px solid #cbddec;
+    border-radius: 12px;
+}
+
+.selected-flight-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.selected-flight-header span:first-child {
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    letter-spacing: 1px;
+}
+
+.selected-flight-header h3 {
+    margin: 5px 0 0;
+    font-size: 23px;
+    font-weight: 800;
+    color: #142b4a;
+}
+
+.flight-selected-badge {
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: #dcfce7;
+    color: #166534;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.selected-flight-details {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.selected-flight-details div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.selected-flight-details small {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.selected-flight-details strong {
+    color: #142b4a;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.selected-flight-notice > p {
+    margin: 18px 0 0;
+    color: #64748b;
+    font-size: 12px;
+}
+
+@media (max-width: 650px) {
+    .selected-flight-details {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .selected-flight-header {
+        align-items: flex-start;
+        gap: 10px;
     }
 }
 </style>
