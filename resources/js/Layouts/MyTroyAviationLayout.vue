@@ -114,14 +114,14 @@ const navigation = [
                 label: "All Aircraft",
                 href: "/troy-aviation/aircraft",
             },
-            {
-                label: "Commercial Flights",
-                href: "/troy-aviation/commercial-flight",
-            },
-            {
-                label: "Cargo Aircraft",
-                href: "/troy-aviation/cargo",
-            },
+            // {
+            //     label: "Commercial Flights",
+            //     href: "/troy-aviation/commercial-flight",
+            // },
+            // {
+            //     label: "Cargo Aircraft",
+            //     href: "/troy-aviation/cargo",
+            // },
 
         ],
     },

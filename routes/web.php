@@ -19,6 +19,7 @@ use App\Http\Controllers\MyTroyAviation\ReportsController;
 use App\Http\Controllers\MyTroyAviation\SettingController;
 use App\Http\Controllers\MyTroyAviation\TroyAviationUsersController;
 use App\Http\Controllers\MyTroyAviation\FlightScheduleController;
+use App\Http\Controllers\MyTroyAviation\AircraftDocumentsController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
@@ -156,11 +157,37 @@ use Inertia\Inertia;
             |--------------------------------------------------------------------------
             */
 
-            Route::get('/aircraft', [AircraftsController::class, 'aircraftIndex'])->name('troy-aviation.products.aircraft-index');
+           
             Route::get('/cargo', [ProductsController::class, 'cargoIndex'])->name('troy-aviation.products.cargo-index');
             Route::get('/commercial-flight', [CommercialFlightController::class, 'comercialIndex'])->name('troy-aviation.products.commercial-index');
 
   
+            /*
+            |--------------------------------------------------------------------------
+            | TROY AVIATION - FLEET MANAGEMENT
+            |--------------------------------------------------------------------------
+            */
+
+            Route::get('/aircraft', [AircraftsController::class, 'aircraftIndex'])->name('aircraft.index');
+            Route::post('/aircraft', [AircraftsController::class,  'store'])->name('aircraft.store');
+            Route::get('/aircraft/{aircraft}', [AircraftsController::class, 'show'])->name('aircraft.show');
+            Route::put('/aircraft/{aircraft}', [AircraftsController::class, 'update'])->name('aircraft.update');
+            Route::delete('/aircraft/{aircraft}', [AircraftsController::class, 'destroy' ])->name('aircraft.destroy');
+
+            
+            /*
+            |--------------------------------------------------------------------------
+            | AIRCRAFT DOCUMENT MANAGEMENT
+            |--------------------------------------------------------------------------
+            */
+
+            Route::get('/aircraft/{aircraft}/documents', [AircraftDocumentsController::class, 'index'])->name('aircraft.documents.index');
+            Route::post('/aircraft/{aircraft}/documents', [AircraftDocumentsController::class, 'store'])->name('aircraft.documents.store');
+            Route::get('/aircraft/{aircraft}/documents/{document}/view', [AircraftDocumentsController::class, 'view'])->name('aircraft.documents.view');
+            Route::get('/aircraft/{aircraft}/documents/{document}/download', [AircraftDocumentsController::class, 'download'])->name('aircraft.documents.download');
+            Route::delete('/aircraft/{aircraft}/documents/{document}', [AircraftDocumentsController::class, 'destroy'])->name('aircraft.documents.destroy');
+
+
             /*
             |--------------------------------------------------------------------------
             | BOOKINGS
