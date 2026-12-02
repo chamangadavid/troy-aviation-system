@@ -12,14 +12,7 @@ use Inertia\Inertia;
 class SocialMediaController extends Controller
 {
     
-    public function newsIndex(Request $request)
-    {
-        
-        return Inertia::render('MyTroy-Aviation/SocialMedia/News/Index', [
-
-
-        ]);
-    }
+  
 
     public function eventIndex(Request $request)
     {

@@ -177,7 +177,7 @@ const navigation = [
         children: [
             {
                 label: "Latest News",
-                href: "/troy-aviation/lastest-news",
+                href: "/troy-aviation/latest-news",
             },
             {
                 label: "Latest Events",

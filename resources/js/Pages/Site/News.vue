@@ -1,67 +1,22 @@
-
+<!-- resources\js\Pages\Site\News.vue -->
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from "vue";
+import { Head, Link } from "@inertiajs/vue3";
+import axios from "axios";
+
 import Header from "@/Components/Header.vue";
 import AppFooter from "@/Components/AppFooter.vue";
 
-const news = [
-    {
-        image: "/assets/news/news-01.png",
-        category: "Aviation",
-        date: "Industry News",
-        title: "Advancing Aviation Excellence",
-        description: "Discover the latest developments shaping the aviation industry and our commitment to operational excellence."
-    },
-    {
-        image: "/assets/news/news-02.png",
-        category: "Operations",
-        date: "Company Updates",
-        title: "Delivering Exceptional Air Services",
-        description: "Learn how our aviation operations continue to deliver reliable, efficient and professional services."
-    },
-    {
-        image: "/assets/news/news-03.png",
-        category: "Technology",
-        date: "Innovation",
-        title: "The Future of Aviation Technology",
-        description: "Exploring modern aviation solutions, innovation and emerging technologies transforming the industry."
-    },
-    {
-        image: "/assets/news/news-04.jpg",
-        category: "Safety",
-        date: "Safety Updates",
-        title: "Safety at the Heart of Everything",
-        description: "Our commitment to aviation safety, professionalism and continuous operational improvement."
-    },
-    {
-        image: "/assets/news/news-05.jpg",
-        category: "Private Aviation",
-        date: "Services",
-        title: "Redefining Private Aviation",
-        description: "Experience professional private aviation services designed around comfort, flexibility and excellence."
-    },
-    {
-        image: "/assets/news/news-06.png",
-        category: "Cargo",
-        date: "Logistics",
-        title: "Connecting Businesses Through Air",
-        description: "Discover the role of efficient air cargo services in connecting businesses and communities."
-    },
-    {
-        image: "/assets/news/news-07.jpg",
-        category: "Training",
-        date: "Academy",
-        title: "Developing Tomorrow's Aviation Leaders",
-        description: "Building aviation expertise through professional training, knowledge and practical experience."
-    },
-    {
-        image: "/assets/news/news-08.jpg",
-        category: "Drones",
-        date: "Innovation",
-        title: "Expanding Possibilities with Drones",
-        description: "Discover new possibilities in aerial technology and professional drone operations."
-    }
-];
+/*
+|--------------------------------------------------------------------------
+| NEWS DATA
+|--------------------------------------------------------------------------
+*/
+
+const news = ref([]);
+
+const loading = ref(true);
+const fetchError = ref(false);
 
 const currentIndex = ref(0);
 const visibleCount = ref(3);
@@ -69,13 +24,77 @@ const isPaused = ref(false);
 
 let timer = null;
 
+/*
+|--------------------------------------------------------------------------
+| FETCH PUBLISHED NEWS
+|--------------------------------------------------------------------------
+*/
+
+const fetchNews = async () => {
+    loading.value = true;
+    fetchError.value = false;
+
+    try {
+        const response = await axios.get("/api/public/news");
+
+        if (response.data.success) {
+            news.value = response.data.data || [];
+        } else {
+            news.value = [];
+        }
+
+        currentIndex.value = 0;
+
+    } catch (error) {
+        console.error("Unable to fetch public news:", error);
+
+        fetchError.value = true;
+        news.value = [];
+
+    } finally {
+        loading.value = false;
+        startAutoplay();
+    }
+};
+
+/*
+|--------------------------------------------------------------------------
+| FORMAT PUBLICATION DATE
+|--------------------------------------------------------------------------
+*/
+
+const formatDate = (date) => {
+    if (!date) return "Latest Update";
+
+    return new Date(date).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
+    });
+};
+
+/*
+|--------------------------------------------------------------------------
+| SLIDER COMPUTED VALUES
+|--------------------------------------------------------------------------
+*/
+
 const maxIndex = computed(() =>
-    Math.max(0, news.length - visibleCount.value)
+    Math.max(0, news.value.length - visibleCount.value)
 );
 
 const progressItems = computed(() =>
-    Array.from({ length: maxIndex.value + 1 }, (_, index) => index)
+    Array.from(
+        { length: maxIndex.value + 1 },
+        (_, index) => index
+    )
 );
+
+/*
+|--------------------------------------------------------------------------
+| RESPONSIVE SLIDER
+|--------------------------------------------------------------------------
+*/
 
 const updateVisibleCount = () => {
     if (window.innerWidth <= 600) {
@@ -86,10 +105,23 @@ const updateVisibleCount = () => {
         visibleCount.value = 3;
     }
 
-    currentIndex.value = Math.min(currentIndex.value, maxIndex.value);
+    currentIndex.value = Math.min(
+        currentIndex.value,
+        maxIndex.value
+    );
+
+    startAutoplay();
 };
 
+/*
+|--------------------------------------------------------------------------
+| SLIDER NAVIGATION
+|--------------------------------------------------------------------------
+*/
+
 const next = () => {
+    if (news.value.length <= visibleCount.value) return;
+
     currentIndex.value =
         currentIndex.value >= maxIndex.value
             ? 0
@@ -97,6 +129,8 @@ const next = () => {
 };
 
 const previous = () => {
+    if (news.value.length <= visibleCount.value) return;
+
     currentIndex.value =
         currentIndex.value <= 0
             ? maxIndex.value
@@ -106,6 +140,12 @@ const previous = () => {
 const goTo = (index) => {
     currentIndex.value = index;
 };
+
+/*
+|--------------------------------------------------------------------------
+| AUTOPLAY
+|--------------------------------------------------------------------------
+*/
 
 const stopAutoplay = () => {
     if (timer) {
@@ -117,7 +157,13 @@ const stopAutoplay = () => {
 const startAutoplay = () => {
     stopAutoplay();
 
-    if (isPaused.value) return;
+    if (
+        isPaused.value ||
+        loading.value ||
+        news.value.length <= visibleCount.value
+    ) {
+        return;
+    }
 
     timer = setInterval(() => {
         next();
@@ -134,21 +180,31 @@ const resumeSlider = () => {
     startAutoplay();
 };
 
+/*
+|--------------------------------------------------------------------------
+| COMPONENT LIFECYCLE
+|--------------------------------------------------------------------------
+*/
+
 onMounted(() => {
     updateVisibleCount();
 
     window.addEventListener("resize", updateVisibleCount);
 
-    startAutoplay();
+    fetchNews();
 });
 
 onBeforeUnmount(() => {
     stopAutoplay();
+
     window.removeEventListener("resize", updateVisibleCount);
 });
 </script>
 
-<template>
+<template> 
+<Head title="News & Insights" />
+
+
     <Header />
 
     <main class="news-page">
@@ -216,7 +272,192 @@ onBeforeUnmount(() => {
                 </div>
 
                 <!-- NEWS SLIDER -->
-                <div
+                 <!-- NEWS SLIDER -->
+
+<div
+    class="news-slider"
+    @mouseenter="pauseSlider"
+    @mouseleave="resumeSlider"
+    @focusin="pauseSlider"
+    @focusout="resumeSlider"
+>
+
+    <!-- LOADING -->
+    <div v-if="loading" class="news-message">
+        <div class="news-loader"></div>
+        <p>Loading the latest aviation news...</p>
+    </div>
+
+    <!-- ERROR -->
+    <div v-else-if="fetchError" class="news-message">
+        <h3>Unable to Load News</h3>
+        <p>Please try again later.</p>
+
+        <button type="button" @click="fetchNews">
+            Try Again
+        </button>
+    </div>
+
+    <!-- EMPTY NEWS -->
+    <div v-else-if="!news.length" class="news-message">
+        <h3>No Published News Yet</h3>
+        <p>
+            Our latest aviation news and announcements will appear here.
+        </p>
+    </div>
+
+    <!-- NEWS SLIDER -->
+    <template v-else>
+
+        <div class="news-track-wrapper">
+
+            <div
+                class="news-track"
+                :style="{
+                    transform: `translateX(-${currentIndex * (100 / visibleCount)}%)`
+                }"
+            >
+
+                <article
+                    v-for="(item, index) in news"
+                    :key="item.id"
+                    class="news-card"
+                >
+
+                    <div class="news-card-inner">
+
+                        <!-- IMAGE -->
+                        <div class="news-image-wrapper">
+
+                            <img
+                                v-if="item.image_url"
+                                :src="item.image_url"
+                                :alt="item.title"
+                                loading="lazy"
+                            />
+
+                            <img
+                                v-else
+                                src="/assets/news/news-01.png"
+                                :alt="item.title"
+                                loading="lazy"
+                            />
+
+                            <div class="image-shade"></div>
+
+                            <span class="news-category">
+                                {{ item.category }}
+                            </span>
+
+                            <span class="image-number">
+                                {{ String(index + 1).padStart(2, '0') }}
+                            </span>
+
+                        </div>
+
+                        <!-- CONTENT -->
+                        <div class="news-content">
+
+                            <div class="news-meta">
+                                <span class="meta-line"></span>
+
+                                {{ item.label || formatDate(item.published_at) }}
+                            </div>
+
+                            <h3>
+                                {{ item.title }}
+                            </h3>
+
+                            <p>
+                                {{ item.excerpt || 'Read the latest news and updates from Troy Aviation.' }}
+                            </p>
+
+                            <Link
+                                :href="`/news/${item.slug}`"
+                                class="read-more"
+                            >
+                                <span>Discover More</span>
+                                <span class="read-arrow">→</span>
+                            </Link>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </div>
+
+        <!-- SLIDER FOOTER -->
+        <div
+            v-if="news.length > visibleCount"
+            class="slider-controls"
+        >
+
+            <div class="slider-status">
+
+                <span class="current-number">
+                    {{ String(currentIndex + 1).padStart(2, '0') }}
+                </span>
+
+                <span class="status-divider"></span>
+
+                <span class="total-number">
+                    {{ String(maxIndex + 1).padStart(2, '0') }}
+                </span>
+
+                <span class="status-label">
+                    NEWS STORIES
+                </span>
+
+            </div>
+
+            <div class="slider-progress">
+
+                <button
+                    v-for="index in progressItems"
+                    :key="index"
+                    type="button"
+                    :aria-label="`Go to news position ${index + 1}`"
+                    :aria-current="currentIndex === index ? 'true' : undefined"
+                    :class="{ active: currentIndex === index }"
+                    @click="goTo(index)"
+                ></button>
+
+            </div>
+
+            <div class="navigation-buttons">
+
+                <button
+                    type="button"
+                    @click="previous"
+                    aria-label="Previous news"
+                >
+                    ←
+                </button>
+
+                <button
+                    type="button"
+                    @click="next"
+                    aria-label="Next news"
+                >
+                    →
+                </button>
+
+            </div>
+
+        </div>
+
+    </template>
+
+</div>
+
+
+
+
+                <!-- <div
                     class="news-slider"
                     @mouseenter="pauseSlider"
                     @mouseleave="resumeSlider"
@@ -293,8 +534,6 @@ onBeforeUnmount(() => {
                         </div>
 
                     </div>
-
-                    <!-- SLIDER FOOTER -->
                     <div class="slider-controls">
 
                         <div class="slider-status">
@@ -347,7 +586,7 @@ onBeforeUnmount(() => {
 
                     </div>
 
-                </div>
+                </div> -->
 
             </div>
         </section>
@@ -778,6 +1017,62 @@ onBeforeUnmount(() => {
 
 .read-more:hover .read-arrow {
     transform: translateX(5px);
+}
+
+
+/* =========================================
+   NEWS LOADING AND EMPTY STATES
+========================================= */
+
+.news-message {
+    min-height: 250px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 30px 20px;
+}
+
+.news-message h3 {
+    color: var(--navy);
+    font-family: Georgia, serif;
+    font-size: 23px;
+    font-weight: 500;
+    margin-bottom: 10px;
+}
+
+.news-message p {
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.news-message button {
+    margin-top: 12px;
+    padding: 11px 20px;
+    background: var(--navy);
+    border: 0;
+    color: white;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.news-loader {
+    width: 38px;
+    height: 38px;
+    border: 3px solid #e8ecf1;
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: newsLoading .8s linear infinite;
+    margin-bottom: 15px;
+}
+
+@keyframes newsLoading {
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 /* =========================================
