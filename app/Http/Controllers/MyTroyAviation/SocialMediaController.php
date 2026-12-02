@@ -26,14 +26,6 @@ class SocialMediaController extends Controller
     }
 
 
-    public function faqsIndex(Request $request)
-    {
-        
-        return Inertia::render('MyTroy-Aviation/SocialMedia/Faqs/Index', [
-
-
-        ]);
-    }
 
     
 

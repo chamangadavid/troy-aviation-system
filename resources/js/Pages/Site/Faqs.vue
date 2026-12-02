@@ -1,6 +1,7 @@
 <!-- resources\js\Pages\Site\Faqs.vue -->
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, onMounted } from "vue";
+import axios from "axios";
 import { Head } from "@inertiajs/vue3";
 
 import Header from "@/Components/Header.vue";
@@ -26,40 +27,35 @@ import {
 /* =========================================================
    FAQ DATA 
 ========================================================= */
-const faqGroups = ref([
-    {
-        id: "general",
-        title: "General Questions",
-        icon: QuestionCircleOutlined,
-        faqs: [
-            {
-                id: 1,
-                question: "What is Troy Aviation?",
-                answer:
-                    "Troy Aviation is a full-service aviation company offering private charter, aircraft management, maintenance and ground operations. We operate internationally from our headquarters in Dubai, with support across Europe, the Middle East, Africa and North America.",
-            },
-            {
-                id: 2,
-                question: "Where is Troy Aviation based?",
-                answer:
-                    "Our head office is in Dubai, United Arab Emirates. We maintain operational bases and partner facilities across Europe, the Middle East and North America to serve clients worldwide.",
-            },
-            {
-                id: 3,
-                question: "How long has Troy Aviation been operating?",
-                answer:
-                    "Troy Aviation was founded in 2010 and has been operating continuously for over a decade, growing from a single aircraft operation to a full-service aviation company.",
-            },
-            {
-                id: 4,
-                question: "What types of clients do you serve?",
-                answer:
-                    "We serve private individuals, corporate executives, government entities, sports teams, and organisations requiring reliable, discreet and professional aviation services.",
-            },
-        ],
-    },
-   
-]);
+
+const faqGroups = ref([]);
+const loading = ref(true);
+const apiError = ref(null);
+
+const fetchFaqs = async () => {
+    loading.value = true;
+    apiError.value = null;
+
+    try {
+        const response = await axios.get("/api/public/faqs");
+
+        if (response.data.success) {
+            faqGroups.value = response.data.faqs.map((group) => ({
+                ...group,
+                icon: QuestionCircleOutlined,
+            }));
+        }
+    } catch (error) {
+        console.error("Failed to load FAQs:", error);
+        apiError.value = "Unable to load FAQs. Please try again later.";
+    } finally {
+        loading.value = false;
+    }
+};
+
+onMounted(() => {
+    fetchFaqs();
+});
 
 /* =========================================================
    FILTERS
@@ -118,6 +114,7 @@ function resetFilters() {
 </script>
 
 <template>
+
     <Head title="FAQs | Troy Aviation" />
 
     <div class="faqs-page">
@@ -225,12 +222,8 @@ function resetFilters() {
                 <div class="faqs-search">
                     <SearchOutlined />
 
-                    <input
-                        v-model="searchQuery"
-                        type="search"
-                        placeholder="Search questions by keyword..."
-                        aria-label="Search FAQs"
-                    />
+                    <input v-model="searchQuery" type="search" placeholder="Search questions by keyword..."
+                        aria-label="Search FAQs" />
 
                     <span class="search-shortcut">SEARCH</span>
                 </div>
@@ -239,13 +232,8 @@ function resetFilters() {
                 <div class="faqs-categories">
                     <span class="category-heading">CATEGORIES</span>
                     <div class="category-list">
-                        <button
-                            v-for="category in categories"
-                            :key="category"
-                            type="button"
-                            :class="{ active: activeCategory === category }"
-                            @click="activeCategory = category"
-                        >
+                        <button v-for="category in categories" :key="category" type="button"
+                            :class="{ active: activeCategory === category }" @click="activeCategory = category">
                             {{ category }}
                         </button>
                     </div>
@@ -265,11 +253,7 @@ function resetFilters() {
                         </div>
 
                         <div v-if="filteredGroups.length" class="faqs-groups">
-                            <div
-                                v-for="group in filteredGroups"
-                                :key="group.id"
-                                class="faq-group"
-                            >
+                            <div v-for="group in filteredGroups" :key="group.id" class="faq-group">
                                 <div class="faq-group-header">
                                     <div class="faq-group-icon">
                                         <component :is="group.icon" />
@@ -286,38 +270,22 @@ function resetFilters() {
                                 </div>
 
                                 <div class="faq-items">
-                                    <div
-                                        v-for="faq in group.faqs"
-                                        :key="faq.id"
-                                        class="faq-item"
-                                        :class="{
-                                            'is-open': openItemId === faq.id,
-                                        }"
-                                    >
-                                        <button
-                                            class="faq-question"
-                                            type="button"
-                                            :aria-expanded="
-                                                openItemId === faq.id
-                                            "
-                                            @click="toggleItem(faq.id)"
-                                        >
+                                    <div v-for="faq in group.faqs" :key="faq.id" class="faq-item" :class="{
+                                        'is-open': openItemId === faq.id,
+                                    }">
+                                        <button class="faq-question" type="button" :aria-expanded="openItemId === faq.id
+                                            " @click="toggleItem(faq.id)">
                                             <span class="faq-question-text">
                                                 {{ faq.question }}
                                             </span>
                                             <span class="faq-toggle-icon">
-                                                <PlusOutlined
-                                                    v-if="openItemId !== faq.id"
-                                                />
+                                                <PlusOutlined v-if="openItemId !== faq.id" />
                                                 <MinusOutlined v-else />
                                             </span>
                                         </button>
 
                                         <Transition name="faq-expand">
-                                            <div
-                                                v-if="openItemId === faq.id"
-                                                class="faq-answer"
-                                            >
+                                            <div v-if="openItemId === faq.id" class="faq-answer">
                                                 <p>{{ faq.answer }}</p>
                                             </div>
                                         </Transition>
@@ -361,10 +329,7 @@ function resetFilters() {
                                 with your aviation needs.
                             </p>
 
-                            <a
-                                href="/contact-us"
-                                class="sidebar-cta-primary"
-                            >
+                            <a href="/contact-us" class="sidebar-cta-primary">
                                 CONTACT US
                                 <ArrowRightOutlined />
                             </a>
@@ -461,12 +426,10 @@ export default {
     position: absolute;
     inset: 0;
     background:
-        linear-gradient(
-            90deg,
+        linear-gradient(90deg,
             rgba(7, 24, 43, 0.96) 0%,
             rgba(7, 24, 43, 0.85) 48%,
-            rgba(7, 24, 43, 0.42) 100%
-        );
+            rgba(7, 24, 43, 0.42) 100%);
 }
 
 .faqs-hero-content {
@@ -509,7 +472,7 @@ export default {
     color: var(--metallic-gold, #c5a15b);
 }
 
-.faqs-hero-content > p {
+.faqs-hero-content>p {
     max-width: 590px;
     margin: 0;
     color: rgba(255, 255, 255, 0.78);
@@ -591,7 +554,7 @@ export default {
     color: var(--metallic-gold, #c5a15b);
 }
 
-.faqs-heading > p {
+.faqs-heading>p {
     max-width: 470px;
     margin: 0 0 4px;
     color: #727d89;
@@ -668,7 +631,7 @@ export default {
     border-color: var(--metallic-gold, #c5a15b);
 }
 
-.faqs-search > :deep(.anticon) {
+.faqs-search> :deep(.anticon) {
     color: var(--metallic-gold, #c5a15b);
     font-size: 17px;
 }
@@ -813,7 +776,7 @@ export default {
     font-size: 20px;
 }
 
-.faq-group-header > div:nth-child(2) {
+.faq-group-header>div:nth-child(2) {
     flex: 1;
     min-width: 0;
 }
@@ -930,6 +893,7 @@ export default {
 .faq-expand-leave-active {
     transition: all 0.3s ease;
 }
+
 .faq-expand-enter-from,
 .faq-expand-leave-to {
     opacity: 0;
@@ -1128,7 +1092,7 @@ export default {
     flex-direction: column;
 }
 
-.sidebar-links li + li {
+.sidebar-links li+li {
     border-top: 1px solid #edf0f3;
 }
 
@@ -1230,7 +1194,7 @@ export default {
         display: block;
     }
 
-    .faqs-heading > p {
+    .faqs-heading>p {
         margin-top: 18px;
     }
 
@@ -1251,7 +1215,7 @@ export default {
         letter-spacing: -1.5px;
     }
 
-    .faqs-hero-content > p {
+    .faqs-hero-content>p {
         font-size: 13px;
     }
 
@@ -1309,6 +1273,7 @@ export default {
 ===================================================== */
 
 @media (prefers-reduced-motion: reduce) {
+
     .faq-question-text,
     .faq-toggle-icon,
     .faq-expand-enter-active,

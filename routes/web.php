@@ -22,6 +22,7 @@ use App\Http\Controllers\MyTroyAviation\FlightScheduleController;
 use App\Http\Controllers\MyTroyAviation\AircraftDocumentsController;
 use App\Http\Controllers\MyTroyAviation\NewsArticlesController;
 use App\Http\Controllers\MyTroyAviation\EventsController;
+use App\Http\Controllers\MyTroyAviation\FaqController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
@@ -48,7 +49,7 @@ use Inertia\Inertia;
 
     /*
     |--------------------------------------------------------------------------
-    | PUBLIC DOCUMENT REPOSITORY API
+    | PUBLIC  API
     |--------------------------------------------------------------------------
     */
 
@@ -71,6 +72,7 @@ use Inertia\Inertia;
     |--------------------------------------------------------------------------
     */
 
+    Route::get('/api/public/faqs', [FaqController::class, 'publicFaqs'])->name('public.faqs');
     Route::get('/api/public/events', [EventsController::class, 'publicEventsIndex'])->name('public.events.index');
     Route::get('/events/{slug}', [EventsController::class, 'publicEventDetails'])->name('events.show');
     Route::get('/news/{slug}', [NewsArticlesController::class, 'showNewsBySlug'])->name('public.news.show');
@@ -155,11 +157,19 @@ use Inertia\Inertia;
         Route::prefix('troy-aviation')->group(function () {
             
             Route::get('/latest-publications', [SocialMediaController::class, 'publicationIndex'])->name('troy-aviation.media.publication-index');
-            Route::get('/latest-faqs', [SocialMediaController::class, 'faqsIndex'])->name('troy-aviation.media.faqs-index');
-
+           
+           
+            /*
+            |--------------------------------------------------------------------------
+            | FAQ MANAGEMENT
+            |--------------------------------------------------------------------------
+            */
+            Route::get('/latest-faqs', [FaqController::class, 'faqsIndex'])->name('media.faqs-index');
+            Route::post('/faqs', [FaqController::class, 'store'])->name('media.faqs-store');
+            Route::put('/faqs/{faq}', [FaqController::class, 'update'])->name('media.faqs-update');
+            Route::delete('/faqs/{faq}', [FaqController::class, 'destroy'])->name('media.faqs-destroy');
 
            
-        
             /*
             |--------------------------------------------------------------------------
             | EVENT MANAGEMENT
