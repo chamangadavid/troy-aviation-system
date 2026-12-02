@@ -1,17 +1,71 @@
+<!-- resources\js\Components\PartnersSection.vue -->
 
 <script setup>
-import { ref } from "vue";
+import { ref, onMounted } from "vue";
+import axios from "axios";
 
-const partners = ref([
-    { name: "Partner One", logo: "/assets/partners/partner-1.png" },
-    { name: "Partner Two", logo: "/assets/partners/partner-2.png" },
-    { name: "Partner Three", logo: "/assets/partners/partner-3.png" },
-    { name: "Partner Four", logo: "/assets/partners/partner-4.png" },
-    { name: "Partner Five", logo: "/assets/partners/partner-5.png" },
-    { name: "Partner Six", logo: "/assets/partners/partner-6.png" },
-]);
+/*
+|--------------------------------------------------------------------------
+| PARTNERS
+|--------------------------------------------------------------------------
+*/
 
-const particles = Array.from({ length: 12 }, (_, index) => index);
+const partners = ref([]);
+
+const loading = ref(true);
+
+const error = ref(null);
+
+/*
+|--------------------------------------------------------------------------
+| FETCH PUBLIC PARTNERS
+|--------------------------------------------------------------------------
+*/
+
+const fetchPartners = async () => {
+    loading.value = true;
+    error.value = null;
+
+    try {
+        const response = await axios.get('/api/public/partners');
+
+        if (response.data.success) {
+            partners.value = (response.data.partners || [])
+                .filter(partner => partner.is_active)
+                .map(partner => ({
+                    ...partner,
+                    logo: partner.logo_url,
+                }));
+        }
+    } catch (err) {
+        console.error('Unable to load partners:', err);
+
+        error.value = 'Unable to load our partners at this time.';
+    } finally {
+        loading.value = false;
+    }
+};
+
+/*
+|--------------------------------------------------------------------------
+| DECORATIVE PARTICLES
+|--------------------------------------------------------------------------
+*/
+
+const particles = Array.from(
+    { length: 12 },
+    (_, index) => index
+);
+
+/*
+|--------------------------------------------------------------------------
+| INITIALIZE
+|--------------------------------------------------------------------------
+*/
+
+onMounted(() => {
+    fetchPartners();
+});
 </script>
 
 <template>
@@ -33,14 +87,49 @@ const particles = Array.from({ length: 12 }, (_, index) => index);
                 </p>
             </div>
 
-            <div class="partners-grid">
+<div class="partners-grid">
+
+    <div
+        v-for="(partner, index) in partners"
+        :key="partner.id"
+        class="partner-card"
+        :style="{ '--delay': `${index * 1.2}s` }"
+    >
+
+        <!-- Decorative particles -->
+        <span
+            v-for="particle in particles"
+            :key="particle"
+            class="particle"
+            :class="`particle-${particle + 1}`"
+        ></span>
+
+        <div class="logo-wrapper">
+
+            <img
+                :src="partner.logo"
+                :alt="partner.name"
+                class="partner-logo"
+                loading="lazy"
+            />
+
+        </div>
+
+        <span class="card-glow"></span>
+
+    </div>
+
+</div>
+
+
+            <!-- <div class="partners-grid">
                 <div
                     v-for="(partner, index) in partners"
                     :key="partner.name"
                     class="partner-card"
                     :style="{ '--delay': `${index * 1.2}s` }"
                 >
-                    <!-- Decorative particles -->
+                  
                     <span
                         v-for="particle in particles"
                         :key="particle"
@@ -59,7 +148,7 @@ const particles = Array.from({ length: 12 }, (_, index) => index);
 
                     <span class="card-glow"></span>
                 </div>
-            </div>
+            </div> -->
 
             <div class="bottom-decoration">
                 <span></span>

@@ -100,6 +100,10 @@ const navigation = [
                 label: "About Us",
                 href: "/troy-aviation/about",
             },
+             {
+                label: "Our Partners",
+                href: "/troy-aviation/partners",
+            },
         ],
     },
 

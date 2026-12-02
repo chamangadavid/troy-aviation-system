@@ -205,11 +205,11 @@ onBeforeUnmount(() => {
 
 
                             <a href="#services" @click="closeDropdown">
-                                Commercial
+                                Commercial Aircraft
                             </a>
 
                             <a href="#services" @click="closeDropdown">
-                                Cargo 
+                                Cargo Delivery
                             </a>
 
                             <Link :href="route('site.schedules')" class="ta-dropdown-link" @click="closeDropdown">

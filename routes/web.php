@@ -23,6 +23,7 @@ use App\Http\Controllers\MyTroyAviation\AircraftDocumentsController;
 use App\Http\Controllers\MyTroyAviation\NewsArticlesController;
 use App\Http\Controllers\MyTroyAviation\EventsController;
 use App\Http\Controllers\MyTroyAviation\FaqController;
+use App\Http\Controllers\MyTroyAviation\PartnersController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
@@ -64,7 +65,16 @@ use Inertia\Inertia;
     Route::post('/charter-requests', [BookingsController::class,  'storeCharter'])->name('troy-aviation.charter.store');
     Route::get('/flight-schedules', [FlightScheduleController::class, 'schedulesSite'])->name('site.schedules');
     Route::get('/api/public/news', [NewsArticlesController::class, 'publicNewsIndex'])->name('public.news.index');
+/*
+|--------------------------------------------------------------------------
+| PUBLIC PARTNERS API
+|--------------------------------------------------------------------------
+*/
 
+Route::get('/api/public/partners', [
+    PartnersController::class,
+    'publicPartnersIndex'
+])->name('public.partners.index');
 
     /*
     |--------------------------------------------------------------------------
@@ -155,6 +165,70 @@ use Inertia\Inertia;
         */
 
         Route::prefix('troy-aviation')->group(function () {
+
+        // Route::get('/partners', [PartnersController::class, 'partnersIndex'])->name('troy-aviation.partners.index');
+
+
+  
+
+    /*
+    |--------------------------------------------------------------------------
+    | PARTNERS MANAGEMENT
+    |--------------------------------------------------------------------------
+    */
+
+
+    
+    // Partners dashboard
+    Route::get('/partners', [
+        PartnersController::class,
+        'partnersIndex'
+    ])->name('troy-aviation.partners.index');
+
+    Route::get(
+    '/partners/data',
+    [PartnersController::class, 'getPartners']
+);
+
+    // Create partner
+    Route::post('/partners', [
+        PartnersController::class,
+        'storePartner'
+    ])->name('troy-aviation.partners.store');
+
+    // View partner
+    Route::get('/partners/{id}', [
+        PartnersController::class,
+        'showPartner'
+    ])->name('troy-aviation.partners.show');
+
+    // Edit partner
+    Route::get('/partners/{id}/edit', [
+        PartnersController::class,
+        'editPartner'
+    ])->name('troy-aviation.partners.edit');
+
+    // Update partner
+    Route::put('/partners/{id}', [
+        PartnersController::class,
+        'updatePartner'
+    ])->name('troy-aviation.partners.update');
+
+    // Delete partner
+    Route::delete('/partners/{id}', [
+        PartnersController::class,
+        'deletePartner'
+    ])->name('troy-aviation.partners.destroy');
+
+    // Activate / deactivate partner
+    Route::patch('/partners/{id}/status', [
+        PartnersController::class,
+        'togglePartnerStatus'
+    ])->name('troy-aviation.partners.status');
+
+
+
+
             
             Route::get('/latest-publications', [SocialMediaController::class, 'publicationIndex'])->name('troy-aviation.media.publication-index');
            
@@ -209,7 +283,7 @@ use Inertia\Inertia;
 
             Route::get('/about', [AboutUsController::class, 'aboutIndex'])->name('troy-aviation.about.index');
 
-
+           
             /*
             |--------------------------------------------------------------------------
             | PRODUCTS
