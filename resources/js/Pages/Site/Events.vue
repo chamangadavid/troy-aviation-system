@@ -1,6 +1,10 @@
+<!-- resources\js\Pages\Site\Events.vue -->
 
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from "vue";
+import { Head, Link } from "@inertiajs/vue3";
+import axios from "axios";
+
 import Header from "@/Components/Header.vue";
 import AppFooter from "@/Components/AppFooter.vue";
 
@@ -8,138 +12,9 @@ const activeFilter = ref("all");
 const currentPage = ref(0);
 const itemsPerPage = ref(6);
 
-// Sample events: replace these with events managed from your backend.
-const events = ref([
-    {
-        id: 1,
-        title: "Zambia Aviation Industry Conference",
-        category: "Conference",
-        description:
-            "Bringing together aviation leaders, regulators, industry professionals and stakeholders to discuss the future of aviation in Zambia.",
-        image: "/assets/bg-001.png",
-        startDate: "2027-03-18",
-        endDate: "2027-03-20",
-        dateLabel: "18 – 20 March 2027",
-        time: "08:30 AM – 05:00 PM",
-        venue: "Lusaka, Zambia",
-        status: "upcoming",
-        registrationUrl: "#contact",
-        actionLabel: "Register Now",
-        featured: true,
-    },
-    {
-        id: 2,
-        title: "Aviation Safety Awareness Week",
-        category: "Safety",
-        description:
-            "A week dedicated to promoting aviation safety awareness, strengthening safety culture and sharing best practices across the aviation industry.",
-        image: "/assets/bg-002.png",
-        startDate: "2026-11-27",
-        endDate: "2026-11-29",
-        dateLabel: "27 – 29 November 2026",
-        time: "09:00 AM – 04:00 PM",
-        venue: "Lusaka, Zambia",
-        status: "ongoing",
-        registrationUrl: "#contact",
-        actionLabel: "View Event",
-    },
-    {
-        id: 3,
-        title: "Aviation Technology & Innovation Forum",
-        category: "Technology",
-        description:
-            "Exploring emerging technologies, digital transformation and innovative solutions shaping the future of aviation operations.",
-        image: "/assets/cargo.jpg",
-        startDate: "2027-06-10",
-        endDate: "2027-06-11",
-        dateLabel: "10 – 11 June 2027",
-        time: "09:00 AM – 04:30 PM",
-        venue: "Lusaka, Zambia",
-        status: "upcoming",
-        registrationUrl: "#contact",
-        actionLabel: "Register Now",
-    },
-    {
-        id: 4,
-        title: "National Aviation Stakeholders Meeting",
-        category: "Stakeholder Engagement",
-        description:
-            "An engagement platform for aviation stakeholders to exchange ideas, discuss industry developments and strengthen collaboration.",
-        image: "/assets/bg-0010.png",
-        startDate: "2026-08-12",
-        endDate: "2026-08-12",
-        dateLabel: "12 August 2026",
-        time: "08:30 AM – 01:00 PM",
-        venue: "Lusaka, Zambia",
-        status: "past",
-        registrationUrl: "#",
-        actionLabel: "View Highlights",
-    },
-    {
-        id: 5,
-        title: "World Aviation Day Celebrations",
-        category: "Celebration",
-        description:
-            "Celebrating the contribution of civil aviation to global connectivity, economic development and international cooperation.",
-        image: "/assets/bg-00.png",
-        startDate: "2026-12-07",
-        endDate: "2026-12-07",
-        dateLabel: "7 December 2026",
-        time: "09:00 AM – 03:00 PM",
-        venue: "Lusaka, Zambia",
-        status: "upcoming",
-        registrationUrl: "#contact",
-        actionLabel: "Register Now",
-    },
-    {
-        id: 6,
-        title: "Aviation Security Workshop",
-        category: "Aviation Security",
-        description:
-            "A professional workshop focused on aviation security standards, emerging threats and effective security management practices.",
-        image: "/assets/bg-0010.png",
-        startDate: "2026-09-21",
-        endDate: "2026-09-23",
-        dateLabel: "21 – 23 September 2026",
-        time: "08:30 AM – 04:00 PM",
-        venue: "Lusaka, Zambia",
-        status: "past",
-        registrationUrl: "#",
-        actionLabel: "View Highlights",
-    },
-    {
-        id: 7,
-        title: "Civil Aviation Training Programme",
-        category: "Training",
-        description:
-            "A capacity-building programme designed to enhance professional knowledge and technical competencies within the aviation sector.",
-        image: "/assets/bg-002.png",
-        startDate: "2027-02-08",
-        endDate: "2027-02-12",
-        dateLabel: "8 – 12 February 2027",
-        time: "08:00 AM – 04:00 PM",
-        venue: "Lusaka, Zambia",
-        status: "upcoming",
-        registrationUrl: "#contact",
-        actionLabel: "Register Now",
-    },
-    {
-        id: 8,
-        title: "Airport Operations & Infrastructure Forum",
-        category: "Airport Operations",
-        description:
-            "Discussing airport infrastructure development, operational efficiency and sustainable growth in the aviation industry.",
-        image: "/assets/bg-0010.png",
-        startDate: "2026-05-14",
-        endDate: "2026-05-15",
-        dateLabel: "14 – 15 May 2026",
-        time: "09:00 AM – 04:00 PM",
-        venue: "Lusaka, Zambia",
-        status: "past",
-        registrationUrl: "#",
-        actionLabel: "View Highlights",
-    },
-]);
+const events = ref([]);
+const loading = ref(true);
+const loadError = ref("");
 
 const filters = [
     { label: "All Events", value: "all" },
@@ -148,6 +23,113 @@ const filters = [
     { label: "Past Events", value: "past" },
 ];
 
+// Convert Laravel's event response into the property names
+// already used by the existing public page template.
+const mapEvent = (event) => ({
+    id: event.id,
+    title: event.title,
+    slug: event.slug, // IMPORTANT: preserve database slug
+    category: event.category || "General",
+    description: event.description || "",
+    image: event.image_url || "/assets/bg-001.png",
+
+    startDate: event.start_date,
+    endDate: event.end_date || event.start_date,
+
+    dateLabel: event.date_label || formatEventDate(
+        event.start_date,
+        event.end_date
+    ),
+
+    time: event.time_label || formatEventTime(
+        event.start_time,
+        event.end_time
+    ),
+
+    venue: event.venue || "Venue to be announced",
+    registrationUrl: event.registration_url || "#",
+    actionLabel: event.action_label || "View Event",
+    featured: Boolean(event.featured),
+});
+
+const formatEventDate = (startDate, endDate) => {
+    if (!startDate) return "Date to be announced";
+
+    const start = new Date(`${startDate}T00:00:00`);
+    const end = new Date(`${endDate || startDate}T00:00:00`);
+
+    const options = {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+    };
+
+    if (startDate === endDate || !endDate) {
+        return start.toLocaleDateString("en-GB", options);
+    }
+
+    if (
+        start.getMonth() === end.getMonth() &&
+        start.getFullYear() === end.getFullYear()
+    ) {
+        return `${start.getDate()} – ${end.toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+        })}`;
+    }
+
+    return `${start.toLocaleDateString("en-GB", options)} – ${end.toLocaleDateString("en-GB", options)}`;
+};
+
+const formatEventTime = (startTime, endTime) => {
+    if (!startTime) return "Time to be announced";
+
+    const formatTime = (value) => {
+        if (!value) return "";
+
+        const [hours, minutes] = value.split(":");
+        const date = new Date();
+        date.setHours(Number(hours), Number(minutes), 0, 0);
+
+        return date.toLocaleTimeString("en-US", {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true,
+        });
+    };
+
+    const start = formatTime(startTime);
+    const end = formatTime(endTime);
+
+    return end ? `${start} – ${end}` : start;
+};
+
+const fetchEvents = async () => {
+    loading.value = true;
+    loadError.value = "";
+
+    try {
+        const response = await axios.get("/api/public/events");
+
+        if (response.data.success) {
+            events.value = (response.data.events || []).map(mapEvent);
+        } else {
+            events.value = [];
+            loadError.value = "Unable to retrieve events at this time.";
+        }
+    } catch (error) {
+        console.error("Error loading public events:", error);
+
+        events.value = [];
+        loadError.value =
+            error.response?.data?.message ||
+            "We could not load events. Please try again later.";
+    } finally {
+        loading.value = false;
+    }
+};
+
 const today = () => {
     const date = new Date();
     date.setHours(0, 0, 0, 0);
@@ -155,12 +137,15 @@ const today = () => {
 };
 
 const getEventStatus = (event) => {
+    if (!event.startDate) return "upcoming";
+
     const now = today();
     const start = new Date(`${event.startDate}T00:00:00`);
-    const end = new Date(`${event.endDate}T23:59:59`);
+    const end = new Date(`${event.endDate || event.startDate}T23:59:59`);
 
     if (now < start) return "upcoming";
     if (now > end) return "past";
+
     return "ongoing";
 };
 
@@ -171,14 +156,25 @@ const sortedEvents = computed(() => {
             currentStatus: getEventStatus(event),
         }))
         .sort((a, b) => {
-            if (a.currentStatus === "ongoing") return -1;
-            if (b.currentStatus === "ongoing") return 1;
+            if (a.currentStatus === "ongoing" && b.currentStatus !== "ongoing") {
+                return -1;
+            }
 
-            if (a.currentStatus === "upcoming" && b.currentStatus === "upcoming") {
+            if (b.currentStatus === "ongoing" && a.currentStatus !== "ongoing") {
+                return 1;
+            }
+
+            if (
+                a.currentStatus === "upcoming" &&
+                b.currentStatus === "upcoming"
+            ) {
                 return new Date(a.startDate) - new Date(b.startDate);
             }
 
-            if (a.currentStatus === "past" && b.currentStatus === "past") {
+            if (
+                a.currentStatus === "past" &&
+                b.currentStatus === "past"
+            ) {
                 return new Date(b.startDate) - new Date(a.startDate);
             }
 
@@ -188,19 +184,24 @@ const sortedEvents = computed(() => {
 
 const eventCounts = computed(() => ({
     all: sortedEvents.value.length,
+
     upcoming: sortedEvents.value.filter(
         (event) => event.currentStatus === "upcoming"
     ).length,
+
     ongoing: sortedEvents.value.filter(
         (event) => event.currentStatus === "ongoing"
     ).length,
+
     past: sortedEvents.value.filter(
         (event) => event.currentStatus === "past"
     ).length,
 }));
 
 const filteredEvents = computed(() => {
-    if (activeFilter.value === "all") return sortedEvents.value;
+    if (activeFilter.value === "all") {
+        return sortedEvents.value;
+    }
 
     return sortedEvents.value.filter(
         (event) => event.currentStatus === activeFilter.value
@@ -227,6 +228,7 @@ const changeFilter = (filter) => {
 
 const changePage = (page) => {
     if (page < 0 || page >= totalPages.value) return;
+
     currentPage.value = page;
 
     document.querySelector("#events-list")?.scrollIntoView({
@@ -236,6 +238,8 @@ const changePage = (page) => {
 };
 
 const formatDate = (date) => {
+    if (!date) return "";
+
     return new Date(`${date}T00:00:00`).toLocaleDateString("en-GB", {
         day: "2-digit",
         month: "short",
@@ -244,31 +248,36 @@ const formatDate = (date) => {
 };
 
 const featuredEvent = computed(() => {
-    return sortedEvents.value.find(
-        (event) => event.featured && event.currentStatus !== "past"
-    ) || sortedEvents.value.find(
-        (event) => event.currentStatus === "upcoming"
+    return (
+        sortedEvents.value.find(
+            (event) => event.featured && event.currentStatus !== "past"
+        ) ||
+        sortedEvents.value.find(
+            (event) => event.currentStatus === "upcoming"
+        )
     );
 });
 
 let clockInterval;
 
 onMounted(() => {
+    fetchEvents();
+
+    // Refresh date-based event statuses periodically.
     clockInterval = window.setInterval(() => {
-        // Refresh date-based event statuses at midnight.
-        const current = today();
-        if (current) {
-            events.value = [...events.value];
-        }
+        events.value = [...events.value];
     }, 60000);
 });
 
 onBeforeUnmount(() => {
-    if (clockInterval) window.clearInterval(clockInterval);
+    if (clockInterval) {
+        window.clearInterval(clockInterval);
+    }
 });
 </script>
 
 <template>
+
     <Head title="Events | Troy Aviation" />
 
     <Header />
@@ -319,40 +328,6 @@ onBeforeUnmount(() => {
             </div>
         </section>
 
-        <!-- INTRODUCTION -->
-        <section class="ta-events-intro">
-            <div class="ta-events-container">
-                <div class="ta-events-intro-label">
-                    <span>OUR EVENTS</span>
-                    <div></div>
-                </div>
-
-                <div class="ta-events-intro-content">
-                    <div>
-                        <h2>
-                            Bringing the aviation
-                            <em>community together.</em>
-                        </h2>
-                    </div>
-
-                    <div class="ta-events-intro-description">
-                        <p>
-                            Stay connected with the latest events and activities
-                            across the aviation sector. From industry conferences
-                            and stakeholder engagements to training programmes
-                            and workshops, explore opportunities to participate,
-                            learn and connect.
-                        </p>
-
-                        <a href="#events-list">
-                            Discover What's Happening
-                            <span>→</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </section>
-
         <!-- EVENT COUNTS -->
         <section class="ta-events-statistics">
             <div class="ta-events-container ta-events-stat-grid">
@@ -378,74 +353,6 @@ onBeforeUnmount(() => {
             </div>
         </section>
 
-        <!-- FEATURED EVENT -->
-        <section
-            v-if="featuredEvent"
-            id="featured-event"
-            class="ta-featured-event-section"
-        >
-            <div class="ta-events-container">
-                <div class="ta-section-heading">
-                    <div>
-                        <span class="ta-section-eyebrow">DON'T MISS OUT</span>
-                        <h2>Featured <em>Event</em></h2>
-                    </div>
-
-                    <span class="ta-section-index">01 / FEATURED</span>
-                </div>
-
-                <div class="ta-featured-event">
-                    <div class="ta-featured-image">
-                        <img
-                            :src="featuredEvent.image"
-                            :alt="featuredEvent.title"
-                        />
-
-                        <div class="ta-featured-image-overlay"></div>
-
-                        <span class="ta-featured-tag">
-                            FEATURED EVENT
-                        </span>
-                    </div>
-
-                    <div class="ta-featured-details">
-                        <div class="ta-event-category">
-                            {{ featuredEvent.category }}
-                        </div>
-
-                        <h3>{{ featuredEvent.title }}</h3>
-
-                        <p>{{ featuredEvent.description }}</p>
-
-                        <div class="ta-event-meta">
-                            <div>
-                                <span class="ta-meta-icon">▦</span>
-                                <span>{{ featuredEvent.dateLabel }}</span>
-                            </div>
-
-                            <div>
-                                <span class="ta-meta-icon">◷</span>
-                                <span>{{ featuredEvent.time }}</span>
-                            </div>
-
-                            <div>
-                                <span class="ta-meta-icon">⌖</span>
-                                <span>{{ featuredEvent.venue }}</span>
-                            </div>
-                        </div>
-
-                        <a
-                            :href="featuredEvent.registrationUrl"
-                            class="ta-btn-gold"
-                        >
-                            {{ featuredEvent.actionLabel }}
-                            <span>→</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </section>
-
         <!-- ALL EVENTS -->
         <section id="events-list" class="ta-events-list-section">
             <div class="ta-events-container">
@@ -466,13 +373,8 @@ onBeforeUnmount(() => {
                 <!-- FILTERS -->
                 <div class="ta-events-toolbar">
                     <div class="ta-events-filters">
-                        <button
-                            v-for="filter in filters"
-                            :key="filter.value"
-                            type="button"
-                            :class="{ active: activeFilter === filter.value }"
-                            @click="changeFilter(filter.value)"
-                        >
+                        <button v-for="filter in filters" :key="filter.value" type="button"
+                            :class="{ active: activeFilter === filter.value }" @click="changeFilter(filter.value)">
                             {{ filter.label }}
                             <span>{{ eventCounts[filter.value] }}</span>
                         </button>
@@ -487,11 +389,7 @@ onBeforeUnmount(() => {
 
                 <!-- EVENT CARDS -->
                 <div v-if="paginatedEvents.length" class="ta-events-grid">
-                    <article
-                        v-for="(event, index) in paginatedEvents"
-                        :key="event.id"
-                        class="ta-event-card"
-                    >
+                    <article v-for="(event, index) in paginatedEvents" :key="event.id" class="ta-event-card">
                         <div class="ta-event-image">
                             <img :src="event.image" :alt="event.title" />
 
@@ -533,14 +431,14 @@ onBeforeUnmount(() => {
                                     ◷ {{ event.time }}
                                 </span>
 
-                                <a
-                                    :href="event.registrationUrl"
-                                    :class="{ 'ta-past-link': event.currentStatus === 'past' }"
-                                >
-                                    {{ event.actionLabel }}
+
+                                <Link :href="`/events/${event.slug}`" class="ta-event-details-link">
+                                    View Event
                                     <span>→</span>
-                                </a>
+                                </Link>
+
                             </div>
+
                         </div>
                     </article>
                 </div>
@@ -559,63 +457,23 @@ onBeforeUnmount(() => {
                 </div>
 
                 <!-- PAGINATION -->
-                <div
-                    v-if="totalPages > 1"
-                    class="ta-events-pagination"
-                >
-                    <button
-                        type="button"
-                        :disabled="currentPage === 0"
-                        @click="changePage(currentPage - 1)"
-                    >
+                <div v-if="totalPages > 1" class="ta-events-pagination">
+                    <button type="button" :disabled="currentPage === 0" @click="changePage(currentPage - 1)">
                         ← Previous
                     </button>
 
                     <div class="ta-pagination-pages">
-                        <button
-                            v-for="page in totalPages"
-                            :key="page"
-                            type="button"
-                            :class="{ active: currentPage === page - 1 }"
-                            @click="changePage(page - 1)"
-                        >
+                        <button v-for="page in totalPages" :key="page" type="button"
+                            :class="{ active: currentPage === page - 1 }" @click="changePage(page - 1)">
                             {{ page }}
                         </button>
                     </div>
 
-                    <button
-                        type="button"
-                        :disabled="currentPage >= totalPages - 1"
-                        @click="changePage(currentPage + 1)"
-                    >
+                    <button type="button" :disabled="currentPage >= totalPages - 1"
+                        @click="changePage(currentPage + 1)">
                         Next →
                     </button>
                 </div>
-            </div>
-        </section>
-
-        <!-- EDITORIAL BANNER -->
-        <section class="ta-events-banner">
-            <div class="ta-events-banner-image"></div>
-            <div class="ta-events-banner-overlay"></div>
-
-            <div class="ta-events-container ta-events-banner-content">
-                <span class="ta-section-eyebrow">BE PART OF THE JOURNEY</span>
-
-                <h2>
-                    The future of aviation
-                    <em>starts with connection.</em>
-                </h2>
-
-                <p>
-                    Join us at our events, engage with aviation professionals
-                    and be part of conversations driving the industry forward.
-                </p>
-
-                <a href="#events-list" class="ta-btn-gold">
-                    Explore All Events
-                    <span>→</span>
-                </a>
             </div>
         </section>
 
@@ -679,15 +537,19 @@ onBeforeUnmount(() => {
     position: absolute;
     inset: 0;
     background:
-        url("/assets/bg-00.png")
-        center 45% / cover no-repeat;
+        url("/assets/bg-00.png") center 45% / cover no-repeat;
     transform: scale(1.02);
     animation: taHeroZoom 18s ease-in-out infinite alternate;
 }
 
 @keyframes taHeroZoom {
-    from { transform: scale(1.02); }
-    to { transform: scale(1.12); }
+    from {
+        transform: scale(1.02);
+    }
+
+    to {
+        transform: scale(1.12);
+    }
 }
 
 .ta-events-hero-overlay {
@@ -739,7 +601,7 @@ onBeforeUnmount(() => {
     font-weight: 400;
 }
 
-.ta-events-hero-content > p {
+.ta-events-hero-content>p {
     max-width: 650px;
     margin: 25px auto 35px;
     color: rgba(255, 255, 255, .83);
@@ -1072,7 +934,7 @@ onBeforeUnmount(() => {
     line-height: 1.25;
 }
 
-.ta-featured-details > p {
+.ta-featured-details>p {
     margin: 0 0 25px;
     color: var(--ta-grey);
     font-size: 13px;
@@ -1087,7 +949,7 @@ onBeforeUnmount(() => {
     margin-bottom: 30px;
 }
 
-.ta-event-meta > div {
+.ta-event-meta>div {
     display: flex;
     align-items: center;
     gap: 13px;
@@ -1420,7 +1282,7 @@ onBeforeUnmount(() => {
     border-top: 1px solid #e9ebef;
 }
 
-.ta-events-pagination > button {
+.ta-events-pagination>button {
     padding: 10px 15px;
     border: 1px solid #e1e4e8;
     background: white;
@@ -1431,13 +1293,13 @@ onBeforeUnmount(() => {
     transition: all .25s ease;
 }
 
-.ta-events-pagination > button:hover:not(:disabled) {
+.ta-events-pagination>button:hover:not(:disabled) {
     border-color: var(--ta-gold);
     background: var(--ta-navy);
     color: white;
 }
 
-.ta-events-pagination > button:disabled {
+.ta-events-pagination>button:disabled {
     opacity: .4;
     cursor: not-allowed;
 }
@@ -1579,7 +1441,7 @@ onBeforeUnmount(() => {
         letter-spacing: -1px;
     }
 
-    .ta-events-hero-content > p {
+    .ta-events-hero-content>p {
         font-size: 13px;
     }
 
@@ -1671,7 +1533,7 @@ onBeforeUnmount(() => {
         flex-wrap: wrap;
     }
 
-    .ta-events-pagination > button {
+    .ta-events-pagination>button {
         font-size: 9px;
     }
 
@@ -1721,6 +1583,7 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     .ta-events-page *,
     .ta-events-page *::before,
     .ta-events-page *::after {

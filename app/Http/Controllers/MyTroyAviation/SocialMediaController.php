@@ -14,14 +14,7 @@ class SocialMediaController extends Controller
     
   
 
-    public function eventIndex(Request $request)
-    {
-        
-        return Inertia::render('MyTroy-Aviation/SocialMedia/Events/Index', [
-
-
-        ]);
-    }
+ 
 
     public function publicationIndex(Request $request)
     {

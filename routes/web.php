@@ -21,6 +21,7 @@ use App\Http\Controllers\MyTroyAviation\TroyAviationUsersController;
 use App\Http\Controllers\MyTroyAviation\FlightScheduleController;
 use App\Http\Controllers\MyTroyAviation\AircraftDocumentsController;
 use App\Http\Controllers\MyTroyAviation\NewsArticlesController;
+use App\Http\Controllers\MyTroyAviation\EventsController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
@@ -61,21 +62,18 @@ use Inertia\Inertia;
     Route::post('/contact-us', [ContactController::class, 'store'])->name('contact.store');
     Route::post('/charter-requests', [BookingsController::class,  'storeCharter'])->name('troy-aviation.charter.store');
     Route::get('/flight-schedules', [FlightScheduleController::class, 'schedulesSite'])->name('site.schedules');
-    
-    
-/*
-|--------------------------------------------------------------------------
-| PUBLIC NEWS API
-|--------------------------------------------------------------------------
-*/
-
-Route::get('/api/public/news', [NewsArticlesController::class, 'publicNewsIndex'])->name('public.news.index');
-
-// Public news pages
-Route::get('/news/{slug}', [NewsArticlesController::class, 'showNewsBySlug'])->name('public.news.show');
+    Route::get('/api/public/news', [NewsArticlesController::class, 'publicNewsIndex'])->name('public.news.index');
 
 
+    /*
+    |--------------------------------------------------------------------------
+    | PUBLIC EVENTS API
+    |--------------------------------------------------------------------------
+    */
 
+    Route::get('/api/public/events', [EventsController::class, 'publicEventsIndex'])->name('public.events.index');
+    Route::get('/events/{slug}', [EventsController::class, 'publicEventDetails'])->name('events.show');
+    Route::get('/news/{slug}', [NewsArticlesController::class, 'showNewsBySlug'])->name('public.news.show');
     Route::get('/api/public/documents/folders/{id}', [DocumentsController::class, 'publicFolderDocuments'])->name('public.documents.folder');
     Route::get('/api/public/documents/download/{id}', [DocumentsController::class, 'downloadPublicDocument'])->name('public.documents.download');
 
@@ -98,7 +96,7 @@ Route::get('/news/{slug}', [NewsArticlesController::class, 'showNewsBySlug'])->n
         return Inertia::render('Site/News');
     })->name('newsDetails');
 
-    Route::get('/events', function () {
+    Route::get('/all-events', function () {
         return Inertia::render('Site/Events');
     })->name('eventDetails');
 
@@ -156,129 +154,41 @@ Route::get('/news/{slug}', [NewsArticlesController::class, 'showNewsBySlug'])->n
 
         Route::prefix('troy-aviation')->group(function () {
             
-
-
-                  /*
-            |--------------------------------------------------------------------------
-            | SOCIAL MEDIA
-            |--------------------------------------------------------------------------
-            */
-
-           // Route::get('/lastest-news', [NewsArticlesController::class, 'newsIndex'])->name('troy-aviation.media.news-index');
-
-
-
-
-  /*
-|--------------------------------------------------------------------------
-| NEWS MANAGEMENT
-|--------------------------------------------------------------------------
-*/
-
-// News management page
-Route::get('/latest-news', [
-    NewsArticlesController::class,
-    'newsIndex'
-])->name('media.news-index');
-
-// Create news
-Route::post('/news', [
-    NewsArticlesController::class,
-    'storeNews'
-])->name('media.news.store');
-
-// View news details in admin
-Route::get('/news/{id}/details', [
-    NewsArticlesController::class,
-    'showNews'
-])->name('media.news.show');
-
-// Edit news
-Route::get('/news/{id}/edit', [
-    NewsArticlesController::class,
-    'editNews'
-])->name('media.news.edit');
-
-// Update news
-Route::put('/news/{id}', [
-    NewsArticlesController::class,
-    'updateNews'
-])->name('media.news.update');
-
-// Delete news
-Route::delete('/news/{id}', [
-    NewsArticlesController::class,
-    'deleteNews'
-])->name('media.news.destroy');
-
-// Change status
-Route::patch('/news/{id}/status', [
-    NewsArticlesController::class,
-    'toggleNewsStatus'
-])->name('media.news.status');
-
-// Public news details using slug
-// Route::get('/news/{slug}', [
-//     NewsArticlesController::class,
-//     'showNewsBySlug'
-// ])->name('media.news.public-show');
-
-
-/*
-|--------------------------------------------------------------------------
-| NEWS MANAGEMENT
-|--------------------------------------------------------------------------
-*/
-
-// // Get news articles
-// Route::get('/latest-news', [
-//     NewsArticlesController::class,
-//     'newsIndex'
-// ])->name('media.news-index');
-
-// // Create news article
-// Route::post('/news', [
-//     NewsArticlesController::class,
-//     'storeNews'
-// ])->name('media.news.store');
-
-// // Edit news article
-// Route::get('/news/{id}/edit', [
-//     NewsArticlesController::class,
-//     'editNews'
-// ])->name('media.news.edit');
-
-// // Update news article
-// Route::put('/news/{id}', [
-//     NewsArticlesController::class,
-//     'updateNews'
-// ])->name('media.news.update');
-
-// // View a published news article
-// Route::get('/news/{id}', [
-//     NewsArticlesController::class,
-//     'showNews'
-// ])->name('media.news.show');
-
-// // Delete news article
-// Route::delete('/news/{id}', [
-//     NewsArticlesController::class,
-//     'deleteNews'
-// ])->name('media.news.destroy');
-
-// // Publish / unpublish / archive
-// Route::patch('/news/{id}/status', [
-//     NewsArticlesController::class,
-//     'toggleNewsStatus'
-// ])->name('media.news.status');
-
-
-
-
-            Route::get('/latest-events', [SocialMediaController::class, 'eventIndex'])->name('troy-aviation.media.event-index');
             Route::get('/latest-publications', [SocialMediaController::class, 'publicationIndex'])->name('troy-aviation.media.publication-index');
             Route::get('/latest-faqs', [SocialMediaController::class, 'faqsIndex'])->name('troy-aviation.media.faqs-index');
 
+
+           
+        
+            /*
+            |--------------------------------------------------------------------------
+            | EVENT MANAGEMENT
+            |--------------------------------------------------------------------------
+            */
+            Route::get('/latest-events', [EventsController::class, 'eventIndex'])->name('media.event-index');
+            Route::get('/events', [EventsController::class, 'eventIndex'])->name('media.events-index');
+            Route::post('/events', [EventsController::class, 'storeEvent'])->name('media.events.store');
+            Route::get('/events/{id}', [EventsController::class, 'showEvent'])->name('media.events.show');
+            Route::get('/events/{id}/edit', [EventsController::class, 'editEvent'])->name('media.events.edit');
+            Route::put('/events/{id}', [EventsController::class, 'updateEvent'])->name('media.events.update');
+            Route::delete('/events/{id}', [EventsController::class, 'deleteEvent'])->name('media.events.destroy');
+            Route::patch('/events/{id}/status', [EventsController::class, 'toggleEventStatus'])->name('media.events.status');
+                        
+        
+            /*
+            |--------------------------------------------------------------------------
+            | NEWS MANAGEMENT
+            |--------------------------------------------------------------------------
+            */
+
+
+            Route::get('/latest-news', [NewsArticlesController::class, 'newsIndex'])->name('media.news-index');
+            Route::post('/news', [NewsArticlesController::class, 'storeNews'])->name('media.news.store');
+            Route::get('/news/{id}/details', [NewsArticlesController::class, 'showNews'])->name('media.news.show');
+            Route::get('/news/{id}/edit', [NewsArticlesController::class, 'editNews'])->name('media.news.edit');
+            Route::put('/news/{id}', [NewsArticlesController::class, 'updateNews'])->name('media.news.update');
+            Route::delete('/news/{id}', [NewsArticlesController::class, 'deleteNews'])->name('media.news.destroy');
+            Route::patch('/news/{id}/status', [NewsArticlesController::class, 'toggleNewsStatus'])->name('media.news.status');
 
 
             /*

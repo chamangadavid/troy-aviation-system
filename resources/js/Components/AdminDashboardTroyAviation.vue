@@ -181,7 +181,7 @@ const navigation = [
             },
             {
                 label: "Latest Events",
-                href: "/troy-aviation/latest-events",
+                href: "/troy-aviation/events",
             },
             {
                 label: "FAQs",

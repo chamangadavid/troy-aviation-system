@@ -1,3 +1,4 @@
+<!-- resources\js\Pages\MyTroy-Aviation\SocialMedia\Faqs\Index.vue -->
 <script setup>
 import MyTroyAviationLayout from '@/Layouts/MyTroyAviationLayout.vue';
 import { Head, Link, router } from '@inertiajs/vue3'

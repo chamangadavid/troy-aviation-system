@@ -1,3 +1,4 @@
+<!-- resources\js\Pages\Site\Faqs.vue -->
 <script setup>
 import { ref, computed } from "vue";
 import { Head } from "@inertiajs/vue3";
@@ -23,7 +24,7 @@ import {
 } from "@ant-design/icons-vue";
 
 /* =========================================================
-   FAQ DATA — grouped by category
+   FAQ DATA 
 ========================================================= */
 const faqGroups = ref([
     {
@@ -57,130 +58,7 @@ const faqGroups = ref([
             },
         ],
     },
-    {
-        id: "charter",
-        title: "Charter & Booking",
-        icon: ThunderboltOutlined,
-        faqs: [
-            {
-                id: 5,
-                question: "How do I book a private charter with Troy Aviation?",
-                answer:
-                    "Simply contact our team via phone, email or the contact form on our website. A dedicated flight advisor will respond within one business hour to discuss your itinerary, aircraft options, and provide a tailored quote.",
-            },
-            {
-                id: 6,
-                question: "How far in advance should I book a charter flight?",
-                answer:
-                    "For most private charters, 24–48 hours' notice is sufficient. For complex itineraries, larger aircraft, or peak travel periods, we recommend booking at least 1–2 weeks in advance.",
-            },
-            {
-                id: 7,
-                question: "Can I request a specific aircraft type?",
-                answer:
-                    "Yes. We operate a diverse fleet including light, midsize and long-range jets. Tell us your route, passenger count and preferences, and we will recommend the most suitable aircraft.",
-            },
-            {
-                id: 8,
-                question: "What is included in a charter quotation?",
-                answer:
-                    "Our quotations include aircraft, crew, fuel, standard catering, landing fees and handling. Optional extras such as premium catering, ground transport and special requests are quoted separately for full transparency.",
-            },
-            {
-                id: 9,
-                question: "Can I change or cancel a booked flight?",
-                answer:
-                    "Yes, subject to the terms of your charter agreement. Our team will work with you to accommodate changes wherever possible. Cancellation policies vary by aircraft and itinerary — details are outlined in your booking confirmation.",
-            },
-        ],
-    },
-    {
-        id: "safety",
-        title: "Safety & Compliance",
-        icon: SafetyCertificateOutlined,
-        faqs: [
-            {
-                id: 10,
-                question: "What safety certifications does Troy Aviation hold?",
-                answer:
-                    "Troy Aviation maintains IOSA (IATA Operational Safety Audit), IS-BAO Stage 3, EASA Part 145, FAA Part 135, ARGUS Platinum and Wyvern Wingman certifications. Every flight is operated to the highest international standards.",
-            },
-            {
-                id: 11,
-                question: "How are your pilots selected and trained?",
-                answer:
-                    "All our pilots are fully licensed, type-rated and undergo recurrent simulator training at approved training centres. We require a minimum of 3,000 flight hours for captain positions on long-range aircraft.",
-            },
-            {
-                id: 12,
-                question: "How often is your fleet maintained?",
-                answer:
-                    "Our aircraft undergo scheduled maintenance at intervals defined by manufacturer and regulatory requirements. We operate an in-house MRO facility for routine checks and partner with OEM-authorised centres for heavy maintenance.",
-            },
-            {
-                id: 13,
-                question: "What is your safety record?",
-                answer:
-                    "Troy Aviation maintains an exemplary safety record, independently audited and certified by multiple international aviation authorities. Safety is our highest operational priority at every level of the business.",
-            },
-        ],
-    },
-    {
-        id: "operations",
-        title: "Operations & Services",
-        icon: GlobalOutlined,
-        faqs: [
-            {
-                id: 14,
-                question: "Do you provide services outside the UAE?",
-                answer:
-                    "Yes. We operate internationally with full dispatch, ground handling and crew support across Europe, the Middle East, Africa and North America. Our 24/7 operations centre coordinates every mission.",
-            },
-            {
-                id: 15,
-                question: "Can you arrange ground transportation and accommodation?",
-                answer:
-                    "Yes. As part of our concierge service, we can arrange executive ground transportation, hotel bookings and other support services to complement your flight.",
-            },
-            {
-                id: 16,
-                question: "Do you offer aircraft management services?",
-                answer:
-                    "Yes. We provide complete aircraft management for owners, including crew, maintenance, scheduling, compliance and financial reporting. Our team handles every detail so you can simply enjoy your aircraft.",
-            },
-            {
-                id: 17,
-                question: "Is catering available on all flights?",
-                answer:
-                    "Yes. Standard catering is included in every charter. We also offer premium catering sourced from leading caterers in each region, tailored to your preferences and dietary requirements.",
-            },
-        ],
-    },
-    {
-        id: "billing",
-        title: "Payments & Billing",
-        icon: FileTextOutlined,
-        faqs: [
-            {
-                id: 18,
-                question: "What payment methods do you accept?",
-                answer:
-                    "We accept bank transfers, major credit cards, and corporate invoicing for approved clients. All payments are processed securely, and we provide clear, itemised invoices for every transaction.",
-            },
-            {
-                id: 19,
-                question: "Do I need to pay a deposit to confirm a booking?",
-                answer:
-                    "For most charters, a deposit is required to confirm the booking. The deposit amount depends on the aircraft and itinerary and is communicated clearly in your quotation.",
-            },
-            {
-                id: 20,
-                question: "Can I get a refund if a flight is cancelled?",
-                answer:
-                    "Refunds and credits follow the terms of your charter agreement. If a flight is cancelled by Troy Aviation for reasons within our control, you will receive a full refund or an equivalent credit.",
-            },
-        ],
-    },
+   
 ]);
 
 /* =========================================================
@@ -523,40 +401,6 @@ function resetFilters() {
                                     </div>
                                 </div>
                             </div>
-                        </div>
-
-                        <!-- Helpful links -->
-                        <div class="sidebar-card">
-                            <span class="sidebar-label">
-                                HELPFUL LINKS
-                            </span>
-
-                            <ul class="sidebar-links">
-                                <li>
-                                    <a href="/gallery">
-                                        <span>View Our Gallery</span>
-                                        <ArrowRightOutlined />
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="/news">
-                                        <span>Latest News & Insights</span>
-                                        <ArrowRightOutlined />
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="/about">
-                                        <span>About Troy Aviation</span>
-                                        <ArrowRightOutlined />
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="/contact-us">
-                                        <span>Request a Quote</span>
-                                        <ArrowRightOutlined />
-                                    </a>
-                                </li>
-                            </ul>
                         </div>
 
                         <!-- Note -->
