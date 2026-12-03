@@ -170,12 +170,11 @@ onBeforeUnmount(() => {
                             :class="{ 'is-open': activeDropdown === 'about' }"
                         >
 
-                             <Link
-                                :href="route('aboutDetails')"
-                                class="ta-dropdown-link"
-                                @click="closeDropdown"
-                            >
+                             <Link :href="route('site.about')" class="ta-dropdown-link"  @click="closeDropdown">
                                 About Troy Aviation
+                            </Link>
+                            <Link :href="route('site.team')" class="ta-dropdown-link"  @click="closeDropdown">
+                                Our Team
                             </Link>
                         </div>
 
@@ -199,18 +198,14 @@ onBeforeUnmount(() => {
                             class="ta-dropdown-menu"
                             :class="{ 'is-open': activeDropdown === 'products' }"
                         >
-                           <!-- <Link :href="route('aboutDetails')" class="ta-dropdown-link" @click="closeDropdown">
-                                About Troy Aviation
-                            </Link> -->
+                            
+                              <Link :href="route('site.commercial')" class="ta-dropdown-link" @click="closeDropdown">
+                                Commercial Services
+                            </Link>
 
-
-                            <a href="#services" @click="closeDropdown">
-                                Commercial Aircraft
-                            </a>
-
-                            <a href="#services" @click="closeDropdown">
+                              <Link :href="route('site.cargo')" class="ta-dropdown-link" @click="closeDropdown">
                                 Cargo Delivery
-                            </a>
+                            </Link>
 
                             <Link :href="route('site.schedules')" class="ta-dropdown-link" @click="closeDropdown">
                                 Flight Schedules

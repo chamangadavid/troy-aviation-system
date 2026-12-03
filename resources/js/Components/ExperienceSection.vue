@@ -1,4 +1,3 @@
-
 <template>
     <section class="experience-section">
         <div class="experience-overlay"></div>
@@ -12,27 +11,10 @@
                 Experience. Expertise.
                 <span>Excellence.</span>
             </h2>
-
-            <p>
-                With 20 years of expertise, our dedicated team brings
-                together highly skilled pilots, engineers, and operational
-                leaders, united by a shared commitment to excellence,
-                safety, and exceptional service.
-            </p>
-
-            <a
-                href="https://www.baraviationug.com/#"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="contact-button"
-            >
-                Contact Us Now
-                <span class="arrow">→</span>
-            </a>
         </div>
 
         <div class="experience-badge">
-            <strong>20</strong>
+            <strong>10</strong>
             <span>YEARS OF EXPERIENCE</span>
         </div>
     </section>
@@ -41,7 +23,7 @@
 <style scoped>
 .experience-section {
     position: relative;
-    min-height: 520px;
+    min-height: 220px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -55,12 +37,10 @@
 .experience-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-        90deg,
-        rgba(0, 0, 0, 0.94),
-        rgba(0, 0, 0, 0.76),
-        rgba(0, 0, 0, 0.88)
-    );
+    background: linear-gradient(90deg,
+            rgba(0, 0, 0, 0.94),
+            rgba(0, 0, 0, 0.76),
+            rgba(0, 0, 0, 0.88));
 }
 
 .experience-content {
@@ -164,6 +144,7 @@
         opacity: 0;
         transform: translateY(30px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);

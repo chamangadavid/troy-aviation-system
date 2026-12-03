@@ -1,53 +1,36 @@
-
 <script setup>
 import { ArrowUpOutlined } from "@ant-design/icons-vue";
+import { Head, Link } from '@inertiajs/vue3'
 
 const services = [
     {
         number: "01",
-        title: "Private Jet",
-        subtitle: "PRIVATE AVIATION",
+        title: "Commercial Aircraft",
+        subtitle: "COMMERCIAL AVIATION",
         description:
-            "Experience exceptional private air travel with comfort, flexibility and personalised service.",
+            "Experience exceptional commercial air travel with comfort, flexibility and personalised service.",
         icon: "plane",
-        link: "#contact",
+        link: "/commercial-services",
     },
     {
         number: "02",
-        title: "Cargo",
+        title: "Cargo Delivery",
         subtitle: "AIR CARGO SOLUTIONS",
         description:
             "Reliable air cargo solutions designed to move your goods safely, efficiently and on time.",
         icon: "cargo",
-        link: "#contact",
+        link: "/cargo-services",
     },
     {
         number: "03",
-        title: "Drones",
-        subtitle: "UNMANNED AVIATION",
+        title: "Flight Schedule",
+        subtitle: "FLIGHT SCHEDULES",
         description:
-            "Innovative drone services delivering advanced aerial capabilities and operational solutions.",
-        icon: "drone",
-        link: "#contact",
+            "Explore our flight schedules, including planned departures, arrivals and destinations, with reliable updates to support smooth and efficient travel planning.",
+        icon: "calendar",
+        link: "/flight-schedules",
     },
-    {
-        number: "04",
-        title: "MedEvac",
-        subtitle: "MEDICAL AIR EVACUATION",
-        description:
-            "Responsive medical evacuation services focused on patient care, safety and timely transportation.",
-        icon: "medical",
-        link: "#contact",
-    },
-    {
-        number: "05",
-        title: "Academy",
-        subtitle: "AVIATION TRAINING",
-        description:
-            "Developing aviation professionals through quality training, practical knowledge and industry expertise.",
-        icon: "academy",
-        link: "#contact",
-    },
+
 ];
 </script>
 
@@ -77,63 +60,53 @@ const services = [
 
             <!-- Service cards -->
             <div class="services-grid">
-                <article
-                    v-for="service in services"
-                    :key="service.number"
-                    class="service-card"
-                >
+                <article v-for="service in services" :key="service.number" class="service-card">
                     <div class="card-top">
                         <span class="service-number">{{ service.number }}</span>
 
                         <span class="service-icon">
                             <!-- Private Jet -->
                             <svg v-if="service.icon === 'plane'" viewBox="0 0 48 48" fill="none">
-                                <path d="M5 26.5L20 22L30 7C31.5 4.8 35 5.5 35 8L29 20L42 23C45 24 45 27 42 28L27 28L19 40L15 40L18 28L7 30L5 26.5Z"
-                                    stroke="currentColor" stroke-width="1.7"
-                                    stroke-linejoin="round"/>
+                                <path
+                                    d="M5 26.5L20 22L30 7C31.5 4.8 35 5.5 35 8L29 20L42 23C45 24 45 27 42 28L27 28L19 40L15 40L18 28L7 30L5 26.5Z"
+                                    stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
                             </svg>
 
                             <!-- Cargo -->
                             <svg v-else-if="service.icon === 'cargo'" viewBox="0 0 48 48" fill="none">
-                                <path d="M7 14L24 5L41 14V34L24 43L7 34V14Z"
-                                    stroke="currentColor" stroke-width="1.7"
-                                    stroke-linejoin="round"/>
-                                <path d="M7 14L24 23L41 14M24 23V43M15.5 9.5L32.5 18.5"
-                                    stroke="currentColor" stroke-width="1.7"
-                                    stroke-linejoin="round"/>
+                                <path d="M7 14L24 5L41 14V34L24 43L7 34V14Z" stroke="currentColor" stroke-width="1.7"
+                                    stroke-linejoin="round" />
+                                <path d="M7 14L24 23L41 14M24 23V43M15.5 9.5L32.5 18.5" stroke="currentColor"
+                                    stroke-width="1.7" stroke-linejoin="round" />
                             </svg>
 
                             <!-- Drones -->
                             <svg v-else-if="service.icon === 'drone'" viewBox="0 0 48 48" fill="none">
-                                <rect x="19" y="19" width="10" height="10" rx="2"
-                                    stroke="currentColor" stroke-width="1.7"/>
-                                <path d="M19 21L10 12M29 21L38 12M19 27L10 36M29 27L38 36"
-                                    stroke="currentColor" stroke-width="1.7"/>
-                                <circle cx="8" cy="10" r="5" stroke="currentColor" stroke-width="1.7"/>
-                                <circle cx="40" cy="10" r="5" stroke="currentColor" stroke-width="1.7"/>
-                                <circle cx="8" cy="38" r="5" stroke="currentColor" stroke-width="1.7"/>
-                                <circle cx="40" cy="38" r="5" stroke="currentColor" stroke-width="1.7"/>
+                                <rect x="19" y="19" width="10" height="10" rx="2" stroke="currentColor"
+                                    stroke-width="1.7" />
+                                <path d="M19 21L10 12M29 21L38 12M19 27L10 36M29 27L38 36" stroke="currentColor"
+                                    stroke-width="1.7" />
+                                <circle cx="8" cy="10" r="5" stroke="currentColor" stroke-width="1.7" />
+                                <circle cx="40" cy="10" r="5" stroke="currentColor" stroke-width="1.7" />
+                                <circle cx="8" cy="38" r="5" stroke="currentColor" stroke-width="1.7" />
+                                <circle cx="40" cy="38" r="5" stroke="currentColor" stroke-width="1.7" />
                             </svg>
 
                             <!-- MedEvac -->
                             <svg v-else-if="service.icon === 'medical'" viewBox="0 0 48 48" fill="none">
                                 <path d="M24 42S6 31 6 18C6 8 19 5 24 15C29 5 42 8 42 18C42 31 24 42 24 42Z"
-                                    stroke="currentColor" stroke-width="1.7"
-                                    stroke-linejoin="round"/>
-                                <path d="M24 17V29M18 23H30"
-                                    stroke="currentColor" stroke-width="2.2"
-                                    stroke-linecap="round"/>
+                                    stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+                                <path d="M24 17V29M18 23H30" stroke="currentColor" stroke-width="2.2"
+                                    stroke-linecap="round" />
                             </svg>
 
                             <!-- Academy -->
                             <svg v-else viewBox="0 0 48 48" fill="none">
-                                <path d="M4 17L24 7L44 17L24 27L4 17Z"
-                                    stroke="currentColor" stroke-width="1.7"
-                                    stroke-linejoin="round"/>
-                                <path d="M12 21V31C19 37 29 37 36 31V21M44 17V31"
-                                    stroke="currentColor" stroke-width="1.7"
-                                    stroke-linejoin="round"/>
-                                <circle cx="44" cy="34" r="2" fill="currentColor"/>
+                                <path d="M4 17L24 7L44 17L24 27L4 17Z" stroke="currentColor" stroke-width="1.7"
+                                    stroke-linejoin="round" />
+                                <path d="M12 21V31C19 37 29 37 36 31V21M44 17V31" stroke="currentColor"
+                                    stroke-width="1.7" stroke-linejoin="round" />
+                                <circle cx="44" cy="34" r="2" fill="currentColor" />
                             </svg>
                         </span>
                     </div>
@@ -147,13 +120,17 @@ const services = [
 
                         <p>{{ service.description }}</p>
                     </div>
+                    <Link v-if="service.link.startsWith('/')" :href="service.link" class="service-link">
+                        Explore More
+                        <ArrowUpOutlined :size="17" />
+                    </Link>
 
-                    <a :href="service.link" class="service-link">
-                        <span>Explore Service</span>
-                        <span class="arrow-icon">
-                            <ArrowUpOutlined :size="17" />
-                        </span>
+                    <a v-else :href="service.link" class="service-link">
+                        Explore More
+                        <ArrowUpOutlined />
                     </a>
+
+
 
                     <span class="card-decoration"></span>
                 </article>
@@ -491,6 +468,7 @@ const services = [
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     .service-card,
     .service-icon,
     .arrow-icon {

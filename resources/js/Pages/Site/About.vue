@@ -149,6 +149,7 @@ const accreditations = [
 </script>
 
 <template>
+
     <Head title="About Us | Troy Aviation" />
 
     <div class="about-page">
@@ -170,15 +171,6 @@ const accreditations = [
                     Aviation
                     <span>Without Compromise</span>
                 </h1>
-
-                <p>
-                    Troy Aviation is a full-service aviation company
-                    built on safety, precision and a relentless
-                    commitment to client service. For over a decade
-                    we have delivered exceptional private aviation
-                    and operational solutions across the world.
-                </p>
-
                 <div class="about-hero-line"></div>
 
                 <div class="about-hero-caption">
@@ -204,11 +196,8 @@ const accreditations = [
                 ===================================================== -->
                 <section class="about-intro">
                     <div class="about-intro-image">
-                        <img
-                            src="https://images.unsplash.com/photo-1540962351504-03099e0a754b?w=1400&q=80"
-                            alt="Troy Aviation aircraft"
-                            loading="lazy"
-                        />
+                        <img src="https://images.unsplash.com/photo-1540962351504-03099e0a754b?w=1400&q=80"
+                            alt="Troy Aviation aircraft" loading="lazy" />
                         <div class="about-intro-image-caption">
                             <span>EST. 2010</span>
                             <p>Dubai · London · New York</p>
@@ -232,13 +221,6 @@ const accreditations = [
                             the Middle East, Africa and North America.
                         </p>
 
-                        <p>
-                            Every flight we operate reflects our
-                            founding principle: that aviation should be
-                            delivered with absolute precision, complete
-                            discretion and uncompromising safety.
-                        </p>
-
                         <ul class="about-intro-list">
                             <li>
                                 <CheckCircleFilled />
@@ -247,10 +229,6 @@ const accreditations = [
                             <li>
                                 <CheckCircleFilled />
                                 24/7 operations and dispatch coverage
-                            </li>
-                            <li>
-                                <CheckCircleFilled />
-                                In-house maintenance & MRO capability
                             </li>
                             <li>
                                 <CheckCircleFilled />
@@ -269,11 +247,7 @@ const accreditations = [
                      STATS STRIP
                 ===================================================== -->
                 <section class="about-stats">
-                    <div
-                        v-for="stat in stats"
-                        :key="stat.label"
-                        class="about-stat"
-                    >
+                    <div v-for="stat in stats" :key="stat.label" class="about-stat">
                         <strong>{{ stat.value }}</strong>
                         <span>{{ stat.label }}</span>
                     </div>
@@ -343,37 +317,6 @@ const accreditations = [
                 </section>
 
                 <!-- =====================================================
-                     CORE VALUES
-                ===================================================== -->
-                <section class="about-values">
-                    <div class="about-section-heading">
-                        <span class="section-eyebrow">WHAT WE STAND FOR</span>
-                        <h2>
-                            The Values That
-                            <span>Drive Us</span>
-                        </h2>
-                        <p>
-                            Six principles that shape how we treat
-                            clients, crews, partners and every mission.
-                        </p>
-                    </div>
-
-                    <div class="about-values-grid">
-                        <article
-                            v-for="value in values"
-                            :key="value.title"
-                            class="about-value-card"
-                        >
-                            <div class="value-icon">
-                                <component :is="value.icon" />
-                            </div>
-                            <h3>{{ value.title }}</h3>
-                            <p>{{ value.description }}</p>
-                        </article>
-                    </div>
-                </section>
-
-                <!-- =====================================================
                      TIMELINE
                 ===================================================== -->
                 <section class="about-timeline">
@@ -391,11 +334,7 @@ const accreditations = [
                     </div>
 
                     <div class="timeline-track">
-                        <div
-                            v-for="(milestone, idx) in milestones"
-                            :key="milestone.year"
-                            class="timeline-item"
-                        >
+                        <div v-for="(milestone, idx) in milestones" :key="milestone.year" class="timeline-item">
                             <div class="timeline-marker">
                                 <span class="timeline-dot"></span>
                                 <span class="timeline-line" v-if="idx < milestones.length - 1"></span>
@@ -406,131 +345,6 @@ const accreditations = [
                                 </span>
                                 <h4>{{ milestone.title }}</h4>
                                 <p>{{ milestone.description }}</p>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- =====================================================
-                     LEADERSHIP
-                ===================================================== -->
-                <section class="about-leadership">
-                    <div class="about-section-heading">
-                        <span class="section-eyebrow">OUR PEOPLE</span>
-                        <h2>
-                            Leadership
-                            <span>Team</span>
-                        </h2>
-                        <p>
-                            Experienced aviation professionals guiding
-                            Troy Aviation's operations, safety and
-                            strategic direction.
-                        </p>
-                    </div>
-
-                    <div class="leadership-grid">
-                        <article
-                            v-for="leader in leadership"
-                            :key="leader.name"
-                            class="leader-card"
-                        >
-                            <div class="leader-image">
-                                <img
-                                    :src="leader.image"
-                                    :alt="leader.name"
-                                    loading="lazy"
-                                />
-                            </div>
-                            <div class="leader-body">
-                                <h3>{{ leader.name }}</h3>
-                                <span class="leader-role">{{ leader.role }}</span>
-                                <p>{{ leader.bio }}</p>
-                            </div>
-                        </article>
-                    </div>
-                </section>
-
-                <!-- =====================================================
-                     ACCREDITATIONS
-                ===================================================== -->
-                <section class="about-accreditations">
-                    <div class="about-accreditations-left">
-                        <span class="section-eyebrow">
-                            CERTIFIED & ACCREDITED
-                        </span>
-                        <h2>
-                            Recognised By
-                            <span>The Industry</span>
-                        </h2>
-                        <p>
-                            We maintain the highest international
-                            certifications so that every client can
-                            operate with complete confidence.
-                        </p>
-                    </div>
-
-                    <ul class="accreditation-list">
-                        <li
-                            v-for="accreditation in accreditations"
-                            :key="accreditation"
-                        >
-                            <SafetyCertificateOutlined />
-                            {{ accreditation }}
-                        </li>
-                    </ul>
-                </section>
-
-                <!-- =====================================================
-                     CONTACT CTA
-                ===================================================== -->
-                <section class="about-cta">
-                    <div class="about-cta-overlay"></div>
-                    <div class="about-cta-content">
-                        <span class="section-eyebrow about-cta-eyebrow">
-                            LET'S FLY TOGETHER
-                        </span>
-                        <h2>
-                            Ready To Talk To
-                            <span>Our Team?</span>
-                        </h2>
-                        <p>
-                            Whether you need a single charter or a
-                            long-term operational partnership, our
-                            team is ready to help.
-                        </p>
-
-                        <div class="about-cta-actions">
-                            <a href="/contact-us" class="about-btn-primary about-btn-primary-inverse">
-                                CONTACT US
-                                <ArrowRightOutlined />
-                            </a>
-                            <a href="/gallery" class="about-btn-secondary">
-                                VIEW GALLERY
-                                <ArrowRightOutlined />
-                            </a>
-                        </div>
-                    </div>
-
-                    <div class="about-cta-info">
-                        <div class="cta-info-row">
-                            <PhoneOutlined />
-                            <div>
-                                <span>Call Us</span>
-                                <strong>+971 4 000 0000</strong>
-                            </div>
-                        </div>
-                        <div class="cta-info-row">
-                            <MailOutlined />
-                            <div>
-                                <span>Email</span>
-                                <strong>info@troyaviation.com</strong>
-                            </div>
-                        </div>
-                        <div class="cta-info-row">
-                            <EnvironmentOutlined />
-                            <div>
-                                <span>Head Office</span>
-                                <strong>Dubai, United Arab Emirates</strong>
                             </div>
                         </div>
                     </div>
@@ -595,12 +409,10 @@ const accreditations = [
     position: absolute;
     inset: 0;
     background:
-        linear-gradient(
-            90deg,
+        linear-gradient(90deg,
             rgba(7, 24, 43, 0.96) 0%,
             rgba(7, 24, 43, 0.85) 48%,
-            rgba(7, 24, 43, 0.42) 100%
-        );
+            rgba(7, 24, 43, 0.42) 100%);
 }
 
 .about-hero-content {
@@ -643,7 +455,7 @@ const accreditations = [
     color: var(--metallic-gold, #c5a15b);
 }
 
-.about-hero-content > p {
+.about-hero-content>p {
     max-width: 590px;
     margin: 0;
     color: rgba(255, 255, 255, 0.78);
@@ -742,11 +554,9 @@ const accreditations = [
     left: 0;
     right: 0;
     padding: 20px 24px;
-    background: linear-gradient(
-        0deg,
-        rgba(7, 24, 43, 0.95),
-        rgba(7, 24, 43, 0) 100%
-    );
+    background: linear-gradient(0deg,
+            rgba(7, 24, 43, 0.95),
+            rgba(7, 24, 43, 0) 100%);
     color: #ffffff;
 }
 
@@ -780,7 +590,7 @@ const accreditations = [
     color: var(--metallic-gold, #c5a15b);
 }
 
-.about-intro-text > p {
+.about-intro-text>p {
     margin: 0 0 16px;
     color: #727d89;
     font-size: 14px;
@@ -965,7 +775,7 @@ const accreditations = [
     color: var(--metallic-gold, #c5a15b);
 }
 
-.about-mvv-heading > p {
+.about-mvv-heading>p {
     max-width: 460px;
     margin: 0 0 4px;
     color: #727d89;
@@ -1181,80 +991,6 @@ const accreditations = [
 }
 
 /* =====================================================
-   LEADERSHIP
-===================================================== */
-
-.about-leadership {
-    margin-bottom: 100px;
-}
-
-.leadership-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 26px;
-}
-
-.leader-card {
-    background: #ffffff;
-    border: 1px solid #e9edf1;
-    border-radius: 5px;
-    overflow: hidden;
-    transition: all 0.3s ease;
-}
-
-.leader-card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(197, 161, 91, 0.4);
-    box-shadow: 0 18px 44px rgba(13, 35, 58, 0.09);
-}
-
-.leader-image {
-    aspect-ratio: 4 / 5;
-    overflow: hidden;
-    background: var(--deep-navy, #10243a);
-}
-
-.leader-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform 0.8s ease;
-}
-
-.leader-card:hover .leader-image img {
-    transform: scale(1.05);
-}
-
-.leader-body {
-    padding: 24px 24px 26px;
-}
-
-.leader-body h3 {
-    margin: 0 0 6px;
-    color: var(--royal-navy, #102b48);
-    font-size: 17px;
-    font-weight: 800;
-}
-
-.leader-role {
-    display: block;
-    color: var(--metallic-gold, #c5a15b);
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 1.4px;
-    text-transform: uppercase;
-    margin-bottom: 14px;
-}
-
-.leader-body p {
-    margin: 0;
-    color: #7a8490;
-    font-size: 12.5px;
-    line-height: 1.75;
-}
-
-/* =====================================================
    ACCREDITATIONS
 ===================================================== */
 
@@ -1338,16 +1074,12 @@ const accreditations = [
     position: absolute;
     inset: 0;
     background:
-        radial-gradient(
-            circle at 85% 15%,
+        radial-gradient(circle at 85% 15%,
             rgba(197, 161, 91, 0.25),
-            transparent 55%
-        ),
-        radial-gradient(
-            circle at 10% 90%,
+            transparent 55%),
+        radial-gradient(circle at 10% 90%,
             rgba(25, 59, 99, 0.6),
-            transparent 55%
-        );
+            transparent 55%);
     pointer-events: none;
 }
 
@@ -1461,7 +1193,7 @@ const accreditations = [
     font-size: 23px;
 }
 
-.about-footer-cta > div:nth-child(2) {
+.about-footer-cta>div:nth-child(2) {
     flex: 1;
     min-width: 0;
 }
@@ -1481,7 +1213,7 @@ const accreditations = [
     line-height: 1.6;
 }
 
-.about-footer-cta > a {
+.about-footer-cta>a {
     flex-shrink: 0;
     display: inline-flex;
     align-items: center;
@@ -1493,7 +1225,7 @@ const accreditations = [
     letter-spacing: 0.8px;
 }
 
-.about-footer-cta > a:hover {
+.about-footer-cta>a:hover {
     color: var(--metallic-gold, #c5a15b);
 }
 
@@ -1568,7 +1300,7 @@ const accreditations = [
         display: block;
     }
 
-    .about-mvv-heading > p {
+    .about-mvv-heading>p {
         margin-top: 18px;
     }
 
@@ -1598,7 +1330,7 @@ const accreditations = [
         letter-spacing: -1.5px;
     }
 
-    .about-hero-content > p {
+    .about-hero-content>p {
         font-size: 13px;
     }
 
@@ -1634,7 +1366,7 @@ const accreditations = [
         flex-wrap: wrap;
     }
 
-    .about-footer-cta > a {
+    .about-footer-cta>a {
         margin-left: 37px;
     }
 }
@@ -1663,6 +1395,7 @@ const accreditations = [
 ===================================================== */
 
 @media (prefers-reduced-motion: reduce) {
+
     .about-intro-image img,
     .about-mvv-card,
     .about-mvv-card::before,

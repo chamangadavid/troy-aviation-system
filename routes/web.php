@@ -53,7 +53,10 @@ use Inertia\Inertia;
     | PUBLIC  API
     |--------------------------------------------------------------------------
     */
-
+    Route::get('/our-team', [AboutUsController::class, 'teamSite'])->name('site.team');
+    Route::get('/about-us', [AboutUsController::class, 'aboutSite'])->name('site.about');
+    Route::get('/commercial-services', [CommercialFlightController::class, 'commercialSite'])->name('site.commercial');
+    Route::get('/cargo-services', [CommercialFlightController::class, 'cargoSite'])->name('site.cargo');
     Route::get('/api/public/documents/folders', [DocumentsController::class, 'publicFolders'])->name('public.documents.folders');
     Route::get('/api/public/gallery', [GalleryController::class, 'publicGallery'])->name('public.gallery');
     Route::get('/api/public-welcome/gallery', [GalleryController::class, 'publicWelcomeGallery'])->name('public-welcome.gallery');
@@ -112,17 +115,19 @@ Route::get('/api/public/partners', [
         return Inertia::render('Site/Events');
     })->name('eventDetails');
 
-    Route::get('/about-us', function () {
-        return Inertia::render('Site/About');
-    })->name('aboutDetails');
+
+
 
     Route::get('/faqs', function () {
         return Inertia::render('Site/Faqs');
     })->name('faqDetails');
 
-    Route::get('/pubications', function () {
-        return Inertia::render('Site/Publications');
-    })->name('publicationDetails');
+
+
+     
+
+
+
 
     Route::get('/booking', function () {
         return Inertia::render('Site/Booking');

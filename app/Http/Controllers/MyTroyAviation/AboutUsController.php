@@ -19,4 +19,22 @@ class AboutUsController extends Controller
 
         ]);
     }
+
+    public function aboutSite(Request $request)
+    {
+        
+        return Inertia::render('Site/About', [
+
+
+        ]);
+    }
+
+     public function teamSite(Request $request)
+    {
+        
+        return Inertia::render('Site/Team', [
+
+
+        ]);
+    }
 }
