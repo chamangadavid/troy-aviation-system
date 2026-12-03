@@ -22,6 +22,18 @@ const props = defineProps({
         default: null,
     },
 
+     // Real booking records from Laravel
+    bookings: {
+        type: Array,
+        default: () => [],
+    },
+
+    // Real aircraft records from Laravel
+    aircrafts: {
+        type: Array,
+        default: () => [],
+    },
+
     stats: {
         type: Object,
         default: () => ({
@@ -135,7 +147,10 @@ const dashboardTitle = computed(() => {
         :stats="stats"
         :reports="reports"
         :charts="charts"
+        :bookings="bookings"
+        :aircrafts="aircrafts"
     />
+
 
     <!-- =========================================================
          NO DASHBOARD ACCESS

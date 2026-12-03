@@ -3,10 +3,10 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Order;
-use App\Models\Product;
-use App\Models\OrderItem;
+use App\Models\MyTroyAviation\Booking;
+use App\Models\MyTroyAviation\Aircrafts;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
@@ -16,57 +16,6 @@ class DashboardController extends Controller
 {
     
 
-    // public function fashionDashboard()
-    // {
-    //     return Inertia::render('MyFashions/Dashboard');
-    // }
-
-
-public function index()
-{
-    $user = auth()->user();
-
-    $cart = $user->cart()
-        ->with('items.product')
-        ->first();
-
-    $orders = $user->orders()
-        ->latest()
-        ->take(5)
-        ->get()
-        ->map(function ($order) {
-            return [
-                'id' => $order->id,
-                'order_number' => $order->order_number,
-                'status' => $order->status,
-                'total' => $order->total,
-                'items_count' => $order->items()->count(),
-                'created_at' => $order->created_at->format('d M Y'),
-            ];
-        });
-
-    $payments = $user->payments()
-        ->latest()
-        ->take(5)
-        ->get()
-        ->map(function ($payment) {
-            return [
-                'id' => $payment->id,
-                'reference' => $payment->reference,
-                'amount' => $payment->amount,
-                'payment_method' => $payment->payment_method,
-                'status' => $payment->status,
-            ];
-        });
-
-    return Inertia::render('UserDashboard', [
-
-
-
-    ]);
-}
-
-
 
 public function dashboard(Request $request)
 {
@@ -74,7 +23,7 @@ public function dashboard(Request $request)
 
     /*
     |--------------------------------------------------------------------------
-    | ROLES
+    | USER ROLES AND PERMISSIONS
     |--------------------------------------------------------------------------
     */
 
@@ -82,65 +31,180 @@ public function dashboard(Request $request)
         ? $user->getRoleNames()->values()->toArray()
         : [];
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | PERMISSIONS
-    |--------------------------------------------------------------------------
-    */
-
     $permissions = method_exists($user, 'getAllPermissions')
-        ? $user->getAllPermissions()
-            ->pluck('name')
-            ->values()
-            ->toArray()
+        ? $user->getAllPermissions()->pluck('name')->values()->toArray()
         : [];
 
+    $isUser = in_array('Users', $roles, true);
 
-    /*
-    |--------------------------------------------------------------------------
-    | DASHBOARD TYPE
-    |--------------------------------------------------------------------------
-    */
+    $isSuperAdmin = in_array('Super Admin', $roles, true);
 
-    $isUser = in_array(
-        'Users',
-        $roles,
-        true
-    );
-
-    $isSuperAdmin = in_array(
-        'Super Admin',
-        $roles,
-        true
-    );
-
-    $isAdminOrStaff =
-        $isSuperAdmin ||
+    $isAdminOrStaff = $isSuperAdmin ||
         in_array('manage access control', $permissions, true) ||
         in_array('manage staff access control', $permissions, true);
 
+    /*
+    |--------------------------------------------------------------------------
+    | BOOKING STATISTICS
+    |--------------------------------------------------------------------------
+    */
+
+    $totalBookings = Booking::count();
+
+    $pendingBookings = Booking::where('status', 'pending')->count();
+
+    $confirmedBookings = Booking::where('status', 'confirmed')->count();
+
+    $completedBookings = Booking::where('status', 'completed')->count();
 
     /*
     |--------------------------------------------------------------------------
-    | RETURN DASHBOARD
+    | REVENUE
+    |--------------------------------------------------------------------------
+    | Only confirmed ZMW quotations are included in this figure.
+    | Other currencies should not be added together without conversion.
+    */
+
+    $totalRevenue = Booking::where('status', 'confirmed')
+        ->where('quotation_currency', 'ZMW')
+        ->sum('quotation_amount');
+
+    $revenueByCurrency = Booking::where('status', 'confirmed')
+        ->whereNotNull('quotation_amount')
+        ->selectRaw('quotation_currency, SUM(quotation_amount) as total')
+        ->groupBy('quotation_currency')
+        ->get();
+
+    /*
+    |--------------------------------------------------------------------------
+    | CLIENT STATISTICS
+    |--------------------------------------------------------------------------
+    | Count unique customer email addresses from booking records.
+    */
+
+    $totalClients = Booking::whereNotNull('email')
+        ->distinct('email')
+        ->count('email');
+
+    /*
+    |--------------------------------------------------------------------------
+    | AIRCRAFT STATISTICS
+    |--------------------------------------------------------------------------
+    */
+
+    $totalAircraft = Aircrafts::count();
+
+    $activeAircraft = Aircrafts::where('status', 'active')->count();
+
+    $maintenanceAircraft = Aircrafts::where('status', 'maintenance')->count();
+
+    /*
+    |--------------------------------------------------------------------------
+    | RECENT BOOKINGS
+    |--------------------------------------------------------------------------
+    */
+
+    $bookings = Booking::latest()
+        ->take(5)
+        ->get()
+        ->map(function ($booking) {
+            return [
+                'id' => $booking->id,
+                'booking_number' => $booking->booking_reference,
+                'customer_name' => $booking->full_name,
+                'email' => $booking->email,
+                'phone' => $booking->phone,
+                'aircraft' => $booking->preferred_aircraft,
+                'service_type' => $booking->service_type,
+                'departure_location' => $booking->departure_location,
+                'destination_location' => $booking->destination_location,
+                'departure_date' => $booking->departure_date,
+                'status' => $booking->status,
+                'amount' => $booking->quotation_amount,
+                'currency' => $booking->quotation_currency,
+                'created_at' => $booking->created_at?->format('d M Y'),
+            ];
+        });
+
+    /*
+    |--------------------------------------------------------------------------
+    | RECENT AIRCRAFT
+    |--------------------------------------------------------------------------
+    */
+
+    /*
+|--------------------------------------------------------------------------
+| RECENT AIRCRAFT
+|--------------------------------------------------------------------------
+*/
+
+$aircrafts = Aircrafts::latest()
+    ->take(4)
+    ->get()
+    ->map(function ($aircraft) {
+        return [
+            'id' => $aircraft->id,
+            'name' => $aircraft->aircraft_name
+                ?: trim($aircraft->manufacturer . ' ' . $aircraft->model),
+
+            'manufacturer' => $aircraft->manufacturer,
+            'model' => $aircraft->model,
+            'registration' => $aircraft->registration,
+            'category' => $aircraft->aircraft_category,
+
+            // Aircraft image URL
+            'image_url' => $aircraft->image_path
+                ? asset('storage/' . ltrim($aircraft->image_path, '/'))
+                : null,
+
+            'passenger_capacity' => $aircraft->passenger_capacity,
+            'year_manufactured' => $aircraft->year_manufactured,
+            'home_base' => $aircraft->home_base,
+            'status' => $aircraft->status,
+        ];
+    })
+    ->values();
+
+    /*
+    |--------------------------------------------------------------------------
+    | DASHBOARD RESPONSE
     |--------------------------------------------------------------------------
     */
 
     return Inertia::render('Dashboard', [
-
         'auth' => [
-            'user' => $user,
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+            ],
             'roles' => $roles,
             'permissions' => $permissions,
-
         ],
 
-        'dashboard_type' =>
-            $isUser
-                ? 'user'
-                : ($isAdminOrStaff ? 'admin' : 'none'),
+        'dashboard_type' => $isUser
+            ? 'user'
+            : ($isAdminOrStaff ? 'admin' : 'none'),
 
+        'stats' => [
+            'total_bookings' => $totalBookings,
+            'pending_bookings' => $pendingBookings,
+            'confirmed_bookings' => $confirmedBookings,
+            'completed_bookings' => $completedBookings,
+            'total_revenue' => $totalRevenue,
+            'total_clients' => $totalClients,
+            'total_aircraft' => $totalAircraft,
+            'active_aircraft' => $activeAircraft,
+            'maintenance_aircraft' => $maintenanceAircraft,
+            'revenue_by_currency' => $revenueByCurrency,
+        ],
+
+        'bookings' => $bookings,
+
+        'aircrafts' => $aircrafts,
+
+        // Connect this when you provide your reports model.
+        'reports' => [],
     ]);
 }
 

@@ -54,19 +54,9 @@ use Inertia\Inertia;
     | PUBLIC  API
     |--------------------------------------------------------------------------
     */
-    /*
-|--------------------------------------------------------------------------
-| PUBLIC TEAM PAGE
-|--------------------------------------------------------------------------
-*/
-
-Route::get('/public/team', [
-    TeamController::class,
-    'publicTeamPage'
-])->name('site.team');
 
 
-    //Route::get('/our-team', [AboutUsController::class, 'teamSite'])->name('site.team');
+    Route::get('/public/team', [TeamController::class, 'publicTeamPage'])->name('site.team');
     Route::get('/our-team', [AboutUsController::class, 'teamSite'])->name('site.team');
     Route::get('/about-us', [AboutUsController::class, 'aboutSite'])->name('site.about');
     Route::get('/commercial-services', [CommercialFlightController::class, 'commercialSite'])->name('site.commercial');
@@ -160,54 +150,44 @@ Route::get('/public/team', [
         Route::get('/get-staff-roles', [RolePermissionController::class, 'staffRoles']);
         
 
-        /*
-        |--------------------------------------------------------------------------
-        | ABOUT US
-        |--------------------------------------------------------------------------
-        */
 
         Route::prefix('troy-aviation')->group(function () {
 
 
             /*
             |--------------------------------------------------------------------------
-            | TEAM
+            | GENERAL SETTINGS
             |--------------------------------------------------------------------------
             */
 
-           // Route::get('/team', [TeamController::class, 'teamIndex'])->name('team.index');
+            Route::get('/settings', [SettingController::class, 'settingsIndex'])->name('troy-aviation.settings.index');
+            Route::put('/settings', [SettingController::class, 'updateSettings'])->name('troy-aviation.settings.update');
+            Route::delete('/settings/{group}', [SettingController::class, 'resetSettings'])->name('troy-aviation.settings.reset');
+
+            /*
+            |--------------------------------------------------------------------------
+            | REPORTS MANAGEMENT
+            |--------------------------------------------------------------------------
+            */
+
+            Route::get('/all-reports', [ReportsController::class, 'reportIndex'])->name('troy-aviation.report.index');
+            Route::get('/all-reports/export/excel', [ReportsController::class, 'exportExcel'])->name('troy-aviation.report.export.excel');
+            Route::get('/all-reports/export/pdf', [ReportsController::class, 'exportPdf'])->name('troy-aviation.report.export.pdf');
 
 
+            /*
+            |--------------------------------------------------------------------------
+            | TEAM MANAGEMENT
+            |--------------------------------------------------------------------------
+            */
 
-/*
-|--------------------------------------------------------------------------
-| TEAM MANAGEMENT
-|--------------------------------------------------------------------------
-*/
-
-Route::get('/team', [TeamController::class, 'teamIndex'])
-    ->name('troy-aviation.team.index');
-
-Route::post('/team', [TeamController::class, 'storeTeam'])
-    ->name('troy-aviation.team.store');
-
-Route::get('/team/{id}', [TeamController::class, 'showTeam'])
-    ->name('troy-aviation.team.show');
-
-Route::get('/team/{id}/edit', [TeamController::class, 'editTeam'])
-    ->name('troy-aviation.team.edit');
-
-Route::post('/team/{id}', [TeamController::class, 'updateTeam'])
-    ->name('troy-aviation.team.update');
-
-Route::delete('/team/{id}', [TeamController::class, 'deleteTeam'])
-    ->name('troy-aviation.team.destroy');
-
-Route::patch('/team/{id}/status', [TeamController::class, 'toggleTeamStatus'])
-    ->name('troy-aviation.team.status');
-
-
-
+            Route::get('/team', [TeamController::class, 'teamIndex'])->name('troy-aviation.team.index');
+            Route::post('/team', [TeamController::class, 'storeTeam'])->name('troy-aviation.team.store');
+            Route::get('/team/{id}', [TeamController::class, 'showTeam'])->name('troy-aviation.team.show');
+            Route::get('/team/{id}/edit', [TeamController::class, 'editTeam'])->name('troy-aviation.team.edit');
+            Route::post('/team/{id}', [TeamController::class, 'updateTeam'])->name('troy-aviation.team.update');
+            Route::delete('/team/{id}', [TeamController::class, 'deleteTeam'])->name('troy-aviation.team.destroy');
+            Route::patch('/team/{id}/status', [TeamController::class, 'toggleTeamStatus'])->name('troy-aviation.team.status');
 
 
             /*
@@ -216,10 +196,6 @@ Route::patch('/team/{id}/status', [TeamController::class, 'toggleTeamStatus'])
             |--------------------------------------------------------------------------
             */
             Route::get('/about', [AboutUsController::class, 'aboutIndex'])->name('troy-aviation.about.index');
-
-
-
-
             Route::get('/latest-publications', [SocialMediaController::class, 'publicationIndex'])->name('troy-aviation.media.publication-index');
 
 
@@ -272,7 +248,6 @@ Route::patch('/team/{id}/status', [TeamController::class, 'toggleTeamStatus'])
             |--------------------------------------------------------------------------
             */
 
-
             Route::get('/latest-news', [NewsArticlesController::class, 'newsIndex'])->name('media.news-index');
             Route::post('/news', [NewsArticlesController::class, 'storeNews'])->name('media.news.store');
             Route::get('/news/{id}/details', [NewsArticlesController::class, 'showNews'])->name('media.news.show');
@@ -280,9 +255,6 @@ Route::patch('/team/{id}/status', [TeamController::class, 'toggleTeamStatus'])
             Route::put('/news/{id}', [NewsArticlesController::class, 'updateNews'])->name('media.news.update');
             Route::delete('/news/{id}', [NewsArticlesController::class, 'deleteNews'])->name('media.news.destroy');
             Route::patch('/news/{id}/status', [NewsArticlesController::class, 'toggleNewsStatus'])->name('media.news.status');
-
-
-      
            
             /*
             |--------------------------------------------------------------------------
@@ -353,7 +325,6 @@ Route::patch('/team/{id}/status', [TeamController::class, 'toggleTeamStatus'])
             Route::post('/charters/{charter}/quotation', [BookingsController::class, 'issueCharterQuotation'])->name('troy-aviation.charters.quotation');
             Route::delete('/charters/{charter}', [BookingsController::class, 'deleteCharter'])->name('troy-aviation.charters.delete');
 
-  
             /*
             |--------------------------------------------------------------------------
             | GALLERY MANAGEMENT
@@ -376,7 +347,6 @@ Route::patch('/team/{id}/status', [TeamController::class, 'toggleTeamStatus'])
             |--------------------------------------------------------------------------
             */
 
-            // Main document repository
             Route::get('/all-documents', [DocumentsController::class, 'documentIndex'])->name('troy-aviation.documents.index');
             Route::post('/documents/folders', [DocumentsController::class, 'storeFolder'])->name('troy-aviation.documents.folders.store');
             Route::put('/documents/folders/{id}', [DocumentsController::class, 'renameFolder'])->name('troy-aviation.documents.folders.rename');
@@ -397,17 +367,6 @@ Route::patch('/team/{id}/status', [TeamController::class, 'toggleTeamStatus'])
             Route::post('/contacts/{id}/reply', [ContactController::class, 'reply'])->name('troy-aviation.contact.reply');
             Route::delete('/contacts/{id}', [ContactController::class, 'destroy'])->name('troy-aviation.contact.destroy');
 
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | REPORTS
-            |--------------------------------------------------------------------------
-            */
-
-            Route::get('/all-reports', [ReportsController::class, 'reportIndex'])->name('troy-aviation.report.index');
-           
-            
             /*
             |--------------------------------------------------------------------------
             | USERS
@@ -418,15 +377,6 @@ Route::patch('/team/{id}/status', [TeamController::class, 'toggleTeamStatus'])
             Route::get('/users/create', [TroyAviationUsersController::class, 'create'])->name('troy-aviation.users.create');
             Route::get('/users/roles', [TroyAviationUsersController::class, 'roles'])->name('troy-aviation.users.roles');
             Route::post('/users/assign-role', [RolePermissionController::class, 'assignRole']);
-
-            /*
-            |--------------------------------------------------------------------------
-            | SETTINGS
-            |--------------------------------------------------------------------------
-            */
-
-            Route::get('/settings', [SettingController::class, 'settingsIndex'])->name('troy-aviation.settings.index');
-           
 
 
         });

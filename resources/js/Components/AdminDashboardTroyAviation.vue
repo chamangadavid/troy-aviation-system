@@ -3,6 +3,7 @@
 import { ref, computed } from "vue";
 import { Link } from "@inertiajs/vue3";
 
+
 import {
     DashboardOutlined,
     ShoppingOutlined,
@@ -38,8 +39,44 @@ import {
 | PROPS
 |--------------------------------------------------------------------------
 */
+// const props = defineProps({
+//     auth: {
+//         type: Object,
+//         default: () => ({}),
+//     },
+
+//     stats: {
+//         type: Object,
+//         default: () => ({}),
+//     },
+
+//     charts: {
+//         type: Object,
+//         default: () => ({}),
+//     },
+
+//     bookings: {
+//         type: Array,
+//         default: () => [],
+//     },
+
+//     aircrafts: {
+//         type: Array,
+//         default: () => [],
+//     },
+
+//     reports: {
+//         type: Array,
+//         default: () => [],
+//     },
+// });
+
+
 const props = defineProps({
-    auth: { type: Object, default: () => ({}) },
+    auth: {
+        type: Object,
+        default: () => ({}),
+    },
 
     stats: {
         type: Object,
@@ -51,12 +88,14 @@ const props = defineProps({
         default: () => ({}),
     },
 
-    orders: {
+    // Real booking records from Laravel
+    bookings: {
         type: Array,
         default: () => [],
     },
 
-    products: {
+    // Real aircraft records from Laravel
+    aircrafts: {
         type: Array,
         default: () => [],
     },
@@ -120,7 +159,7 @@ const navigation = [
                 label: "About Us",
                 href: "/troy-aviation/about",
             },
-             {
+            {
                 label: "Our Team",
                 href: "/troy-aviation/team",
             },
@@ -293,32 +332,72 @@ const navigation = [
 |--------------------------------------------------------------------------
 */
 const displayedOrders = computed(() => {
-    const source = props.orders || [];
+    const source = Array.isArray(props.bookings)
+        ? props.bookings
+        : [];
 
     if (!search.value.trim()) {
         return source;
     }
 
-    const term = search.value.toLowerCase();
+    const term = search.value.toLowerCase().trim();
 
-    return source.filter((order) => {
+    return source.filter((booking) => {
         return (
-            String(order.id ?? "").toLowerCase().includes(term) ||
-            String(order.booking_number ?? order.order_number ?? "")
+            String(booking.id ?? "")
                 .toLowerCase()
                 .includes(term) ||
-            String(order.customer_name ?? "")
+
+            String(booking.booking_number ?? "")
                 .toLowerCase()
                 .includes(term) ||
-            String(order.aircraft ?? order.aircraft_name ?? "")
+
+            String(booking.customer_name ?? "")
                 .toLowerCase()
                 .includes(term) ||
-            String(order.status ?? "")
+
+            String(booking.email ?? "")
+                .toLowerCase()
+                .includes(term) ||
+
+            String(booking.aircraft ?? "")
+                .toLowerCase()
+                .includes(term) ||
+
+            String(booking.status ?? "")
                 .toLowerCase()
                 .includes(term)
         );
     });
 });
+
+// const displayedOrders = computed(() => {
+//     const source = props.orders || [];
+
+//     if (!search.value.trim()) {
+//         return source;
+//     }
+
+//     const term = search.value.toLowerCase();
+
+//     return source.filter((order) => {
+//         return (
+//             String(order.id ?? "").toLowerCase().includes(term) ||
+//             String(order.booking_number ?? order.order_number ?? "")
+//                 .toLowerCase()
+//                 .includes(term) ||
+//             String(order.customer_name ?? "")
+//                 .toLowerCase()
+//                 .includes(term) ||
+//             String(order.aircraft ?? order.aircraft_name ?? "")
+//                 .toLowerCase()
+//                 .includes(term) ||
+//             String(order.status ?? "")
+//                 .toLowerCase()
+//                 .includes(term)
+//         );
+//     });
+// });
 
 /*
 |--------------------------------------------------------------------------
@@ -326,7 +405,9 @@ const displayedOrders = computed(() => {
 |--------------------------------------------------------------------------
 */
 const displayedProducts = computed(() => {
-    const source = Array.isArray(props.products) ? props.products : [];
+    const source = Array.isArray(props.aircrafts)
+        ? props.aircrafts
+        : [];
 
     if (!search.value.trim()) {
         return source;
@@ -339,15 +420,53 @@ const displayedProducts = computed(() => {
             String(aircraft.name ?? "")
                 .toLowerCase()
                 .includes(term) ||
+
+            String(aircraft.manufacturer ?? "")
+                .toLowerCase()
+                .includes(term) ||
+
+            String(aircraft.model ?? "")
+                .toLowerCase()
+                .includes(term) ||
+
             String(aircraft.registration ?? "")
                 .toLowerCase()
                 .includes(term) ||
+
             String(aircraft.category ?? "")
+                .toLowerCase()
+                .includes(term) ||
+
+            String(aircraft.home_base ?? "")
                 .toLowerCase()
                 .includes(term)
         );
     });
 });
+
+// const displayedProducts = computed(() => {
+//     const source = Array.isArray(props.products) ? props.products : [];
+
+//     if (!search.value.trim()) {
+//         return source;
+//     }
+
+//     const term = search.value.toLowerCase().trim();
+
+//     return source.filter((aircraft) => {
+//         return (
+//             String(aircraft.name ?? "")
+//                 .toLowerCase()
+//                 .includes(term) ||
+//             String(aircraft.registration ?? "")
+//                 .toLowerCase()
+//                 .includes(term) ||
+//             String(aircraft.category ?? "")
+//                 .toLowerCase()
+//                 .includes(term)
+//         );
+//     });
+// });
 
 const feedIcon = (icon) => {
     const icons = {
@@ -391,15 +510,15 @@ const completedOrders = computed(() =>
     )
 );
 
-const revenue = computed(() =>
-    Number(props.stats?.total_revenue ?? 0)
-);
+// const revenue = computed(() =>
+//     Number(props.stats?.total_revenue ?? 0)
+// );
 
-const customers = computed(() =>
-    Number(
-        props.stats?.total_customers ?? props.stats?.total_clients ?? 0
-    )
-);
+// const customers = computed(() =>
+//     Number(
+//         props.stats?.total_customers ?? props.stats?.total_clients ?? 0
+//     )
+// );
 
 const products = computed(() =>
     Number(
@@ -479,6 +598,78 @@ const closeSidebar = () => {
     sidebarOpen.value = false;
     openDropdown.value = null;
 };
+
+
+
+const currentUser = computed(() => props.auth?.user ?? {});
+
+const currentUserName = computed(() =>
+    currentUser.value.name || 'Dashboard User'
+);
+
+const currentUserEmail = computed(() =>
+    currentUser.value.email || ''
+);
+
+const currentUserRole = computed(() => {
+    const roles = props.auth?.roles || [];
+    return roles.length ? roles.join(', ') : 'User';
+});
+
+const userInitials = computed(() => {
+    return currentUserName.value
+        .split(' ')
+        .filter(Boolean)
+        .map(word => word[0])
+        .join('')
+        .substring(0, 2)
+        .toUpperCase();
+});
+
+
+const totalBookings = computed(
+    () => props.stats?.total_bookings ?? 0
+);
+
+const revenue = computed(
+    () => props.stats?.total_revenue ?? 0
+);
+
+const customers = computed(
+    () => props.stats?.total_clients ?? 0
+);
+
+const totalAircrafts = computed(
+    () => props.stats?.total_aircraft ?? 0
+);
+
+/*
+|--------------------------------------------------------------------------
+| AIRCRAFT IMAGE
+|--------------------------------------------------------------------------
+*/
+
+const aircraftImage = (aircraft) => {
+    const image = aircraft.image_url || aircraft.image;
+
+    if (!image) {
+        return null;
+    }
+
+    // Already an absolute URL
+    if (/^https?:\/\//i.test(image)) {
+        return image;
+    }
+
+    // Already a root-relative URL
+    if (image.startsWith('/')) {
+        return image;
+    }
+
+    // Stored relative path
+    return `/storage/${image.replace(/^storage\//, '')}`;
+};
+
 </script>
 
 <template>
@@ -488,30 +679,19 @@ const closeSidebar = () => {
              MOBILE OVERLAY
         ========================================================== -->
         <transition name="fade">
-            <div
-                v-if="sidebarOpen"
-                class="sidebar-overlay"
-                @click="closeSidebar"
-            ></div>
+            <div v-if="sidebarOpen" class="sidebar-overlay" @click="closeSidebar"></div>
         </transition>
 
         <!-- =========================================================
              SIDEBAR
         ========================================================== -->
-        <aside
-            class="admin-sidebar"
-            :class="{ 'sidebar-mobile-open': sidebarOpen }"
-        >
+        <aside class="admin-sidebar" :class="{ 'sidebar-mobile-open': sidebarOpen }">
             <!-- =====================================================
                  LOGO
             ====================================================== -->
             <div class="sidebar-brand">
                 <Link href="/" class="admin-logo">
-                    <img
-                        src="/assets/aaib.png"
-                        alt="Troy Aviation"
-                        class="logo-image"
-                    />
+                    <img src="/assets/aaib.png" alt="Troy Aviation" class="logo-image" />
 
                     <span class="logo-text">
                         <span class="logo-main">TROY</span>
@@ -530,63 +710,37 @@ const closeSidebar = () => {
             <nav class="sidebar-navigation">
                 <p class="nav-heading">MAIN MENU</p>
 
-                <div
-                    v-for="item in navigation"
-                    :key="item.label"
-                    class="nav-item"
-                >
+                <div v-for="item in navigation" :key="item.label" class="nav-item">
                     <!-- NORMAL LINK -->
-                    <Link
-                        v-if="!item.children"
-                        :href="item.href"
-                        class="sidebar-link"
-                        :class="{ active: item.label === 'Dashboard' }"
-                        @click="closeSidebar"
-                    >
+                    <Link v-if="!item.children" :href="item.href" class="sidebar-link"
+                        :class="{ active: item.label === 'Dashboard' }" @click="closeSidebar">
                         <component :is="item.icon" class="sidebar-icon" />
                         <span>{{ item.label }}</span>
                     </Link>
 
                     <!-- DROPDOWN BUTTON -->
-                    <button
-                        v-else
-                        type="button"
-                        class="sidebar-link sidebar-dropdown-trigger"
-                        :class="{
-                            'dropdown-open': openDropdown === item.label,
-                        }"
-                        @click="toggleDropdown(item.label)"
-                    >
+                    <button v-else type="button" class="sidebar-link sidebar-dropdown-trigger" :class="{
+                        'dropdown-open': openDropdown === item.label,
+                    }" @click="toggleDropdown(item.label)">
                         <component :is="item.icon" class="sidebar-icon" />
 
                         <span class="sidebar-link-text">
                             {{ item.label }}
                         </span>
 
-                        <ArrowUpOutlined
-                            class="dropdown-arrow"
-                            :class="{
-                                rotated: openDropdown === item.label,
-                            }"
-                        />
+                        <ArrowUpOutlined class="dropdown-arrow" :class="{
+                            rotated: openDropdown === item.label,
+                        }" />
                     </button>
 
                     <!-- DROPDOWN CHILDREN -->
                     <transition name="sidebar-dropdown">
-                        <div
-                            v-if="
-                                item.children &&
-                                openDropdown === item.label
-                            "
-                            class="sidebar-submenu"
-                        >
-                            <Link
-                                v-for="child in item.children"
-                                :key="child.label"
-                                :href="child.href"
-                                class="sidebar-submenu-link"
-                                @click="closeSidebar"
-                            >
+                        <div v-if="
+                            item.children &&
+                            openDropdown === item.label
+                        " class="sidebar-submenu">
+                            <Link v-for="child in item.children" :key="child.label" :href="child.href"
+                                class="sidebar-submenu-link" @click="closeSidebar">
                                 {{ child.label }}
                             </Link>
                         </div>
@@ -620,10 +774,7 @@ const closeSidebar = () => {
                  TOP HEADER
             ====================================================== -->
             <header class="dashboard-header">
-                <button
-                    class="mobile-menu-button"
-                    @click="sidebarOpen = true"
-                >
+                <button class="mobile-menu-button" @click="sidebarOpen = true">
                     <MenuOutlined />
                 </button>
 
@@ -639,31 +790,57 @@ const closeSidebar = () => {
                     <!-- SEARCH -->
                     <div class="dashboard-search">
                         <SearchOutlined />
-                        <input
-                            v-model="search"
-                            type="text"
-                            placeholder="Search anything"
-                        />
+                        <input v-model="search" type="text" placeholder="Search anything" />
                         <span class="search-shortcut">⌘</span>
                         <span class="search-shortcut">F</span>
                     </div>
-
-                    <!-- UPLOAD PHOTOS -->
-                    <a-tooltip
-                        title="Upload Gallery Photos"
-                        placement="bottom"
-                    >
-                        <Link
-                            href="/troy-aviation/all-gallery"
-                            class="new-action-button"
-                        >
-                            <PlusOutlined />
-                            <span>Add Photos</span>
-                        </Link>
-                    </a-tooltip>
-
+                    
                     <!-- USER ACCOUNT DROPDOWN -->
                     <a-dropdown placement="bottomRight" trigger="click">
+                        <button type="button" class="profile-account">
+                            <span class="profile-avatar">
+                                {{ userInitials }}
+                            </span>
+
+                            <span class="profile-user-details">
+                                <strong>{{ currentUserName }}</strong>
+                                <small>{{ currentUserRole }}</small>
+                            </span>
+
+                            <span class="profile-chevron">⌄</span>
+                        </button>
+
+                        <template #overlay>
+                            <a-menu class="account-menu">
+
+                                <div class="account-dropdown-header">
+                                    <strong>{{ currentUserName }}</strong>
+                                    <small>{{ currentUserEmail }}</small>
+                                    <span>{{ currentUserRole }}</span>
+                                </div>
+
+                                <a-menu-divider />
+
+                                <a-menu-item key="profile">
+                                    <Link :href="route('profile.edit')" class="account-menu-link">
+                                        <UserOutlined />
+                                        <span>My Profile</span>
+                                    </Link>
+                                </a-menu-item>
+
+                                <a-menu-item key="logout">
+                                    <Link :href="route('logout')" method="post" as="button"
+                                        class="account-menu-link logout-link">
+                                        <LogoutOutlined />
+                                        <span>Log Out</span>
+                                    </Link>
+                                </a-menu-item>
+
+                            </a-menu>
+                        </template>
+                    </a-dropdown>
+
+                    <!-- <a-dropdown placement="bottomRight" trigger="click">
                         <a-tooltip title="Account" placement="bottom">
                             <button
                                 type="button"
@@ -698,7 +875,7 @@ const closeSidebar = () => {
                                 </a-menu-item>
                             </a-menu>
                         </template>
-                    </a-dropdown>
+                    </a-dropdown> -->
                 </div>
             </header>
 
@@ -765,7 +942,7 @@ const closeSidebar = () => {
                             <span class="stat-growth"> </span>
                         </div>
                         <p>Aircraft</p>
-                        <h2>{{ products }}</h2>
+                        <h2>{{ totalAircrafts }}</h2>
                     </div>
                 </section>
 
@@ -785,10 +962,7 @@ const closeSidebar = () => {
                                 </p>
                             </div>
 
-                            <a-tooltip
-                                title="More options"
-                                placement="bottom"
-                            >
+                            <a-tooltip title="More options" placement="bottom">
                                 <button class="panel-menu">
                                     <MoreOutlined />
                                 </button>
@@ -796,22 +970,14 @@ const closeSidebar = () => {
                         </div>
 
                         <div class="orders-grid">
-                            <div
-                                v-if="displayedOrders.length === 0"
-                                class="dashboard-empty"
-                            >
+                            <div v-if="displayedOrders.length === 0" class="dashboard-empty">
                                 <ShoppingCartOutlined />
                                 <span>
                                     No recent bookings found.
                                 </span>
                             </div>
 
-                            <div
-                                v-for="order in displayedOrders.slice(0, 4)"
-                                v-else
-                                :key="order.id"
-                                class="order-item"
-                            >
+                            <div v-for="order in displayedOrders.slice(0, 4)" v-else :key="order.id" class="order-item">
                                 <div class="order-product-icon">
                                     <ShoppingOutlined />
                                 </div>
@@ -842,14 +1008,10 @@ const closeSidebar = () => {
                                 </div>
 
                                 <div class="order-status">
-                                    <span
-                                        class="status-badge"
-                                        :class="
-                                            String(order.status)
-                                                .toLowerCase()
-                                                .replace(' ', '-')
-                                        "
-                                    >
+                                    <span class="status-badge" :class="String(order.status)
+                                            .toLowerCase()
+                                            .replace(' ', '-')
+                                        ">
                                         {{ order.status }}
                                     </span>
 
@@ -857,8 +1019,8 @@ const closeSidebar = () => {
                                         {{
                                             formatMoney(
                                                 order.amount ||
-                                                    order.total ||
-                                                    0
+                                                order.total ||
+                                                0
                                             )
                                         }}
                                     </strong>
@@ -888,14 +1050,8 @@ const closeSidebar = () => {
                                     {{ displayedProducts.length }}
                                 </span>
 
-                                <a-tooltip
-                                    title="Add Aircraft"
-                                    placement="bottom"
-                                >
-                                    <Link
-                                        href="/troy-aviation/aircraft/create"
-                                        class="product-add-button"
-                                    >
+                                <a-tooltip title="Add Aircraft" placement="bottom">
+                                    <Link href="/troy-aviation/aircraft/create" class="product-add-button">
                                         <PlusOutlined />
                                     </Link>
                                 </a-tooltip>
@@ -904,31 +1060,32 @@ const closeSidebar = () => {
 
                         <!-- AIRCRAFT LIST -->
                         <div class="products-list">
-                            <div
-                                v-if="displayedProducts.length === 0"
-                                class="product-empty"
-                            >
+                            <div v-if="displayedProducts.length === 0" class="product-empty">
                                 <RocketOutlined />
                                 <span>No aircraft found.</span>
-                                <Link
-                                    href="/troy-aviation/aircraft/create"
-                                    class="empty-product-link"
-                                >
+                                <Link href="/troy-aviation/aircraft/create" class="empty-product-link">
                                     Add your first aircraft
                                 </Link>
                             </div>
 
-                            <Link
-                                v-for="aircraft in displayedProducts.slice(
-                                    0,
-                                    4
-                                )"
-                                :key="aircraft.id"
-                                :href="`/troy-aviation/aircraft/${aircraft.id}/edit`"
-                                class="product-item product-item-link"
-                            >
-                                <!-- IMAGE -->
+                            <Link v-for="aircraft in displayedProducts.slice(0, 4)" :key="aircraft.id"
+                                :href="`/troy-aviation/aircraft/${aircraft.id}`" class="product-item product-item-link">
+
+                                <!-- AIRCRAFT IMAGE -->
                                 <div class="product-image-wrapper">
+
+                                    <img v-if="aircraftImage(aircraft)" :src="aircraftImage(aircraft)"
+                                        :alt="aircraft.name || 'Aircraft'" class="product-image" loading="lazy" @error="(event) => {
+                                            event.target.style.display = 'none';
+                                        }" />
+
+                                    <div v-else class="product-image-placeholder">
+                                        <RocketOutlined />
+                                    </div>
+
+                                </div>
+
+                                <!-- <div class="product-image-wrapper">
                                     <img
                                         v-if="aircraft.image"
                                         :src="
@@ -959,10 +1116,34 @@ const closeSidebar = () => {
                                     >
                                         <RocketOutlined />
                                     </div>
-                                </div>
+                                </div> -->
 
                                 <!-- INFORMATION -->
+                                <!-- INFORMATION -->
                                 <div class="product-information">
+                                    <strong>
+                                        {{ aircraft.name || "Unnamed Aircraft" }}
+                                    </strong>
+
+                                    <span>
+                                        {{ aircraft.manufacturer || "Unknown Manufacturer" }}
+                                        {{ aircraft.model || "" }}
+                                    </span>
+
+                                    <small v-if="aircraft.registration">
+                                        Reg: {{ aircraft.registration }}
+                                    </small>
+
+                                    <small v-if="aircraft.passenger_capacity">
+                                        Capacity: {{ aircraft.passenger_capacity }} passengers
+                                    </small>
+
+                                    <small v-if="aircraft.home_base">
+                                        Base: {{ aircraft.home_base }}
+                                    </small>
+                                </div>
+
+                                <!-- <div class="product-information">
                                     <strong>
                                         {{
                                             aircraft.name ||
@@ -981,7 +1162,7 @@ const closeSidebar = () => {
                                         Reg:
                                         {{ aircraft.registration }}
                                     </small>
-                                </div>
+                                </div> -->
 
                                 <!-- DETAILS -->
                                 <div class="product-details">
@@ -994,21 +1175,19 @@ const closeSidebar = () => {
                                             }}
                                         </strong>
 
-                                        <small
-                                            v-if="
-                                                aircraft.sale_price !==
-                                                    null &&
-                                                aircraft.sale_price !==
-                                                    undefined &&
-                                                Number(
-                                                    aircraft.sale_price
-                                                ) <
-                                                    Number(
-                                                        aircraft.price ??
-                                                            0
-                                                    )
-                                            "
-                                        >
+                                        <small v-if="
+                                            aircraft.sale_price !==
+                                            null &&
+                                            aircraft.sale_price !==
+                                            undefined &&
+                                            Number(
+                                                aircraft.sale_price
+                                            ) <
+                                            Number(
+                                                aircraft.price ??
+                                                0
+                                            )
+                                        ">
                                             {{
                                                 formatMoney(
                                                     aircraft.price
@@ -1017,36 +1196,21 @@ const closeSidebar = () => {
                                         </small>
                                     </div>
 
-                                    <span
-                                        class="product-stock"
-                                        :class="
-                                            availabilityClass(aircraft)
-                                        "
-                                    >
+                                    <span class="product-stock" :class="availabilityClass(aircraft)
+                                        ">
                                         {{ availabilityLabel(aircraft) }}
                                     </span>
                                 </div>
 
                                 <!-- STATUS -->
                                 <div class="product-status">
-                                    <span
-                                        v-if="aircraft.is_featured"
-                                        class="featured-badge"
-                                    >
+                                    <span v-if="aircraft.is_featured" class="featured-badge">
                                         Featured
                                     </span>
 
-                                    <span
-                                        v-if="aircraft.is_active"
-                                        class="active-dot"
-                                        title="Active"
-                                    ></span>
+                                    <span v-if="aircraft.is_active" class="active-dot" title="Active"></span>
 
-                                    <span
-                                        v-else
-                                        class="inactive-dot"
-                                        title="Inactive"
-                                    ></span>
+                                    <span v-else class="inactive-dot" title="Inactive"></span>
                                 </div>
 
                                 <!-- ARROW -->
@@ -1076,10 +1240,7 @@ const closeSidebar = () => {
                             </p>
                         </div>
 
-                        <a-tooltip
-                            title="More options"
-                            placement="bottom"
-                        >
+                        <a-tooltip title="More options" placement="bottom">
                             <button class="panel-menu">
                                 <MoreOutlined />
                             </button>
@@ -1087,15 +1248,8 @@ const closeSidebar = () => {
                     </div>
 
                     <div class="reports-grid">
-                        <div
-                            v-for="(report, index) in displayedReports"
-                            :key="index"
-                            class="report-item"
-                        >
-                            <div
-                                class="report-file"
-                                :class="report.type.toLowerCase()"
-                            >
+                        <div v-for="(report, index) in displayedReports" :key="index" class="report-item">
+                            <div class="report-file" :class="report.type.toLowerCase()">
                                 <FileTextOutlined />
                                 <span>{{ report.type }}</span>
                             </div>
@@ -1107,24 +1261,14 @@ const closeSidebar = () => {
 
                             <div class="report-actions">
                                 <a-tooltip title="View Report" placement="top">
-                                    <a
-                                        :href="report.url"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        class="report-action-button"
-                                    >
+                                    <a :href="report.url" target="_blank" rel="noopener noreferrer"
+                                        class="report-action-button">
                                         <EyeOutlined />
                                     </a>
                                 </a-tooltip>
 
-                                <a-tooltip
-                                    title="Download Report"
-                                    placement="top"
-                                >
-                                    <a
-                                        :href="report.download_url"
-                                        class="report-action-button"
-                                    >
+                                <a-tooltip title="Download Report" placement="top">
+                                    <a :href="report.download_url" class="report-action-button">
                                         <DownloadOutlined />
                                     </a>
                                 </a-tooltip>
@@ -1150,10 +1294,7 @@ const closeSidebar = () => {
                         </div>
 
                         <div class="progress-bar">
-                            <div
-                                class="progress-value"
-                                style="width: 86%"
-                            ></div>
+                            <div class="progress-value" style="width: 86%"></div>
                         </div>
                     </div>
 
@@ -1201,6 +1342,7 @@ const closeSidebar = () => {
     line-height: 1;
     display: block;
 }
+
 .logo-asara {
     font-family: "Times New Roman", Times, serif;
     font-size: 14px;
@@ -1631,6 +1773,76 @@ const closeSidebar = () => {
     background: #043e3b;
 }
 
+.profile-account {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 10px;
+    border: 1px solid #e5e7eb;
+    border-radius: 9px;
+    background: #fff;
+    cursor: pointer;
+    text-align: left;
+}
+
+.profile-avatar {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #064f4c;
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.profile-user-details {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.profile-user-details strong {
+    color: #222;
+    font-size: 11px;
+}
+
+.profile-user-details small {
+    color: #888;
+    font-size: 9px;
+}
+
+.profile-chevron {
+    color: #888;
+    font-size: 16px;
+}
+
+.account-dropdown-header {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 12px 15px;
+}
+
+.account-dropdown-header strong {
+    color: #111827;
+    font-size: 13px;
+}
+
+.account-dropdown-header small {
+    color: #6b7280;
+    font-size: 11px;
+}
+
+.account-dropdown-header span {
+    color: #064f4c;
+    font-size: 10px;
+    font-weight: 600;
+}
+
 /* =========================================================
    MOBILE MENU
 ========================================================= */
@@ -1710,11 +1922,7 @@ const closeSidebar = () => {
     position: relative;
     display: grid;
     grid-template-columns:
-        58px
-        minmax(140px, 1fr)
-        auto
-        auto
-        30px;
+        58px minmax(140px, 1fr) auto auto 30px;
     align-items: center;
     gap: 14px;
     width: 100%;
@@ -1904,7 +2112,7 @@ const closeSidebar = () => {
     text-align: center;
 }
 
-.product-empty > .anticon {
+.product-empty>.anticon {
     font-size: 32px;
 }
 
@@ -2414,10 +2622,7 @@ const closeSidebar = () => {
 @media (max-width: 900px) {
     .product-item {
         grid-template-columns:
-            50px
-            minmax(120px, 1fr)
-            auto
-            25px;
+            50px minmax(120px, 1fr) auto 25px;
     }
 
     .product-status {
@@ -2565,9 +2770,7 @@ const closeSidebar = () => {
 @media (max-width: 600px) {
     .product-item {
         grid-template-columns:
-            48px
-            minmax(0, 1fr)
-            25px;
+            48px minmax(0, 1fr) 25px;
         gap: 10px;
         padding: 12px;
     }
@@ -2624,7 +2827,7 @@ const closeSidebar = () => {
 
     .progress-card {
         flex-wrap: wrap;
-    } 
+    }
 
     .progress-bar {
         flex-basis: 100%;
