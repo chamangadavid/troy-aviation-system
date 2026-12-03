@@ -1,4 +1,4 @@
-
+<!-- resources\js\Pages\Site\Team.vue -->
 <script setup>
 import { Head } from '@inertiajs/vue3'
 import Header from '@/Components/Header.vue'
@@ -12,44 +12,82 @@ import {
     GlobalOutlined,
 } from '@ant-design/icons-vue'
 
-const teamMembers = [
-    {
-        name: 'Name to be added',
-        position: 'Chief Executive Officer',
-        department: 'Executive Leadership',
-        initials: 'CEO',
-        image: null,
-        email: '',
-        linkedin: '',
+
+/*
+|--------------------------------------------------------------------------
+| PROPS
+|--------------------------------------------------------------------------
+*/
+
+const props = defineProps({
+
+    teamMembers: {
+        type: Array,
+        default: () => [],
     },
-    {
-        name: 'Name to be added',
-        position: 'Director of Operations',
-        department: 'Operations',
-        initials: 'DO',
-        image: null,
-        email: '',
-        linkedin: '',
-    },
-    {
-        name: 'Name to be added',
-        position: 'Finance Director',
-        department: 'Finance',
-        initials: 'FD',
-        image: null,
-        email: '',
-        linkedin: '',
-    },
-    {
-        name: 'Name to be added',
-        position: 'Commercial Director',
-        department: 'Commercial',
-        initials: 'CD',
-        image: null,
-        email: '',
-        linkedin: '',
-    },
-]
+
+})
+
+
+/*
+|--------------------------------------------------------------------------
+| TEAM MEMBER HELPERS
+|--------------------------------------------------------------------------
+*/
+
+const getInitials = (member) => {
+
+    if (member.initials) {
+        return member.initials
+    }
+
+    return (member.name || '')
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(word => word.charAt(0).toUpperCase())
+        .join('')
+
+}
+
+// const teamMembers = [
+//     {
+//         name: 'Name to be added',
+//         position: 'Chief Executive Officer',
+//         department: 'Executive Leadership',
+//         initials: 'CEO',
+//         image: null,
+//         email: '',
+//         linkedin: '',
+//     },
+//     {
+//         name: 'Name to be added',
+//         position: 'Director of Operations',
+//         department: 'Operations',
+//         initials: 'DO',
+//         image: null,
+//         email: '',
+//         linkedin: '',
+//     },
+//     {
+//         name: 'Name to be added',
+//         position: 'Finance Director',
+//         department: 'Finance',
+//         initials: 'FD',
+//         image: null,
+//         email: '',
+//         linkedin: '',
+//     },
+//     {
+//         name: 'Name to be added',
+//         position: 'Commercial Director',
+//         department: 'Commercial',
+//         initials: 'CD',
+//         image: null,
+//         email: '',
+//         linkedin: '',
+//     },
+// ]
 
 const values = [
     {
@@ -135,7 +173,142 @@ const values = [
         </section>
 
         <!-- LEADERSHIP TEAM -->
-        <section id="leadership" class="leadership-section">
+         <!-- =====================================================
+     LEADERSHIP TEAM
+====================================================== -->
+
+<section id="leadership" class="leadership-section">
+
+    <div class="section-heading">
+
+        <span class="section-eyebrow">
+            MEET THE PEOPLE
+        </span>
+
+        <h2>
+            Our Leadership & Management
+        </h2>
+
+        <p>
+            The individuals guiding our strategy, operations and
+            commitment to aviation excellence.
+        </p>
+
+    </div>
+
+
+    <!-- TEAM MEMBERS -->
+
+    <div v-if="teamMembers.length" class="team-grid">
+
+        <article
+            v-for="(member, index) in teamMembers"
+            :key="member.id"
+            class="team-card"
+        >
+
+            <!-- PROFILE IMAGE -->
+
+            <div class="member-photo">
+
+                <img
+                    v-if="member.image_url"
+                    :src="member.image_url"
+                    :alt="member.name"
+                    loading="lazy"
+                />
+
+                <div v-else class="photo-placeholder">
+
+                    <span>
+                        {{ getInitials(member) }}
+                    </span>
+
+                </div>
+
+
+                <!-- NUMBER -->
+
+                <div class="photo-number">
+                    {{ String(index + 1).padStart(2, '0') }}
+                </div>
+
+
+                <!-- SOCIAL LINKS -->
+
+                <div class="member-overlay">
+
+                    <a
+                        v-if="member.linkedin"
+                        :href="member.linkedin"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="LinkedIn profile"
+                    >
+                        <LinkedinOutlined />
+                    </a>
+
+
+                    <a
+                        v-if="member.email"
+                        :href="`mailto:${member.email}`"
+                        aria-label="Email team member"
+                    >
+                        <MailOutlined />
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- MEMBER INFORMATION -->
+
+            <div class="member-details">
+
+                <span class="member-department">
+                    {{ member.department || 'Troy Aviation' }}
+                </span>
+
+                <h3>
+                    {{ member.name }}
+                </h3>
+
+                <p>
+                    {{ member.position }}
+                </p>
+
+                <div class="member-divider"></div>
+
+            </div>
+
+        </article>
+
+    </div>
+
+
+    <!-- EMPTY STATE -->
+
+    <div v-else class="empty-team">
+
+        <div class="empty-team-icon">
+            <TeamOutlined />
+        </div>
+
+        <h3>
+            Our team is growing
+        </h3>
+
+        <p>
+            Our team profiles will be available here soon.
+            Please check back for updates.
+        </p>
+
+    </div>
+
+</section>
+
+        <!-- <section id="leadership" class="leadership-section">
             <div class="section-heading">
                 <span class="section-eyebrow">MEET THE PEOPLE</span>
                 <h2>Our Leadership & Management</h2>
@@ -200,7 +373,7 @@ const values = [
                     </div>
                 </article>
             </div>
-        </section>
+        </section> -->
 
 
         <!-- CTA -->
@@ -588,6 +761,48 @@ const values = [
     line-height: 1.8;
 }
 
+
+/*
+|--------------------------------------------------------------------------
+| EMPTY TEAM STATE
+|--------------------------------------------------------------------------
+*/
+
+.empty-team {
+    max-width: 550px;
+    margin: 0 auto;
+    padding: 65px 25px;
+    text-align: center;
+    background: white;
+    border: 1px solid #e5eaf1;
+    border-radius: 8px;
+}
+
+.empty-team-icon {
+    width: 75px;
+    height: 75px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 22px;
+    border-radius: 50%;
+    background: #102a4c;
+    color: #d4af37;
+    font-size: 30px;
+}
+
+.empty-team h3 {
+    margin-bottom: 10px;
+    color: #102a4c;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.empty-team p {
+    margin: 0;
+    color: #718096;
+    font-size: 14px;
+    line-height: 1.8;
+}
 /* CTA */
 .team-cta {
     position: relative;

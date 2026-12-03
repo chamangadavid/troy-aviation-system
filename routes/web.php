@@ -24,6 +24,7 @@ use App\Http\Controllers\MyTroyAviation\NewsArticlesController;
 use App\Http\Controllers\MyTroyAviation\EventsController;
 use App\Http\Controllers\MyTroyAviation\FaqController;
 use App\Http\Controllers\MyTroyAviation\PartnersController;
+use App\Http\Controllers\MyTroyAviation\TeamController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
@@ -53,6 +54,19 @@ use Inertia\Inertia;
     | PUBLIC  API
     |--------------------------------------------------------------------------
     */
+    /*
+|--------------------------------------------------------------------------
+| PUBLIC TEAM PAGE
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/public/team', [
+    TeamController::class,
+    'publicTeamPage'
+])->name('site.team');
+
+
+    //Route::get('/our-team', [AboutUsController::class, 'teamSite'])->name('site.team');
     Route::get('/our-team', [AboutUsController::class, 'teamSite'])->name('site.team');
     Route::get('/about-us', [AboutUsController::class, 'aboutSite'])->name('site.about');
     Route::get('/commercial-services', [CommercialFlightController::class, 'commercialSite'])->name('site.commercial');
@@ -68,16 +82,7 @@ use Inertia\Inertia;
     Route::post('/charter-requests', [BookingsController::class,  'storeCharter'])->name('troy-aviation.charter.store');
     Route::get('/flight-schedules', [FlightScheduleController::class, 'schedulesSite'])->name('site.schedules');
     Route::get('/api/public/news', [NewsArticlesController::class, 'publicNewsIndex'])->name('public.news.index');
-/*
-|--------------------------------------------------------------------------
-| PUBLIC PARTNERS API
-|--------------------------------------------------------------------------
-*/
-
-Route::get('/api/public/partners', [
-    PartnersController::class,
-    'publicPartnersIndex'
-])->name('public.partners.index');
+    Route::get('/api/public/partners', [PartnersController::class, 'publicPartnersIndex'])->name('public.partners.index');
 
     /*
     |--------------------------------------------------------------------------
@@ -116,17 +121,9 @@ Route::get('/api/public/partners', [
     })->name('eventDetails');
 
 
-
-
     Route::get('/faqs', function () {
         return Inertia::render('Site/Faqs');
     })->name('faqDetails');
-
-
-
-     
-
-
 
 
     Route::get('/booking', function () {
@@ -171,73 +168,78 @@ Route::get('/api/public/partners', [
 
         Route::prefix('troy-aviation')->group(function () {
 
-        // Route::get('/partners', [PartnersController::class, 'partnersIndex'])->name('troy-aviation.partners.index');
+
+            /*
+            |--------------------------------------------------------------------------
+            | TEAM
+            |--------------------------------------------------------------------------
+            */
+
+           // Route::get('/team', [TeamController::class, 'teamIndex'])->name('team.index');
 
 
-  
 
-    /*
-    |--------------------------------------------------------------------------
-    | PARTNERS MANAGEMENT
-    |--------------------------------------------------------------------------
-    */
+/*
+|--------------------------------------------------------------------------
+| TEAM MANAGEMENT
+|--------------------------------------------------------------------------
+*/
 
+Route::get('/team', [TeamController::class, 'teamIndex'])
+    ->name('troy-aviation.team.index');
 
-    
-    // Partners dashboard
-    Route::get('/partners', [
-        PartnersController::class,
-        'partnersIndex'
-    ])->name('troy-aviation.partners.index');
+Route::post('/team', [TeamController::class, 'storeTeam'])
+    ->name('troy-aviation.team.store');
 
-    Route::get(
-    '/partners/data',
-    [PartnersController::class, 'getPartners']
-);
+Route::get('/team/{id}', [TeamController::class, 'showTeam'])
+    ->name('troy-aviation.team.show');
 
-    // Create partner
-    Route::post('/partners', [
-        PartnersController::class,
-        'storePartner'
-    ])->name('troy-aviation.partners.store');
+Route::get('/team/{id}/edit', [TeamController::class, 'editTeam'])
+    ->name('troy-aviation.team.edit');
 
-    // View partner
-    Route::get('/partners/{id}', [
-        PartnersController::class,
-        'showPartner'
-    ])->name('troy-aviation.partners.show');
+Route::post('/team/{id}', [TeamController::class, 'updateTeam'])
+    ->name('troy-aviation.team.update');
 
-    // Edit partner
-    Route::get('/partners/{id}/edit', [
-        PartnersController::class,
-        'editPartner'
-    ])->name('troy-aviation.partners.edit');
+Route::delete('/team/{id}', [TeamController::class, 'deleteTeam'])
+    ->name('troy-aviation.team.destroy');
 
-    // Update partner
-    Route::put('/partners/{id}', [
-        PartnersController::class,
-        'updatePartner'
-    ])->name('troy-aviation.partners.update');
-
-    // Delete partner
-    Route::delete('/partners/{id}', [
-        PartnersController::class,
-        'deletePartner'
-    ])->name('troy-aviation.partners.destroy');
-
-    // Activate / deactivate partner
-    Route::patch('/partners/{id}/status', [
-        PartnersController::class,
-        'togglePartnerStatus'
-    ])->name('troy-aviation.partners.status');
+Route::patch('/team/{id}/status', [TeamController::class, 'toggleTeamStatus'])
+    ->name('troy-aviation.team.status');
 
 
 
 
-            
+
+            /*
+            |--------------------------------------------------------------------------
+            | ABOUT US
+            |--------------------------------------------------------------------------
+            */
+            Route::get('/about', [AboutUsController::class, 'aboutIndex'])->name('troy-aviation.about.index');
+
+
+
+
             Route::get('/latest-publications', [SocialMediaController::class, 'publicationIndex'])->name('troy-aviation.media.publication-index');
-           
-           
+
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | PARTNERS MANAGEMENT
+            |--------------------------------------------------------------------------
+            */
+
+            Route::get('/partners', [PartnersController::class, 'partnersIndex'])->name('troy-aviation.partners.index');
+            Route::get('/partners/data', [PartnersController::class, 'getPartners']);
+            Route::post('/partners', [PartnersController::class, 'storePartner'])->name('troy-aviation.partners.store');
+            Route::get('/partners/{id}', [PartnersController::class, 'showPartner'])->name('troy-aviation.partners.show');
+            Route::get('/partners/{id}/edit', [PartnersController::class, 'editPartner'])->name('troy-aviation.partners.edit');
+            Route::put('/partners/{id}', [PartnersController::class, 'updatePartner'])->name('troy-aviation.partners.update');
+            Route::delete('/partners/{id}', [PartnersController::class, 'deletePartner'])->name('troy-aviation.partners.destroy');
+            Route::patch('/partners/{id}/status', [PartnersController::class, 'togglePartnerStatus'])->name('troy-aviation.partners.status');
+
+
             /*
             |--------------------------------------------------------------------------
             | FAQ MANAGEMENT
@@ -280,26 +282,8 @@ Route::get('/api/public/partners', [
             Route::patch('/news/{id}/status', [NewsArticlesController::class, 'toggleNewsStatus'])->name('media.news.status');
 
 
-            /*
-            |--------------------------------------------------------------------------
-            | ABOUT US
-            |--------------------------------------------------------------------------
-            */
-
-            Route::get('/about', [AboutUsController::class, 'aboutIndex'])->name('troy-aviation.about.index');
-
+      
            
-            /*
-            |--------------------------------------------------------------------------
-            | PRODUCTS
-            |--------------------------------------------------------------------------
-            */
-
-           
-            Route::get('/cargo', [ProductsController::class, 'cargoIndex'])->name('troy-aviation.products.cargo-index');
-            Route::get('/commercial-flight', [CommercialFlightController::class, 'comercialIndex'])->name('troy-aviation.products.commercial-index');
-
-  
             /*
             |--------------------------------------------------------------------------
             | TROY AVIATION - FLEET MANAGEMENT
