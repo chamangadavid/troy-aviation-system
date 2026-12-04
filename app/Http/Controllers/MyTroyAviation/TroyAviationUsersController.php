@@ -33,6 +33,6 @@ class TroyAviationUsersController extends Controller
      */
     public function roles()
     {
-        return Inertia::render('MyFashions/Users/Roles');
+        return Inertia::render('MyTroy-Aviation/Users/Roles');
     }
 }

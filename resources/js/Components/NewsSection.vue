@@ -1,69 +1,34 @@
-
+<!-- resources\js\Components\NewsSection.vue -->
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from "vue";
+import { Head, Link } from "@inertiajs/vue3";
+import axios from "axios";
 
-const news = [
-    {
-        image: "/assets/news/news-01.png",
-        category: "Aviation",
-        date: "Industry News",
-        title: "Advancing Aviation Excellence",
-        description: "Discover the latest developments shaping the aviation industry and our commitment to operational excellence."
-    },
-    {
-        image: "/assets/news/news-02.png",
-        category: "Operations",
-        date: "Company Updates",
-        title: "Delivering Exceptional Air Services",
-        description: "Learn how our aviation operations continue to deliver reliable, efficient and professional services."
-    },
-    {
-        image: "/assets/news/news-03.png",
-        category: "Technology",
-        date: "Innovation",
-        title: "The Future of Aviation Technology",
-        description: "Exploring modern aviation solutions, innovation and emerging technologies transforming the industry."
-    },
-    {
-        image: "/assets/news/news-04.jpg",
-        category: "Safety",
-        date: "Safety Updates",
-        title: "Safety at the Heart of Everything",
-        description: "Our commitment to aviation safety, professionalism and continuous operational improvement."
-    },
-    {
-        image: "/assets/news/news-05.jpg",
-        category: "Private Aviation",
-        date: "Services",
-        title: "Redefining Private Aviation",
-        description: "Experience professional private aviation services designed around comfort, flexibility and excellence."
-    },
-    {
-        image: "/assets/news/news-06.png",
-        category: "Cargo",
-        date: "Logistics",
-        title: "Connecting Businesses Through Air",
-        description: "Discover the role of efficient air cargo services in connecting businesses and communities."
-    },
-    {
-        image: "/assets/news/news-07.jpg",
-        category: "Training",
-        date: "Academy",
-        title: "Developing Tomorrow's Aviation Leaders",
-        description: "Building aviation expertise through professional training, knowledge and practical experience."
-    },
-    {
-        image: "/assets/news/news-08.jpg",
-        category: "Drones",
-        date: "Innovation",
-        title: "Expanding Possibilities with Drones",
-        description: "Discover new possibilities in aerial technology and professional drone operations."
-    }
-];
+const news = ref([]);
+const loading = ref(true);
+const error = ref(null);
 
 const currentIndex = ref(0);
 const visibleCount = ref(3);
 let timer = null;
+
+const fetchNews = async () => {
+    try {
+        loading.value = true;
+
+        const response = await axios.get("/api/public/news");
+
+        if (response.data.success) {
+            news.value = response.data.data;
+        }
+
+    } catch (err) {
+        console.error("Failed to fetch news:", err);
+        error.value = "Unable to load news at the moment.";
+    } finally {
+        loading.value = false;
+    }
+};
 
 const updateVisibleCount = () => {
     if (window.innerWidth <= 600) {
@@ -75,7 +40,7 @@ const updateVisibleCount = () => {
     }
 };
 
-const maxIndex = () => Math.max(0, news.length - visibleCount.value);
+const maxIndex = () => Math.max(0, news.value.length - visibleCount.value);
 
 const next = () => {
     currentIndex.value =
@@ -88,16 +53,22 @@ const previous = () => {
 };
 
 const startAutoplay = () => {
-    timer = setInterval(next, 5500);
+    stopAutoplay();
+
+    if (news.value.length > visibleCount.value) {
+        timer = setInterval(next, 5500);
+    }
 };
 
 const stopAutoplay = () => {
     clearInterval(timer);
 };
 
-onMounted(() => {
+onMounted(async () => {
     updateVisibleCount();
     window.addEventListener("resize", updateVisibleCount);
+
+    await fetchNews();
     startAutoplay();
 });
 
@@ -125,20 +96,64 @@ onBeforeUnmount(() => {
                 <div class="gold-divider"></div>
             </div>
 
-            <div
-                class="news-slider"
-                @mouseenter="stopAutoplay"
-                @mouseleave="startAutoplay"
-            >
+            <div v-if="loading" class="text-center">
+                Loading latest news...
+            </div>
+
+            <div v-else-if="error" class="text-center">
+                {{ error }}
+            </div>
+
+            <div v-else-if="news.length === 0" class="text-center">
+                No published news available at the moment.
+            </div>
+
+            <div v-else-if="news.length > 0" class="news-slider" @mouseenter="stopAutoplay" @mouseleave="startAutoplay">
                 <div class="news-track-wrapper">
 
-                    <div
-                        class="news-track"
-                        :style="{
-                            transform: `translateX(-${currentIndex * (100 / visibleCount)}%)`
-                        }"
-                    >
-                        <article
+                    <div class="news-track" :style="{
+                        transform: `translateX(-${currentIndex * (100 / visibleCount)}%)`
+                    }">
+                        <article v-for="(item, index) in news" :key="item.id" class="news-card">
+                            <div class="news-image-wrapper">
+                                <img :src="item.featured_image
+                                    ? `/storage/${item.featured_image}`
+                                    : '/assets/news/news-01.png'" :alt="item.title" />
+
+                                <span class="news-category">
+                                    {{ item.category }}
+                                </span>
+                            </div>
+
+                            <div class="news-content">
+
+                                <span class="news-date">
+                                    {{ item.published_at
+                                        ? new Date(item.published_at).toLocaleDateString()
+                                    : '' }}
+                                </span>
+
+                                <h3>{{ item.title }}</h3>
+
+                                <p>{{ item.excerpt }}</p>
+
+                                <!-- <a :href="`/news/${item.slug}`" class="read-more">
+                                    Discover More
+                                    <span>→</span>
+                                </a> -->
+
+                                 <Link
+                                :href="`/news/${item.slug}`"
+                                class="read-more"
+                            >
+                                <span>Discover More</span>
+                                <span class="read-arrow">→</span>
+                            </Link>
+
+                            </div>
+                        </article>
+
+                        <!-- <article
                             v-for="(item, index) in news"
                             :key="index"
                             class="news-card"
@@ -167,7 +182,7 @@ onBeforeUnmount(() => {
                                 </a>
 
                             </div>
-                        </article>
+                        </article> -->
                     </div>
 
                 </div>
@@ -175,12 +190,8 @@ onBeforeUnmount(() => {
                 <div class="slider-controls">
 
                     <div class="slider-progress">
-                        <span
-                            v-for="(_, index) in maxIndex() + 1"
-                            :key="index"
-                            :class="{ active: currentIndex === index }"
-                            @click="currentIndex = index"
-                        ></span>
+                        <span v-for="(_, index) in maxIndex() + 1" :key="index"
+                            :class="{ active: currentIndex === index }" @click="currentIndex = index"></span>
                     </div>
 
                     <div class="navigation-buttons">

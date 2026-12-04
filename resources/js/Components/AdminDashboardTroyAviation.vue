@@ -2,8 +2,6 @@
 <script setup>
 import { ref, computed } from "vue";
 import { Link } from "@inertiajs/vue3";
-
-
 import {
     DashboardOutlined,
     ShoppingOutlined,
@@ -34,43 +32,6 @@ import {
     ScheduleOutlined,
 } from "@ant-design/icons-vue";
 
-/*
-|--------------------------------------------------------------------------
-| PROPS
-|--------------------------------------------------------------------------
-*/
-// const props = defineProps({
-//     auth: {
-//         type: Object,
-//         default: () => ({}),
-//     },
-
-//     stats: {
-//         type: Object,
-//         default: () => ({}),
-//     },
-
-//     charts: {
-//         type: Object,
-//         default: () => ({}),
-//     },
-
-//     bookings: {
-//         type: Array,
-//         default: () => [],
-//     },
-
-//     aircrafts: {
-//         type: Array,
-//         default: () => [],
-//     },
-
-//     reports: {
-//         type: Array,
-//         default: () => [],
-//     },
-// });
-
 
 const props = defineProps({
     auth: {
@@ -88,13 +49,11 @@ const props = defineProps({
         default: () => ({}),
     },
 
-    // Real booking records from Laravel
     bookings: {
         type: Array,
         default: () => [],
     },
 
-    // Real aircraft records from Laravel
     aircrafts: {
         type: Array,
         default: () => [],
@@ -106,19 +65,12 @@ const props = defineProps({
     },
 });
 
-/*
-|--------------------------------------------------------------------------
-| SIDEBAR
-|--------------------------------------------------------------------------
-*/
-const sidebarOpen = ref(false);
 
-/*
-|--------------------------------------------------------------------------
-| DROPDOWN
-|--------------------------------------------------------------------------
-*/
+const sidebarOpen = ref(false);
 const openDropdown = ref(null);
+const search = ref("");
+
+
 
 const toggleDropdown = (label) => {
     openDropdown.value =
@@ -128,13 +80,6 @@ const toggleDropdown = (label) => {
 const closeDropdown = () => {
     openDropdown.value = null;
 };
-
-/*
-|--------------------------------------------------------------------------
-| SEARCH
-|--------------------------------------------------------------------------
-*/
-const search = ref("");
 
 /*
 |--------------------------------------------------------------------------
@@ -155,10 +100,6 @@ const navigation = [
         label: "About Us",
         icon: TeamOutlined,
         children: [
-            {
-                label: "About Us",
-                href: "/troy-aviation/about",
-            },
             {
                 label: "Our Team",
                 href: "/troy-aviation/team",
@@ -181,15 +122,6 @@ const navigation = [
                 label: "All Aircraft",
                 href: "/troy-aviation/aircraft",
             },
-            // {
-            //     label: "Commercial Flights",
-            //     href: "/troy-aviation/commercial-flight",
-            // },
-            // {
-            //     label: "Cargo Aircraft",
-            //     href: "/troy-aviation/cargo",
-            // },
-
         ],
     },
 
@@ -371,34 +303,6 @@ const displayedOrders = computed(() => {
     });
 });
 
-// const displayedOrders = computed(() => {
-//     const source = props.orders || [];
-
-//     if (!search.value.trim()) {
-//         return source;
-//     }
-
-//     const term = search.value.toLowerCase();
-
-//     return source.filter((order) => {
-//         return (
-//             String(order.id ?? "").toLowerCase().includes(term) ||
-//             String(order.booking_number ?? order.order_number ?? "")
-//                 .toLowerCase()
-//                 .includes(term) ||
-//             String(order.customer_name ?? "")
-//                 .toLowerCase()
-//                 .includes(term) ||
-//             String(order.aircraft ?? order.aircraft_name ?? "")
-//                 .toLowerCase()
-//                 .includes(term) ||
-//             String(order.status ?? "")
-//                 .toLowerCase()
-//                 .includes(term)
-//         );
-//     });
-// });
-
 /*
 |--------------------------------------------------------------------------
 | AIRCRAFT FEED (was: product feed)
@@ -444,30 +348,6 @@ const displayedProducts = computed(() => {
     });
 });
 
-// const displayedProducts = computed(() => {
-//     const source = Array.isArray(props.products) ? props.products : [];
-
-//     if (!search.value.trim()) {
-//         return source;
-//     }
-
-//     const term = search.value.toLowerCase().trim();
-
-//     return source.filter((aircraft) => {
-//         return (
-//             String(aircraft.name ?? "")
-//                 .toLowerCase()
-//                 .includes(term) ||
-//             String(aircraft.registration ?? "")
-//                 .toLowerCase()
-//                 .includes(term) ||
-//             String(aircraft.category ?? "")
-//                 .toLowerCase()
-//                 .includes(term)
-//         );
-//     });
-// });
-
 const feedIcon = (icon) => {
     const icons = {
         order: ShoppingCartOutlined,
@@ -510,15 +390,6 @@ const completedOrders = computed(() =>
     )
 );
 
-// const revenue = computed(() =>
-//     Number(props.stats?.total_revenue ?? 0)
-// );
-
-// const customers = computed(() =>
-//     Number(
-//         props.stats?.total_customers ?? props.stats?.total_clients ?? 0
-//     )
-// );
 
 const products = computed(() =>
     Number(
@@ -794,7 +665,7 @@ const aircraftImage = (aircraft) => {
                         <span class="search-shortcut">⌘</span>
                         <span class="search-shortcut">F</span>
                     </div>
-                    
+
                     <!-- USER ACCOUNT DROPDOWN -->
                     <a-dropdown placement="bottomRight" trigger="click">
                         <button type="button" class="profile-account">
@@ -1009,8 +880,8 @@ const aircraftImage = (aircraft) => {
 
                                 <div class="order-status">
                                     <span class="status-badge" :class="String(order.status)
-                                            .toLowerCase()
-                                            .replace(' ', '-')
+                                        .toLowerCase()
+                                        .replace(' ', '-')
                                         ">
                                         {{ order.status }}
                                     </span>

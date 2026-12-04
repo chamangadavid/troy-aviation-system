@@ -7,7 +7,7 @@
             <div class="about-image-wrapper">
                 <div class="image-frame">
                     <img
-                        src="/assets/bg-00.png"
+                        src="/assets/cargos.jpg"
                         alt="Troy Aviation aircraft and aviation operations"
                         class="about-image"
                     />
@@ -42,13 +42,13 @@
                     innovation and an uncompromising dedication to safety.
                 </p>
 
-                <p class="about-description">
+                <!-- <p class="about-description">
                     With 20 years of expertise, our dedicated team brings
                     together highly skilled pilots, engineers and operational
                     leaders. We combine experience, precision and passion
                     to provide reliable aviation solutions tailored to
                     the needs of our clients.
-                </p>
+                </p> -->
 
                 <div class="about-divider"></div>
 
@@ -69,11 +69,6 @@
                         </div>
                     </div>
                 </div>
-
-                <a href="#contact" class="about-button">
-                    Discover More
-                    <span>→</span>
-                </a>
             </div>
 
         </div>
@@ -107,7 +102,7 @@
 
 .image-frame {
     position: relative;
-    height: 540px;
+    height: 440px;
     overflow: hidden;
     background: #071b35;
 }

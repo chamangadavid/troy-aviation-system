@@ -1,8 +1,22 @@
+
 <script setup>
 import { ref, onMounted, h, computed } from 'vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import MyTroyAviationLayout from '@/Layouts/MyTroyAviationLayout.vue';
-import { Tabs, Table, Button, Modal, Input, Select, Tag, message, Popconfirm, Tooltip, Card } from 'ant-design-vue';
+import {
+    Tabs,
+    Table,
+    Button,
+    Modal,
+    Input,
+    Select,
+    Tag,
+    message,
+    Popconfirm,
+    Tooltip,
+    Card
+} from 'ant-design-vue';
+
 import {
     UserOutlined,
     TeamOutlined,
@@ -14,53 +28,67 @@ import {
     SafetyOutlined,
     ReloadOutlined
 } from '@ant-design/icons-vue';
+
 import axios from 'axios';
 
-// State management
+// ----------------------------------------------------
+// STATE MANAGEMENT
+// ----------------------------------------------------
+
 const activeTab = ref('users');
 
 // Roles state
 const roles = ref([]);
 const selectedRoleIds = ref([]);
+
 const roleForm = ref({
     id: null,
     name: '',
     permissions: []
 });
+
 const showRoleModal = ref(false);
 const isEditingRole = ref(false);
 
 // Create Staff Modal
-const showCreateUserModal = ref(false)
+const showCreateUserModal = ref(false);
 
 const form = useForm({
     name: '',
     email: '',
     password: '',
     password_confirmation: '',
-})
+});
 
 // Permissions state
 const permissions = ref([]);
+
 const permissionForm = ref({
     name: '',
     guard_name: 'web'
 });
+
 const showPermissionModal = ref(false);
 
 // Users state
 const users = ref([]);
+
 const userForm = ref({
     userId: null,
     userName: '',
     roles: []
 });
+
 const showUserRoleModal = ref(false);
 const loading = ref(false);
 
-// Fetch data
+// ----------------------------------------------------
+// FETCH DATA
+// ----------------------------------------------------
+
 const fetchData = async () => {
     loading.value = true;
+
     try {
         const [rolesRes, permissionsRes, usersRes] = await Promise.all([
             axios.get('/roles'),
@@ -71,10 +99,13 @@ const fetchData = async () => {
         roles.value = rolesRes.data.roles || [];
         permissions.value = permissionsRes.data.permissions || [];
         users.value = usersRes.data.users || [];
+
         selectedRoleIds.value = [];
+
     } catch (error) {
         message.error('Failed to fetch data');
         console.error(error);
+
     } finally {
         loading.value = false;
     }
@@ -82,13 +113,17 @@ const fetchData = async () => {
 
 onMounted(fetchData);
 
-// User role assignment
+// ----------------------------------------------------
+// USER ROLE ASSIGNMENT
+// ----------------------------------------------------
+
 const openUserRoleModal = (user) => {
     userForm.value = {
         userId: user.id,
         userName: user.name,
         roles: user.roles.map(role => role.name)
     };
+
     showUserRoleModal.value = true;
 };
 
@@ -98,13 +133,23 @@ const handleAssignRoles = async () => {
             user_id: userForm.value.userId,
             roles: userForm.value.roles
         });
+
         message.success('Roles assigned successfully');
+
         showUserRoleModal.value = false;
+
         fetchData();
+
     } catch (error) {
-        message.error(error.response?.data?.message || 'Failed to assign roles');
+        message.error(
+            error.response?.data?.message || 'Failed to assign roles'
+        );
     }
 };
+
+// ----------------------------------------------------
+// CREATE USER
+// ----------------------------------------------------
 
 const handleCreateUser = async () => {
     try {
@@ -113,30 +158,43 @@ const handleCreateUser = async () => {
             email: form.email,
             password: form.password,
             password_confirmation: form.password_confirmation,
-        })
+        });
 
-        message.success(res.data.message)
-        showCreateUserModal.value = false
-        form.reset()
-        fetchData()
+        message.success(res.data.message);
+
+        showCreateUserModal.value = false;
+
+        form.reset();
+
+        fetchData();
+
     } catch (error) {
         if (error.response?.status === 422) {
-            form.errors = error.response.data.errors
+            form.errors = error.response.data.errors;
         } else {
-            message.error('Failed to create user')
+            message.error('Failed to create user');
         }
     }
-}
+};
 
-// Stats
+// ----------------------------------------------------
+// STATISTICS
+// ----------------------------------------------------
+
 const stats = computed(() => ({
     totalUsers: users.value.length,
     totalRoles: roles.value.length,
     totalPermissions: permissions.value.length,
-    activeUsers: users.value.filter(u => u.status !== 'inactive').length
+
+    activeUsers: users.value.filter(
+        user => user.status !== 'inactive'
+    ).length
 }));
 
-// User table columns
+// ----------------------------------------------------
+// USER TABLE COLUMNS
+// ----------------------------------------------------
+
 const userColumns = [
     {
         title: 'ID',
@@ -160,30 +218,63 @@ const userColumns = [
     {
         title: 'Roles',
         dataIndex: 'roles',
-        customRender: ({ text }) => h('div', { class: 'flex flex-wrap gap-1' },
+
+        customRender: ({ text }) => h(
+            'div',
+            { class: 'flex flex-wrap gap-1' },
+
             text.length > 0
-                ? text.map(r => h(Tag, { color: 'teal', class: 'role-tag' }, r.name))
-                : h(Tag, { color: 'default', class: 'role-tag' }, 'No roles assigned')),
+                ? text.map(role => h(
+                    Tag,
+                    {
+                        color: 'gold',
+                        class: 'role-tag'
+                    },
+                    () => role.name
+                ))
+                : h(
+                    Tag,
+                    {
+                        color: 'default',
+                        class: 'role-tag'
+                    },
+                    () => 'No roles assigned'
+                )
+        ),
+
         width: '30%'
     },
     {
         title: 'Actions',
-        customRender: ({ record }) => {
-            return h(Tooltip, { title: 'Assign Roles' }, {
-                default: () => h(Button, {
 
-                    size: 'small',
-                    style: {
-                        backgroundColor: '#14b8a6', // teal
-                        borderColor: '#14b8a6',
-                        color: '#fff'
-                    },
-                    onClick: () => openUserRoleModal(record),
-                    class: 'assign-roles-btn',
-                    icon: h(TeamOutlined)
-                }, 'Assign Roles')
-            });
+        customRender: ({ record }) => {
+            return h(
+                Tooltip,
+                { title: 'Assign Roles' },
+                {
+                    default: () => h(
+                        Button,
+                        {
+                            size: 'small',
+
+                            style: {
+                                backgroundColor: '#142B4A',
+                                borderColor: '#142B4A',
+                                color: '#FFFFFF'
+                            },
+
+                            onClick: () => openUserRoleModal(record),
+
+                            class: 'assign-roles-btn',
+
+                            icon: h(TeamOutlined)
+                        },
+                        () => 'Assign Roles'
+                    )
+                }
+            );
         },
+
         width: '15%',
         align: 'center'
     }
@@ -191,246 +282,502 @@ const userColumns = [
 </script>
 
 <template>
-
     <Head title="Staff Register" />
+
     <MyTroyAviationLayout>
+
+        <!-- PAGE HEADER -->
         <template #header>
-            <div class="flex justify-between items-center">
+            <div class="flex justify-between items-center flex-wrap gap-4">
+
                 <div>
-                    <h2 class="text-2xl font-bold text-gray-800 dark:text-white">
+                    <h2 class="text-2xl font-bold text-[#142B4A] dark:text-white">
                         Staff Management
                     </h2>
+
                     <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
                         Manage users, roles, and permissions
                     </p>
                 </div>
+
                 <div class="flex gap-3">
                     <Tooltip title="Refresh Data">
-                        <Button @click="fetchData" :loading="loading"
-                            class="border-teal-600 text-teal-600 hover:bg-teal-50">
+                        <Button
+                            @click="fetchData"
+                            :loading="loading"
+                            class="refresh-btn"
+                        >
                             <ReloadOutlined />
                             Refresh
                         </Button>
                     </Tooltip>
                 </div>
+
             </div>
         </template>
 
         <div class="py-12">
+
             <div class="mx-auto max-w-7xl space-y-6 sm:px-6 lg:px-8">
-                <!-- Stats Cards -->
+
+                <!-- -------------------------------- -->
+                <!-- STATISTICS CARDS -->
+                <!-- -------------------------------- -->
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div
-                        class="bg-gradient-to-br from-teal-50 to-emerald-50 dark:from-teal-950/30 dark:to-emerald-950/30 rounded-xl p-4 border border-teal-100 dark:border-teal-800">
+
+                    <!-- Total Users -->
+                    <div class="stat-card">
                         <div class="flex items-center justify-between">
+
                             <div>
-                                <p class="text-sm text-teal-600 dark:text-teal-400 font-medium">Total Users</p>
-                                <p class="text-2xl font-bold text-gray-900 dark:text-white mt-1">{{ stats.totalUsers }}
+                                <p class="stat-label">
+                                    Total Users
+                                </p>
+
+                                <p class="stat-value">
+                                    {{ stats.totalUsers }}
                                 </p>
                             </div>
-                            <div
-                                class="w-10 h-10 bg-teal-100 dark:bg-teal-900/50 rounded-full flex items-center justify-center">
-                                <UserOutlined class="text-teal-600 dark:text-teal-400 text-xl" />
+
+                            <div class="stat-icon">
+                                <UserOutlined />
                             </div>
+
                         </div>
                     </div>
 
-                    <div
-                        class="bg-gradient-to-br from-teal-50 to-emerald-50 dark:from-teal-950/30 dark:to-emerald-950/30 rounded-xl p-4 border border-teal-100 dark:border-teal-800">
+                    <!-- Total Roles -->
+                    <div class="stat-card">
                         <div class="flex items-center justify-between">
+
                             <div>
-                                <p class="text-sm text-teal-600 dark:text-teal-400 font-medium">Total Roles</p>
-                                <p class="text-2xl font-bold text-gray-900 dark:text-white mt-1">{{ stats.totalRoles }}
+                                <p class="stat-label">
+                                    Total Roles
+                                </p>
+
+                                <p class="stat-value">
+                                    {{ stats.totalRoles }}
                                 </p>
                             </div>
-                            <div
-                                class="w-10 h-10 bg-teal-100 dark:bg-teal-900/50 rounded-full flex items-center justify-center">
-                                <TeamOutlined class="text-teal-600 dark:text-teal-400 text-xl" />
+
+                            <div class="stat-icon">
+                                <TeamOutlined />
                             </div>
+
                         </div>
                     </div>
 
-                    <div
-                        class="bg-gradient-to-br from-teal-50 to-emerald-50 dark:from-teal-950/30 dark:to-emerald-950/30 rounded-xl p-4 border border-teal-100 dark:border-teal-800">
+                    <!-- Permissions -->
+                    <div class="stat-card">
                         <div class="flex items-center justify-between">
+
                             <div>
-                                <p class="text-sm text-teal-600 dark:text-teal-400 font-medium">Permissions</p>
-                                <p class="text-2xl font-bold text-gray-900 dark:text-white mt-1">{{
-                                    stats.totalPermissions }}
+                                <p class="stat-label">
+                                    Permissions
+                                </p>
+
+                                <p class="stat-value">
+                                    {{ stats.totalPermissions }}
                                 </p>
                             </div>
-                            <div
-                                class="w-10 h-10 bg-teal-100 dark:bg-teal-900/50 rounded-full flex items-center justify-center">
-                                <SafetyOutlined class="text-teal-600 dark:text-teal-400 text-xl" />
+
+                            <div class="stat-icon">
+                                <SafetyOutlined />
                             </div>
+
                         </div>
                     </div>
 
-                    <div
-                        class="bg-gradient-to-br from-teal-50 to-emerald-50 dark:from-teal-950/30 dark:to-emerald-950/30 rounded-xl p-4 border border-teal-100 dark:border-teal-800">
+                    <!-- Active Users -->
+                    <div class="stat-card">
                         <div class="flex items-center justify-between">
+
                             <div>
-                                <p class="text-sm text-teal-600 dark:text-teal-400 font-medium">Active Users</p>
-                                <p class="text-2xl font-bold text-gray-900 dark:text-white mt-1">{{ stats.activeUsers }}
+                                <p class="stat-label">
+                                    Active Users
+                                </p>
+
+                                <p class="stat-value">
+                                    {{ stats.activeUsers }}
                                 </p>
                             </div>
-                            <div
-                                class="w-10 h-10 bg-teal-100 dark:bg-teal-900/50 rounded-full flex items-center justify-center">
-                                <UserOutlined class="text-teal-600 dark:text-teal-400 text-xl" />
+
+                            <div class="stat-icon">
+                                <UserOutlined />
                             </div>
+
                         </div>
                     </div>
+
                 </div>
 
-                <!-- Main Card -->
-                <div
-                    class="bg-white dark:bg-gray-800 overflow-hidden shadow-lg rounded-xl border border-gray-100 dark:border-gray-700">
+                <!-- -------------------------------- -->
+                <!-- MAIN CONTENT CARD -->
+                <!-- -------------------------------- -->
+
+                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-lg rounded-xl border border-gray-100 dark:border-gray-700">
+
                     <div class="p-6">
-                        <!-- Tabs -->
-                        <a-tabs v-model:activeKey="activeTab" class="custom-tabs">
-                            <!-- Users Tab -->
+
+                        <!-- TABS -->
+                        <a-tabs
+                            v-model:activeKey="activeTab"
+                            class="custom-tabs"
+                        >
+
+                            <!-- USERS TAB -->
                             <a-tab-pane key="users">
+
                                 <template #tab>
                                     <div class="flex items-center gap-2">
-                                        <UserOutlined class="text-teal-500" />
+                                        <UserOutlined class="text-[#D4AF37]" />
                                         <span>Users</span>
                                     </div>
                                 </template>
 
-                                <div
-                                    class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-4 border-b border-gray-200 dark:border-gray-700">
+                                <!-- SECTION HEADER -->
+                                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-4 border-b border-gray-200 dark:border-gray-700">
+
                                     <div>
-                                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Manage Staff
-                                            Users</h3>
-                                        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Assign roles and manage
-                                            user
-                                            permissions</p>
+                                        <h3 class="text-lg font-semibold text-[#142B4A] dark:text-white">
+                                            Manage Staff Users
+                                        </h3>
+
+                                        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                                            Assign roles and manage user permissions
+                                        </p>
                                     </div>
-                                    <Button type="primary" @click="showCreateUserModal = true"
-                                        class="bg-teal-600 hover:bg-teal-700 border-teal-600 shadow-sm">
+
+                                    <Button
+                                        type="primary"
+                                        @click="showCreateUserModal = true"
+                                        class="add-user-btn"
+                                    >
                                         <PlusOutlined class="mr-2" />
                                         Add New User
                                     </Button>
+
                                 </div>
 
-                                <!-- Users Table - Responsive -->
+                                <!-- USERS TABLE -->
                                 <div class="table-container">
-                                    <a-table :dataSource="users" :columns="userColumns" :loading="loading" rowKey="id"
+
+                                    <a-table
+                                        :dataSource="users"
+                                        :columns="userColumns"
+                                        :loading="loading"
+                                        rowKey="id"
+
                                         :pagination="{
                                             pageSize: 10,
                                             showSizeChanger: true,
                                             showTotal: (total) => `Total ${total} users`,
                                             pageSizeOptions: ['10', '20', '50'],
                                             showQuickJumper: true
-                                        }" :scroll="{ x: 800 }" class="users-table">
+                                        }"
+
+                                        :scroll="{ x: 800 }"
+                                        class="users-table"
+                                    >
+
                                         <template #emptyText>
                                             <div class="py-16 text-center">
-                                                <div class="text-6xl mb-4">👥</div>
-                                                <p class="text-gray-500 dark:text-gray-400 text-lg font-medium">No users
-                                                    found</p>
-                                                <p class="text-gray-400 dark:text-gray-500 text-sm mt-2">Click "Add
-                                                    Staff" to create your first user</p>
+
+                                                <div class="text-6xl mb-4">
+                                                    👥
+                                                </div>
+
+                                                <p class="text-gray-500 dark:text-gray-400 text-lg font-medium">
+                                                    No users found
+                                                </p>
+
+                                                <p class="text-gray-400 dark:text-gray-500 text-sm mt-2">
+                                                    Click "Add New User" to create your first user
+                                                </p>
+
                                             </div>
                                         </template>
+
                                     </a-table>
+
                                 </div>
+
                             </a-tab-pane>
+
                         </a-tabs>
+
                     </div>
                 </div>
+
             </div>
         </div>
 
-        <!-- Assign Roles Modal -->
-        <a-modal v-model:open="showUserRoleModal" :title="`Assign Roles to ${userForm.userName}`"
-            @ok="handleAssignRoles" ok-text="Assign Roles" cancel-text="Cancel" :maskClosable="false" width="500px"
-            class="custom-modal">
+        <!-- -------------------------------- -->
+        <!-- ASSIGN ROLES MODAL -->
+        <!-- -------------------------------- -->
+
+        <a-modal
+            v-model:open="showUserRoleModal"
+            :title="`Assign Roles to ${userForm.userName}`"
+            @ok="handleAssignRoles"
+            ok-text="Assign Roles"
+            cancel-text="Cancel"
+            :maskClosable="false"
+            width="500px"
+            class="custom-modal"
+        >
+
             <div class="space-y-4 py-4">
-                <div class="bg-teal-50 dark:bg-teal-950/30 rounded-lg p-4 border border-teal-200 dark:border-teal-800">
+
+                <div class="role-info-panel">
+
                     <div class="flex items-center gap-2 mb-2">
-                        <TeamOutlined class="text-teal-600" />
-                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Role Assignment</span>
+                        <TeamOutlined class="text-[#D4AF37]" />
+
+                        <span class="text-sm font-medium text-[#142B4A] dark:text-gray-200">
+                            Role Assignment
+                        </span>
                     </div>
-                    <p class="text-xs text-gray-600 dark:text-gray-400">Select one or more roles for this user</p>
+
+                    <p class="text-xs text-gray-600 dark:text-gray-400">
+                        Select one or more roles for this user
+                    </p>
+
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Select Roles</label>
-                    <a-select v-model:value="userForm.roles" mode="multiple" placeholder="Select roles"
-                        style="width: 100%" :options="roles.map(r => ({
-                            label: r.name,
-                            value: r.name
-                        }))" class="role-select" />
+
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Select Roles
+                    </label>
+
+                    <a-select
+                        v-model:value="userForm.roles"
+                        mode="multiple"
+                        placeholder="Select roles"
+                        style="width: 100%"
+
+                        :options="roles.map(role => ({
+                            label: role.name,
+                            value: role.name
+                        }))"
+
+                        class="role-select"
+                    />
+
                 </div>
+
             </div>
+
         </a-modal>
 
-        <!-- Create Staff Modal -->
-        <a-modal v-model:open="showCreateUserModal" title="Create Staff User" @ok="handleCreateUser"
-            ok-text="Create User" cancel-text="Cancel" :confirm-loading="form.processing" :maskClosable="false"
-            width="550px" class="custom-modal">
+        <!-- -------------------------------- -->
+        <!-- CREATE STAFF MODAL -->
+        <!-- -------------------------------- -->
+
+        <a-modal
+            v-model:open="showCreateUserModal"
+            title="Create Staff User"
+            @ok="handleCreateUser"
+            ok-text="Create User"
+            cancel-text="Cancel"
+            :confirm-loading="form.processing"
+            :maskClosable="false"
+            width="550px"
+            class="custom-modal"
+        >
+
             <div class="space-y-5 py-4">
-                <div
-                    class="bg-gradient-to-r from-teal-50 to-emerald-50 dark:from-teal-950/30 dark:to-emerald-950/30 rounded-lg p-4 border border-teal-200 dark:border-teal-800 mb-4">
+
+                <div class="create-user-info-panel">
+
                     <div class="flex items-center gap-2">
-                        <UserOutlined class="text-teal-600 text-lg" />
-                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Staff Information</span>
+
+                        <UserOutlined class="text-[#D4AF37] text-lg" />
+
+                        <span class="text-sm font-medium text-[#142B4A] dark:text-gray-200">
+                            Staff Information
+                        </span>
+
                     </div>
+
                 </div>
 
+                <!-- FULL NAME -->
                 <div>
+
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                         Full Name <span class="text-red-500">*</span>
                     </label>
-                    <a-input v-model:value="form.name" placeholder="Enter full name" size="large" class="rounded-lg" />
+
+                    <a-input
+                        v-model:value="form.name"
+                        placeholder="Enter full name"
+                        size="large"
+                        class="rounded-lg"
+                    />
+
                     <div v-if="form.errors.name" class="text-red-500 text-sm mt-1">
                         {{ form.errors.name }}
                     </div>
+
                 </div>
 
+                <!-- EMAIL -->
                 <div>
+
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                         Email Address <span class="text-red-500">*</span>
                     </label>
-                    <a-input v-model:value="form.email" placeholder="Enter email address" size="large"
-                        class="rounded-lg" />
+
+                    <a-input
+                        v-model:value="form.email"
+                        placeholder="Enter email address"
+                        size="large"
+                        class="rounded-lg"
+                    />
+
                     <div v-if="form.errors.email" class="text-red-500 text-sm mt-1">
                         {{ form.errors.email }}
                     </div>
+
                 </div>
 
+                <!-- PASSWORD -->
                 <div>
+
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                         Password <span class="text-red-500">*</span>
                     </label>
-                    <a-input-password v-model:value="form.password" placeholder="Enter password" size="large"
-                        class="rounded-lg" />
+
+                    <a-input-password
+                        v-model:value="form.password"
+                        placeholder="Enter password"
+                        size="large"
+                        class="rounded-lg"
+                    />
+
                     <div v-if="form.errors.password" class="text-red-500 text-sm mt-1">
                         {{ form.errors.password }}
                     </div>
+
                 </div>
 
+                <!-- CONFIRM PASSWORD -->
                 <div>
+
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                         Confirm Password <span class="text-red-500">*</span>
                     </label>
-                    <a-input-password v-model:value="form.password_confirmation" placeholder="Confirm password"
-                        size="large" class="rounded-lg" />
+
+                    <a-input-password
+                        v-model:value="form.password_confirmation"
+                        placeholder="Confirm password"
+                        size="large"
+                        class="rounded-lg"
+                    />
+
                 </div>
+
             </div>
+
         </a-modal>
+
     </MyTroyAviationLayout>
 </template>
 
 <style scoped>
-/* Table Container for responsive scrolling */
+
+/* ------------------------------------------- */
+/* TROY AVIATION BRAND COLOURS */
+/* ------------------------------------------- */
+
+:root {
+    --troy-navy: #142B4A;
+    --troy-navy-dark: #0D1F36;
+    --troy-gold: #D4AF37;
+    --troy-gold-light: #F8F6EF;
+}
+
+/* ------------------------------------------- */
+/* STATISTICS CARDS */
+/* ------------------------------------------- */
+
+.stat-card {
+    background: linear-gradient(135deg, #F8F6EF, #FFFFFF);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 12px;
+    padding: 1rem;
+    transition: all 0.3s ease;
+}
+
+.dark .stat-card {
+    background: linear-gradient(
+        135deg,
+        rgba(20, 43, 74, 0.5),
+        rgba(13, 31, 54, 0.7)
+    );
+    border-color: rgba(212, 175, 55, 0.3);
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(20, 43, 74, 0.1);
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: #142B4A;
+    font-weight: 600;
+}
+
+.dark .stat-label {
+    color: #D4AF37;
+}
+
+.stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #142B4A;
+    margin-top: 0.25rem;
+}
+
+.dark .stat-value {
+    color: #FFFFFF;
+}
+
+.stat-icon {
+    width: 40px;
+    height: 40px;
+    background: rgba(212, 175, 55, 0.2);
+    color: #142B4A;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+.dark .stat-icon {
+    background: rgba(212, 175, 55, 0.2);
+    color: #D4AF37;
+}
+
+/* ------------------------------------------- */
+/* TABLE CONTAINER */
+/* ------------------------------------------- */
+
 .table-container {
     width: 100%;
     overflow-x: auto;
     position: relative;
 }
 
-/* Custom Table Styling */
+/* ------------------------------------------- */
+/* TABLE STYLING */
+/* ------------------------------------------- */
+
 .users-table :deep(.ant-table) {
     font-family: inherit;
     border-radius: 12px;
@@ -439,23 +786,23 @@ const userColumns = [
 }
 
 .users-table :deep(.ant-table-thead > tr > th) {
-    background: #f8fafc;
+    background: #F8F6EF;
     font-weight: 600;
-    color: #1e293b;
-    border-bottom: 2px solid #e2e8f0;
+    color: #142B4A;
+    border-bottom: 2px solid #D4AF37;
     padding: 14px 16px;
     font-size: 0.875rem;
 }
 
 .dark .users-table :deep(.ant-table-thead > tr > th) {
-    background: #1f2937;
-    color: #f3f4f6;
-    border-bottom-color: #374151;
+    background: #142B4A;
+    color: #FFFFFF;
+    border-bottom-color: #D4AF37;
 }
 
 .users-table :deep(.ant-table-tbody > tr > td) {
     padding: 14px 16px;
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid #F1F5F9;
 }
 
 .dark .users-table :deep(.ant-table-tbody > tr > td) {
@@ -463,14 +810,17 @@ const userColumns = [
 }
 
 .users-table :deep(.ant-table-tbody > tr:hover > td) {
-    background: #fafbff;
+    background: #F8F6EF;
 }
 
 .dark .users-table :deep(.ant-table-tbody > tr:hover > td) {
-    background: #1f2937;
+    background: #142B4A;
 }
 
-/* Role Tag Styling */
+/* ------------------------------------------- */
+/* ROLE TAGS */
+/* ------------------------------------------- */
+
 .role-tag {
     border-radius: 6px;
     padding: 2px 10px;
@@ -479,24 +829,59 @@ const userColumns = [
     margin: 2px;
 }
 
-:deep(.ant-tag-teal) {
-    background: #ccfbf1;
-    color: #0f766e;
+:deep(.ant-tag-gold) {
+    background: #F8F0D8;
+    color: #142B4A;
 }
 
-/* Assign Roles Button */
+/* ------------------------------------------- */
+/* BUTTONS */
+/* ------------------------------------------- */
+
+.refresh-btn {
+    border-color: #142B4A;
+    color: #142B4A;
+    transition: all 0.3s ease;
+}
+
+.refresh-btn:hover {
+    background: #F8F6EF;
+    border-color: #D4AF37;
+    color: #142B4A;
+}
+
+.add-user-btn {
+    background: #142B4A !important;
+    border-color: #142B4A !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 2px 6px rgba(20, 43, 74, 0.15);
+    transition: all 0.3s ease;
+}
+
+.add-user-btn:hover {
+    background: #D4AF37 !important;
+    border-color: #D4AF37 !important;
+    color: #142B4A !important;
+}
+
 .assign-roles-btn {
-    background: linear-gradient(135deg, #14b8a6, #10b981);
-    border: none;
+    background: linear-gradient(135deg, #142B4A, #0D1F36) !important;
+    border: none !important;
+    color: #FFFFFF !important;
     transition: all 0.3s ease;
 }
 
 .assign-roles-btn:hover {
+    background: linear-gradient(135deg, #D4AF37, #B99527) !important;
+    color: #142B4A !important;
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(20, 184, 166, 0.3);
+    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
 }
 
-/* Tabs Styling */
+/* ------------------------------------------- */
+/* TABS */
+/* ------------------------------------------- */
+
 .custom-tabs :deep(.ant-tabs-nav) {
     margin-bottom: 24px;
 }
@@ -509,138 +894,176 @@ const userColumns = [
 }
 
 .custom-tabs :deep(.ant-tabs-tab-active) {
-    color: #14b8a6;
+    color: #142B4A;
 }
 
 .custom-tabs :deep(.ant-tabs-tab-active .ant-tabs-tab-btn) {
-    color: #14b8a6;
+    color: #142B4A;
     font-weight: 600;
 }
 
 .custom-tabs :deep(.ant-tabs-ink-bar) {
-    background: linear-gradient(90deg, #14b8a6, #10b981);
+    background: linear-gradient(90deg, #142B4A, #D4AF37);
     height: 3px;
     border-radius: 3px;
 }
 
-/* Modal Styling */
+/* ------------------------------------------- */
+/* MODALS */
+/* ------------------------------------------- */
+
 .custom-modal :deep(.ant-modal-header) {
-    border-bottom: 2px solid #e2e8f0;
+    border-bottom: 2px solid #D4AF37;
     padding: 20px 24px;
-    background: linear-gradient(135deg, #f8fafc, #ffffff);
+    background: linear-gradient(135deg, #F8F6EF, #FFFFFF);
 }
 
 .custom-modal :deep(.ant-modal-title) {
     font-size: 1.25rem;
     font-weight: 600;
-    color: #1f2937;
+    color: #142B4A;
 }
 
 .custom-modal :deep(.ant-modal-footer) {
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid #E2E8F0;
     padding: 16px 24px;
 }
 
 .custom-modal :deep(.ant-btn-primary) {
-    background: #14b8a6;
-    border-color: #14b8a6;
+    background: #142B4A;
+    border-color: #142B4A;
 }
 
 .custom-modal :deep(.ant-btn-primary:hover) {
-    background: #0d9488;
-    border-color: #0d9488;
+    background: #D4AF37;
+    border-color: #D4AF37;
+    color: #142B4A;
 }
 
-/* Select Dropdown Styling */
+/* ------------------------------------------- */
+/* MODAL INFORMATION PANELS */
+/* ------------------------------------------- */
+
+.role-info-panel {
+    background: #F8F6EF;
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.create-user-info-panel {
+    background: linear-gradient(90deg, #F8F6EF, #FFFFFF);
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.dark .role-info-panel,
+.dark .create-user-info-panel {
+    background: rgba(20, 43, 74, 0.4);
+    border-color: rgba(212, 175, 55, 0.3);
+}
+
+/* ------------------------------------------- */
+/* SELECT DROPDOWN */
+/* ------------------------------------------- */
+
 .role-select :deep(.ant-select-selector) {
     border-radius: 8px;
-    border-color: #e2e8f0;
+    border-color: #E2E8F0;
 }
 
 .role-select :deep(.ant-select-selector:hover) {
-    border-color: #14b8a6;
+    border-color: #D4AF37;
 }
 
 .role-select :deep(.ant-select-focused) {
-    border-color: #14b8a6;
-    box-shadow: 0 0 0 2px rgba(20, 184, 166, 0.1);
+    border-color: #D4AF37;
+    box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.15);
 }
 
-/* Input Styling */
+/* ------------------------------------------- */
+/* INPUTS */
+/* ------------------------------------------- */
+
 :deep(.ant-input),
 :deep(.ant-input-password) {
     border-radius: 8px;
-    border-color: #e2e8f0;
+    border-color: #E2E8F0;
 }
 
 :deep(.ant-input:hover),
 :deep(.ant-input-password:hover) {
-    border-color: #14b8a6;
+    border-color: #D4AF37;
 }
 
 :deep(.ant-input:focus),
 :deep(.ant-input-password:focus) {
-    border-color: #14b8a6;
-    box-shadow: 0 0 0 2px rgba(20, 184, 166, 0.1);
+    border-color: #D4AF37;
+    box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.15);
 }
 
-/* Stats Cards Animation */
-.bg-gradient-to-br {
+/* ------------------------------------------- */
+/* CARD ANIMATION */
+/* ------------------------------------------- */
+
+.stat-card {
     transition: all 0.3s ease;
 }
 
-.bg-gradient-to-br:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
+/* ------------------------------------------- */
+/* PAGINATION */
+/* ------------------------------------------- */
 
-/* Pagination Styling */
 .users-table :deep(.ant-pagination) {
     margin-top: 24px;
 }
 
 .users-table :deep(.ant-pagination-item-active) {
-    border-color: #14b8a6;
-    background: #14b8a6;
+    border-color: #142B4A;
+    background: #142B4A;
 }
 
 .users-table :deep(.ant-pagination-item-active a) {
-    color: white;
+    color: #FFFFFF;
 }
 
 .users-table :deep(.ant-pagination-item:hover) {
-    border-color: #14b8a6;
+    border-color: #D4AF37;
 }
 
 .users-table :deep(.ant-pagination-item:hover a) {
-    color: #14b8a6;
+    color: #D4AF37;
 }
 
-/* Scrollbar Styling */
+/* ------------------------------------------- */
+/* SCROLLBAR */
+/* ------------------------------------------- */
+
 .table-container::-webkit-scrollbar {
     height: 8px;
 }
 
 .table-container::-webkit-scrollbar-track {
-    background: #f1f5f9;
+    background: #F1F5F9;
     border-radius: 4px;
 }
 
 .table-container::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
+    background: #CBD5E1;
     border-radius: 4px;
 }
 
 .table-container::-webkit-scrollbar-thumb:hover {
-    background: #14b8a6;
+    background: #D4AF37;
 }
 
-/* Responsive Adjustments */
-@media (max-width: 768px) {
-    .p-6 {
-        padding: 1rem;
-    }
+/* ------------------------------------------- */
+/* RESPONSIVE */
+/* ------------------------------------------- */
 
+@media (max-width: 768px) {
     .users-table :deep(.ant-table) {
         font-size: 12px;
     }
@@ -656,108 +1079,105 @@ const userColumns = [
     }
 }
 
-/* Dark mode support */
+/* ------------------------------------------- */
+/* DARK MODE */
+/* ------------------------------------------- */
+
 .dark .users-table :deep(.ant-table) {
-    background: #1f2937;
+    background: #1F2937;
 }
 
 .dark .users-table :deep(.ant-table-tbody > tr) {
-    background: #1f2937;
+    background: #1F2937;
 }
 
 .dark .custom-modal :deep(.ant-modal-header) {
-    background: #1f2937;
-    border-bottom-color: #374151;
+    background: #142B4A;
+    border-bottom-color: #D4AF37;
 }
 
 .dark .custom-modal :deep(.ant-modal-title) {
-    color: #f3f4f6;
+    color: #FFFFFF;
 }
 
 .dark .custom-modal :deep(.ant-modal-content) {
-    background: #1f2937;
+    background: #1F2937;
 }
+
+.dark .custom-modal :deep(.ant-modal-footer) {
+    border-top-color: #374151;
+}
+
+.dark .refresh-btn {
+    border-color: #D4AF37;
+    color: #D4AF37;
+}
+
+.dark .refresh-btn:hover {
+    background: #142B4A;
+    color: #FFFFFF;
+}
+
+.dark .custom-tabs :deep(.ant-tabs-tab-active .ant-tabs-tab-btn) {
+    color: #D4AF37;
+}
+
+.dark .role-select :deep(.ant-select-selector) {
+    background: #142B4A;
+    border-color: #D4AF37;
+    color: #FFFFFF;
+}
+
 </style>
 
 <style>
-/* Global dark mode support */
+
+/* ------------------------------------------- */
+/* GLOBAL ANT DESIGN DARK MODE */
+/* ------------------------------------------- */
+
 .dark .ant-empty-description {
-    color: #9ca3af;
+    color: #9CA3AF;
 }
 
 .dark .ant-pagination-item {
     background: #374151;
-    border-color: #4b5563;
+    border-color: #4B5563;
 }
 
 .dark .ant-pagination-item a {
-    color: #f3f4f6;
+    color: #F3F4F6;
 }
 
 .dark .ant-pagination-item:hover a {
-    color: #14b8a6;
+    color: #D4AF37;
 }
 
 .dark .ant-pagination-prev .ant-pagination-item-link,
 .dark .ant-pagination-next .ant-pagination-item-link {
     background: #374151;
-    border-color: #4b5563;
-    color: #f3f4f6;
+    border-color: #4B5563;
+    color: #F3F4F6;
 }
 
 .dark .ant-pagination-options-quick-jumper {
-    color: #f3f4f6;
+    color: #F3F4F6;
 }
 
 .dark .ant-pagination-options-quick-jumper input {
-    background: #374151;
-    border-color: #4b5563;
-    color: #f3f4f6;
+    background: #142B4A;
+    border-color: #D4AF37;
+    color: #F3F4F6;
 }
 
 .dark .ant-select-selector {
-    background: #374151 !important;
-    border-color: #4b5563 !important;
-    color: #f3f4f6 !important;
+    background: #142B4A !important;
+    border-color: #4B5563 !important;
+    color: #F3F4F6 !important;
 }
 
 .dark .ant-select-selection-placeholder {
-    color: #9ca3af !important;
+    color: #9CA3AF !important;
 }
+
 </style>
-
-
-
-<!-- <script setup>
-
-import MyFashionLayout from '@/Layouts/MyFashionLayout.vue';
-import { Head } from '@inertiajs/vue3';
-
-defineProps({
-    users: {
-        type: Array,
-        default: () => [],
-    },
-});
-
-</script>
-
-<template>
- <Head title="Completed Orders" />
-
-  <MyFashionLayout>
- <div class="p-6">
-
-        <h1 class="text-2xl font-bold">
-            All Users
-        </h1>
-
-        <p class="mt-2 text-gray-500">
-            Manage fashion store users.
-        </p>
-
-    </div>
-  </MyFashionLayout>
-   
-
-</template> -->
